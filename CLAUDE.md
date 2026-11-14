@@ -4,6 +4,19 @@ This repo holds shared, versioned setup tooling used across all MAVAN site
 projects (see [`README.md`](./README.md) for the full rationale and the
 Phase A / Phase B model).
 
+## Pre-DNS registry (standing rule, set by Eli 2026-11-13)
+
+`predns/` is the master list of every problem MAVAN has hit on a site, each with a check or a signed
+manual step. **No site goes to DNS until `node predns/predns.cjs --site <repo>` passes on the build that
+will go live.** See `predns/README.md`.
+
+- **Log every fixed bug.** In the same commit as the fix, run `node predns/add.cjs ...` (new problem) or
+  `--recurrence-of PD-nnn` (a repeat). A regex check must come with a `--selftest` that proves it can fail.
+- **A repeat means the check was too weak.** Tighten it; do not just fix the site again.
+- Never mark an audit done from the registry alone: it records what we have already seen, not everything
+  that can go wrong. The audit protocol entries (class `process`, titles starting "Audit protocol:") must be signed.
+- Before trusting a change to `predns.cjs`, run `node predns/selftest.cjs` (and `node qa/selftest.cjs` for the QA engine).
+
 ## Working in this repo
 
 - This is infrastructure, not a client site — changes here affect every

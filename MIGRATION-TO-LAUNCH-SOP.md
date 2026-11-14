@@ -565,6 +565,8 @@ changed it.
 **Work:**
 
 1. Clean production build from a clean environment.
+1a. Run the pre-DNS registry (`node predns/predns.cjs --site ../<site>`; see the Phase 7
+    gate). Fix everything it flags during this phase, not on cutover day.
 2. Re-run §1 (crawl/indexation), §3 (schema), §8 (analytics), §9 (forms),
    §10 (DNS/email), and §11 (console) against the actual final build.
 3. **Apply Julia's redirect and canonical lists.** Two standing rules, set
@@ -616,6 +618,26 @@ an explicit go decision.
 ## Phase 7 — DNS cutover
 
 Audit checklist §10.
+
+### Gate zero: the pre-DNS registry must pass. Nothing below starts without it.
+
+**DNS is blocked until `predns/predns.cjs` exits 0 against the exact build that will go live.**
+The registry (`predns/registry.json`, human version `predns/REGISTRY.md`) is every
+problem we have already hit on a site, each with a check or a signed manual step.
+One mistake once is tolerable; after that it is logged and can never ship again.
+
+```
+node predns/predns.cjs --site ../<site> --url https://<staging-host> --stage live [--type migration|new-build] [--cms] [--forms]
+```
+
+- Run it on the final build, then again with `--stage cutover` immediately after DNS moves.
+- The report (`<site>/inventory/predns/predns-report.md`) is stamped with the git SHA and
+  a hash of `dist/`. A report for an older build does not count: rebuild, rerun.
+- `UNSIGNED` entries need a line in `<site>/predns-signoff.json` with who, when and evidence.
+  A waiver needs a written reason and is listed in every report.
+- Eli alone changes DNS. He does not do it while the report says BLOCKED.
+- Any new problem found anywhere in this SOP is added with `node predns/add.cjs` in the
+  same commit as its fix. A problem that repeats means its check was too weak: tighten it.
 
 ### The one idea this whole phase rests on
 
