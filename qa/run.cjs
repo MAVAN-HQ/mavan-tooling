@@ -63,15 +63,37 @@ async function main() {
 
   const cfg = opt("config") ? JSON.parse(fs.readFileSync(opt("config"), "utf8")) : {};
   const prior = opt("prior") ? JSON.parse(fs.readFileSync(opt("prior"), "utf8")) : null;
+  const runInfo = { date: new Date().toISOString(), rules: rules.map((x) => x.id).sort(), viewports: viewports.map((v) => v.w + "x" + v.h), pages: paths.length, mode: opt("dist") ? "dist" : "url" };
+  if (prior && !flag("force-prior")) {
+    const pf = path.join(path.dirname(path.resolve(opt("prior"))), "run.json");
+    if (!fs.existsSync(pf)) { console.error("The prior run has no run.json beside it, so the rule sets cannot be compared. Re-run it, or pass --force-prior."); process.exit(2); }
+    const pr = JSON.parse(fs.readFileSync(pf, "utf8"));
+    if (pr.rules.join() !== runInfo.rules.join()) {
+      const miss = runInfo.rules.filter((x) => !pr.rules.includes(x)).concat(pr.rules.filter((x) => !runInfo.rules.includes(x)));
+      console.error("Refusing to compare: the two runs used different rule sets (differ on " + miss.join(", ") + "). Use the same --enable/--rules, or pass --force-prior.");
+      process.exit(2);
+    }
+  }
   const findings = buildFindings(hits, rules, { suppress: cfg.suppress, prior });
   const bad = findings.flatMap((f) => validate(f).map((e) => f.id + ": " + e));
   if (bad.length) { console.error("Finding format errors:\n" + bad.join("\n")); process.exit(2); }
 
   fs.writeFileSync(path.join(out, "findings.json"), JSON.stringify(findings, null, 2));
+  fs.writeFileSync(path.join(out, "run.json"), JSON.stringify(runInfo, null, 2));
   fs.writeFileSync(path.join(out, "report.md"), toMarkdown(findings, { pages: paths.length, viewports: viewports.length }));
   const live = findings.filter((f) => f.status !== "suppressed" && f.status !== "fixed");
   const faults = live.filter((f) => f.tier === "fault");
   console.log(`${faults.length} fault finding(s), ${live.length - faults.length} smell finding(s). Report: ${path.join(out, "report.md")}`);
+  const roll = new Map();
+  for (const f of live) {
+    const e = roll.get(f.rule) || { tier: f.tier, findings: 0, occurrences: 0, pages: new Set() };
+    e.findings++; e.occurrences += f.occurrenceCount || f.occurrences.length;
+    f.occurrences.forEach((o) => e.pages.add(o.url));
+    roll.set(f.rule, e);
+  }
+  for (const [rule, e] of [...roll].sort((a, b) => (a[1].tier === b[1].tier ? b[1].occurrences - a[1].occurrences : a[1].tier === "fault" ? -1 : 1))) {
+    console.log("  " + e.tier.padEnd(5) + " " + rule.padEnd(30) + String(e.findings).padStart(4) + " finding(s) " + String(e.occurrences).padStart(6) + " occurrence(s) " + String(e.pages.size).padStart(4) + " page(s)");
+  }
   process.exit(faults.length && !flag("no-fail") ? 1 : 0);
 }
 

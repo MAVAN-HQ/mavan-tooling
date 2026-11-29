@@ -155,6 +155,7 @@ function detectInPage(opts) {
   // A5 zero-box
   if (enabled.has('geo.zero-box')) {
     for (const el of all) {
+      if (/^(picture|source|template|noscript|option|optgroup)$/i.test(el.tagName)) continue;
       const st = cs(el);
       if (st.display === 'none' || st.display === 'contents' || st.visibility === 'hidden') continue;
       if (el.closest('[aria-hidden="true"],[hidden],[inert],details:not([open]),dialog:not([open]),select,datalist')) continue;
@@ -259,6 +260,39 @@ function detectInPage(opts) {
     }
   }
 
+  // media.cover-crop-severity: object-fit cover where the file and the frame differ in shape by more than 2.5x
+  if (enabled.has('media.cover-crop-severity')) {
+    for (const img of document.body.querySelectorAll('img')) {
+      if (!visible(img) || !img.complete || !img.naturalWidth) continue;
+      const src = img.currentSrc || img.src || '';
+      if (/\.svg(\?|$)/i.test(src)) continue;
+      const st = cs(img);
+      if (st.objectFit !== 'cover') continue;
+      const r = rectOf(img);
+      if (r.width < 48 || r.height < 48) continue;
+      const a = img.naturalWidth / img.naturalHeight, b = r.width / r.height;
+      const k = Math.max(a / b, b / a);
+      if (k > 2.5) push('media.cover-crop-severity', img, 'Image is cropped hard: file is ' + a.toFixed(2) + ':1, frame is ' + b.toFixed(2) + ':1, so about ' + Math.round(100 * (1 - 1 / k)) + '% of it is cut away.', baseName(src), 'frame within 2.5x of file shape', k.toFixed(1) + 'x mismatch');
+    }
+  }
+
+  // geo.starved-flex-child: a child squeezed so narrow that its own content spills out of it
+  if (enabled.has('geo.starved-flex-child')) {
+    for (const el of all) {
+      const st = cs(el);
+      if (!(st.display === 'flex' || st.display === 'inline-flex') || st.flexDirection.startsWith('column') || st.flexWrap !== 'nowrap') continue;
+      for (const c of el.children) {
+        const cst = cs(c);
+        if (cst.position === 'absolute' || cst.position === 'fixed' || !visible(c)) continue;
+        if (cst.overflowX !== 'visible' || !c.textContent.trim()) continue;
+        const spill = c.scrollWidth - c.clientWidth;
+        if (spill > 4 && c.clientWidth > 0) {
+          push('geo.starved-flex-child', c, 'A flex child is squeezed to ' + c.clientWidth + 'px but its content needs ' + c.scrollWidth + 'px.', c.textContent.trim().slice(0, 40), '>= ' + c.scrollWidth + 'px', c.clientWidth + 'px');
+        }
+      }
+    }
+  }
+
   // A13 heading-order
   if (enabled.has('seo.heading-order')) {
     const hs = Array.from(document.body.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter(visible);
@@ -277,10 +311,23 @@ function detectInPage(opts) {
   // A14 tap-target (mobile widths only)
   if (enabled.has('a11y.tap-target') && W <= 768) {
     const q = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link]';
-    for (const el of document.body.querySelectorAll(q)) {
-      if (!visible(el)) continue;
-      const r = rectOf(el);
+    const targets = Array.from(document.body.querySelectorAll(q)).filter(visible).map((el) => ({ el, r: rectOf(el) }));
+    // WCAG 2.5.8 spacing exception: an undersized target passes when a 24px circle on its centre touches no other target.
+    const spaced = (t) => {
+      const cx = t.r.left + t.r.width / 2, cy = t.r.top + t.r.height / 2;
+      for (const o of targets) {
+        if (o === t || o.el.contains(t.el) || t.el.contains(o.el)) continue;
+        const small = o.r.width < 24 || o.r.height < 24;
+        if (small) { const ox = o.r.left + o.r.width / 2, oy = o.r.top + o.r.height / 2; if (Math.hypot(cx - ox, cy - oy) < 24) return false; continue; }
+        const dx = Math.max(o.r.left - cx, 0, cx - o.r.right), dy = Math.max(o.r.top - cy, 0, cy - o.r.bottom);
+        if (Math.hypot(dx, dy) < 12) return false;
+      }
+      return true;
+    };
+    for (const t of targets) {
+      const el = t.el, r = t.r;
       if (r.width >= 24 && r.height >= 24) continue;
+      if (spaced(t)) continue;
       const st = cs(el);
       if (st.display === 'inline' && el.parentElement && el.parentElement.textContent.trim().length > el.textContent.trim().length + 12) continue;
       push('a11y.tap-target', el, 'Tap target is ' + Math.round(r.width) + 'x' + Math.round(r.height) + 'px (minimum 24x24).', (el.textContent.trim().slice(0, 40) || el.getAttribute('aria-label') || ''), '>= 24x24', Math.round(r.width) + 'x' + Math.round(r.height));
@@ -291,12 +338,20 @@ function detectInPage(opts) {
   if (enabled.has('typo.heading-line-count')) {
     for (const h of document.body.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
       if (!visible(h)) continue;
-      const st = cs(h);
-      let lh = parseFloat(st.lineHeight);
-      if (!isFinite(lh)) lh = parseFloat(st.fontSize) * 1.2;
-      const content = rectOf(h).height - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom) - parseFloat(st.borderTopWidth) - parseFloat(st.borderBottomWidth);
-      const lines = Math.round(content / lh);
-      if (lines > 3) push('typo.heading-line-count', h, 'Heading wraps to ' + lines + ' lines at ' + st.fontSize + '.', h.textContent.trim().slice(0, 50), '<= 3 lines', lines + ' lines');
+      const range = document.createRange();
+      range.selectNodeContents(h);
+      const mids = [];
+      for (const r of range.getClientRects()) {
+        if (r.width < 1 || r.height < 1) continue;
+        const mid = r.top + r.height / 2;
+        if (!mids.some((m) => Math.abs(m - mid) < r.height * 0.4)) mids.push(mid);
+      }
+      let fs = 0;
+      const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (n.nodeValue.trim() && n.parentElement) fs = Math.max(fs, parseFloat(cs(n.parentElement).fontSize));
+      }
+      if (mids.length > 3) push('typo.heading-line-count', h, 'Heading wraps to ' + mids.length + ' lines at ' + fs.toFixed(1) + 'px.', h.textContent.trim().slice(0, 50), '<= 3 lines', mids.length + ' lines at ' + fs.toFixed(1) + 'px');
     }
   }
 
@@ -309,9 +364,9 @@ function detectInPage(opts) {
       if (st.writingMode !== 'horizontal-tb' || st.transform !== 'none') continue;
       const t = el.innerText || '';
       const n = words(t);
-      if (n < 1 || n > 7) continue;
+      if (n < 1 || n > 20) continue;
       const r = rectOf(el);
-      if (r.height > 80 && r.width < 400 && r.height > 3 * r.width) cand.push(el);
+      if (r.height > 80 && r.width >= 20 && r.width < 400 && r.height > 3 * r.width) cand.push(el);
     }
     for (const el of cand) {
       if (cand.some((o) => o !== el && el.contains(o))) continue; // deepest only
@@ -340,11 +395,13 @@ function detectInPage(opts) {
   if (enabled.has('geo.orphan-width')) {
     for (const el of all) {
       const st = cs(el);
-      const isGrid = st.display === 'grid' || st.display === 'inline-grid';
+      const isGrid = (st.display === 'grid' || st.display === 'inline-grid') && st.gridTemplateColumns.split(' ').length >= 2;
       const isWrap = (st.display === 'flex' || st.display === 'inline-flex') && st.flexWrap !== 'nowrap';
       if (!isGrid && !isWrap) continue;
       const kids = Array.from(el.children).filter((c) => visible(c) && cs(c).position !== 'absolute' && cs(c).position !== 'fixed');
       if (kids.length < 3) continue;
+      // Wrapping nav pills and breadcrumbs vary in width on purpose; only equal-width items form a column grid.
+      if (isWrap) { const w0 = rectOf(kids[0]).width; if (!kids.every((k) => Math.abs(rectOf(k).width - w0) <= 2)) continue; }
       const rows = [];
       for (const k of kids) {
         const top = Math.round(rectOf(k).top);

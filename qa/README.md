@@ -23,6 +23,11 @@ Playwright is not installed here. It resolves `QA_PLAYWRIGHT`, then `playwright`
 - Baseline diff (before/after boxes), template-fit check against `template-spec/expected.json`, regression-from-defect loop, component registry (needed to enable the two disabled rules), provenance ("present before, absent now").
 - Retiring the per-repo copies of the older tools.
 
+## Read this before trusting a clean result
+- `--dist` mode serves the build from a plain local server, so it sends NO response headers. A CSP that lives in `vercel.json` (or any header) cannot be tested there: a clean `--dist` scan does not mean the CSP is fine. Scan the deployed site with `--url` to catch blocked fonts/scripts.
+- Comparing runs with `--prior` refuses to run if the two runs used different rule sets (each run writes `run.json` beside `findings.json`). Override with `--force-prior`.
+- To reproduce a historical build use `npx astro build`; `npm run build` can refetch CMS content over committed data.
+
 ## Known limits
 - A3 only checks text-bearing boxes (inline children), so it skips carousel tracks on purpose. A2 skips anything inside a clipping ancestor for the same reason.
 - First real run (artis-new, 42 pages x 3 widths) took about 3.5 minutes. Reduce with `--viewports` or `--paths`.

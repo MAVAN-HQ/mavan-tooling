@@ -238,6 +238,116 @@ directly; use it via the Browser pane against both live URLs.
       scoping before assuming it's resolved just because the design
       migrated cleanly
 
+## 5a. Site-integrity / active-compromise sweep
+
+Added 2026-09-16, after astraculture.com was found serving a live
+injected gambling-affiliate link (`1win-1vinrus.ru`) appended to the
+footer copyright line. Nothing in §5 as written would have caught it —
+the site had valid HTTPS, real security headers, and a WAF in front.
+This is a **baseline-side** check: the legacy WordPress site is the
+attack surface, and a compromise discovered at audit time must be
+remediated before or as part of migration, never silently carried
+forward into the new build.
+
+- [ ] **Audit every outbound link in global regions** (footer, header,
+      credit lines, sidebars). Inspect real `href` values, not visible
+      anchor text — the Astra injection read as the innocuous word
+      "1Win" in a copyright line nobody looks at. Flag any link to a
+      domain unrelated to the client, their vendors, or their socials
+- [ ] **Grep the rendered DOM for affiliate/spam patterns** — casino,
+      betting, pharma, replica, loan, and `.ru`/`.cn` TLDs in link
+      hrefs. Do this on the live DOM after JS, not just curl output
+      (see the curl-vs-live-JS rule in §11)
+- [ ] **Check for empty anchor shells** (`<a href="..."></a>` with no
+      text or child element) — these still pass link equity and are a
+      common way an injection survives a careless "delete the visible
+      text" cleanup
+- [ ] **Sweep every URL, not just the homepage** — one visible instance
+      does not establish scope. Also diff the XML sitemaps against the
+      real page list: injected spam *pages* (as opposed to a single
+      injected link) show up as sitemap entries nobody recognizes
+- [ ] **Treat a WAF as a signal, not a reassurance.** `Server:
+      Sucuri/Cloudproxy`, Wordfence, or similar is frequently installed
+      *reactively, after* a known compromise. A WAF running while
+      injected content is still live in the page body means either the
+      cleanup never cleaned the database, or the breach post-dates the
+      WAF. Ask when and why it was installed
+- [ ] **Unauthenticated exposure checks** — run these against the
+      baseline and record pass/fail:
+      `/wp-json/wp/v2/users` (user enumeration), `/?author=1` (author
+      enumeration), `/xmlrpc.php` (brute-force/pingback vector),
+      `/readme.html`, `/.env`, `/.git/config`, `/wp-config.php.bak`,
+      `/debug.log`, `/wp-content/uploads/` (directory listing)
+- [ ] **Version disclosure** — `<meta name="generator">` tags leaking
+      exact WordPress/Elementor versions. Low severity on its own, but
+      it tells an attacker precisely which CVEs to try
+
+## 5b. Consent & tracking-privacy exposure
+
+Added 2026-09-16, after astraculture.com was found firing GA4, GTM, Meta
+Pixel, and Hotjar session recording with **no cookie-consent mechanism of
+any kind** — `_ga`, `_ga_N7C0CT2S58`, and `_fbp` all set before any user
+interaction. §8 checks whether tracking *survives* migration; it does not
+ask whether the tracking was lawful to begin with. Distinct from §6c:
+that covers patient data, this covers every visitor.
+
+- [ ] **Inventory what actually fires on load**, from the live DOM —
+      GA4, GTM, Meta/Facebook Pixel, Hotjar/Contentsquare, LinkedIn,
+      TikTok, and any other third-party script hosts
+- [ ] **Check whether a consent mechanism exists at all** before those
+      scripts fire. Absence is the common case on this wave's baselines —
+      record it explicitly rather than leaving the field blank
+- [ ] **List cookies set pre-interaction** — anything beyond strictly
+      necessary cookies set before consent is the actual exposure, not
+      the banner's presence or absence per se
+- [ ] **Session-replay tools get their own flag.** Meta Pixel plus
+      session recording without consent is the specific fact pattern
+      behind active US litigation under state wiretapping statutes
+      (California's CIPA and equivalents) — this is live plaintiff's-bar
+      risk in the US today, independent of GDPR and of whether the
+      client has any EU/UK traffic
+- [ ] **If session replay is present, check input suppression** — if
+      recordings capture what visitors type into forms, exposure
+      escalates sharply, and on a medical client can cross into §6c
+- [ ] **Flag to counsel rather than resolving in-audit.** Our job is to
+      document what fires, what's stored, and what consent exists —
+      not to opine on liability
+
+## 5c. If a compromise IS found: breach-scope triage
+
+Added 2026-09-16. Removing the visible artifact fixes the symptom, not
+the incident. The 1win campaign specifically is documented as
+re-injecting after cleanup. Do not close a compromise finding on
+"we deleted the link."
+
+- [ ] **Establish what PII was in reach.** On any Elementor Pro site,
+      check **Elementor → Submissions** — form entries are stored in the
+      WordPress database, so whoever had write access had read access to
+      stored lead data. Record how many entries and which fields
+- [ ] **Date the intrusion** — Elementor revision history on the edited
+      template gives a time anchor; WAF/host audit and last-login logs
+      may identify the session
+- [ ] **Check for persistence** — unknown or recently created
+      Administrator accounts; unfamiliar plugins, especially
+      installed-but-deactivated; scheduled tasks
+- [ ] **Search the whole database**, not just the page where it was
+      spotted (`wp db search '<pattern>' --all-tables`, or Better Search
+      Replace in dry-run mode)
+- [ ] **Credential rotation is a coordinated step, not an in-audit
+      action** — admin passwords plus `wp-config.php` salts (which
+      force-log-out any session the attacker still holds), run with
+      whoever owns hosting
+- [ ] **Escalate the notification question.** Most US state
+      breach-notification statutes trigger on *unauthorized access* to
+      personal information, not on proven exfiltration. Whether that
+      threshold is met is a question for the client's counsel — our
+      obligation is to surface it promptly and in writing, not to judge
+      it
+- [ ] **Re-check in ~1 week** to confirm it hasn't returned
+- [ ] **Escalate immediately, out-of-band.** A compromise is a security
+      incident, not a report line item — flag to Eli/Andrew the day it's
+      found, separately from the Phase A deliverable
+
 ## 6. Accessibility (real legal risk category, not just nice-to-have)
 
 - [ ] Color contrast on body text and CTAs (WCAG AA minimum — check the
@@ -316,6 +426,20 @@ language:
       pattern, not just thin content - identify which location(s) in the
       set actually matter (real nearby population center) vs. which are
       padding
+- [ ] **Claims whose own substantiation page is empty or missing** —
+      astraculture.com advertises "25+ media outlets" with a named list
+      (LA Weekly, Maxim, USA Today, Haute Living) and a "Featured In"
+      logo strip, while `/in-the-media/` — the page that would evidence
+      it — renders completely blank. Third-party logos plus an empty
+      proof page is a weaker position than simply not making the claim.
+      Cross-reference every marketing claim against the page meant to
+      support it
+- [ ] **The same claim stated inconsistently across pages** — Astra
+      advertises "2,500+" clients on the homepage and "3,000+" on both
+      consulting pages. FTC §5 requires substantiation for advertising
+      claims; a figure that contradicts itself on the same site is
+      trivially fixable at audit time and awkward to defend later. Grep
+      for numeric claims sitewide and diff them against each other
 
 ## 6c. PHI / patient-privacy exposure (medical and dental clients specifically)
 

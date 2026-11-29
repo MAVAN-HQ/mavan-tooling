@@ -10406,6 +10406,11 @@
    {
     "client": "Local Home Pro",
     "date": "2026-11-03"
+   },
+   {
+    "client": "Marylebone",
+    "date": "2026-11-29",
+    "note": "Julia post-launch audit 2026-11-13: 151 images with EMPTY alt (not missing), invisible to an attribute grep. Tightened: scaffold check-alt.mjs fails the build on any empty or missing alt not in aria-hidden or the allow-list; not yet a gate"
    }
   ],
   "auto": null,
@@ -14285,5 +14290,180 @@
   "coveredBy": null,
   "manual": null,
   "selftest": null
+ },
+ {
+  "id": "PD-370",
+  "title": "Empty FAQ answer: a question added twice leaves a blank item",
+  "class": "content",
+  "severity": "high",
+  "symptom": "NewEra home FAQ showed 'How do you keep me comfortable?' twice; the second opened to nothing.",
+  "cause": "Marco's sheet renamed one existing question to this text and also added it as a new question; the answer row filled the first match and the added copy stayed empty.",
+  "fix": "After all rows apply, drop an FAQ item with no answer when the same question already has an answer (dropEmptyDuplicateFaqs in scripts/sheet/image-fills.mjs, run from post-build).",
+  "check": "No built page has an FAQ item whose answer is empty.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-11-22"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "<details class=\"faq[^\"]*\"[^>]*><summary[\\s\\S]{0,900}?</summary><p class=\"[^\"]*\"></p></details>",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<details class=\"faq x\"><summary><span>Q?</span></summary><p class=\"copy\"></p></details>",
+   "pass": "<details class=\"faq x\"><summary><span>Q?</span></summary><p class=\"copy\">An answer.</p></details>"
+  }
+ },
+ {
+  "id": "PD-371",
+  "title": "Design stand-in photo shipped in a card or section (grey IMAGE PLACEHOLDER tile)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "NewEra home showed grey 'IMAGE PLACEHOLDER' tiles in the Facials and Lasers carousels, the Facials category card and the Why NewEra photo; Enlightened showed the same picture on 21 hub and age slots.",
+  "cause": "The design exports one shared grey placeholder JPG for every photo slot whose photo was not supplied, and a launch build hides placeholder text but not placeholder pictures.",
+  "fix": "Fill each slot with the photo from the page it links to or another contextual live-site photo (scripts/sheet/image-fills.mjs + src/data/live-image-fills.plan.json), or hide the frame; never ship the stand-in.",
+  "check": "No visible img in a built page uses the design placeholder picture (file name ending .DHYnvEzf.jpg).",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-11-22"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "<img(?![^>]*hidden)[^>]*src=\"[^\"]*\\.DHYnvEzf\\.jpg\"",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<img class=\"a\" src=\"/_astro/7619ea.DHYnvEzf.jpg\" alt=\"x\">",
+   "pass": "<img class=\"a\" src=\"/_astro/7619ea.AAAAAAAA.jpg\" alt=\"x\">"
+  }
+ },
+ {
+  "id": "PD-372",
+  "title": "The same photo shown twice on one page (author portrait, consultation band, FAQ side photo)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "NewEra blog posts showed the author's portrait in the byline, again in the author card and a third time in the consultation band; /meet-the-team showed Dr. Manrique's one portrait in the hero, the founder section and the footer. 119 NewEra pages, 50 Artistry and 86 Enlightened pages repeated a photo.",
+  "cause": "The templates reuse one portrait file for several slots (byline avatar, author card, consultation band, FAQ side photo taken from the results cases) and nobody compared the page as a whole.",
+  "fix": "Drop the byline avatar when the author card repeats it; give the consultation band and FAQ photo another photo of the same person that the page does not already show (scripts/sheet/image-fills.mjs cleanPage); replace a repeated hero with another photo. The same picture on different pages is fine.",
+  "check": "No built page shows the same photo (same source file, or a near-identical picture) more than once in its body; before-and-after sliders and the header/footer are ignored.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-11-22"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/dupe-images.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 600
+  }
+ },
+ {
+  "id": "PD-373",
+  "title": "Jump-to bar / on-this-page list does not mark the section being read, or marks the wrong one (desktop and phone)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "NewEra Services, Concerns and About jump bars never highlighted anything; the article/legal \"In this article\" list marked the next section early. Worse on a phone.",
+  "cause": "scrollspy.js only handled .ar-toc, not .jump, and used one fixed reading line; a jump bar points at whole sections (some sections have no entry) and is pinned at a different height on a phone.",
+  "fix": "scrollspy.js now handles .jump too: an entry is current only while the reading line (just under the pinned bar) is inside its section, none for sections without an entry; the bar scrolls sideways to keep the current entry in view on a phone.",
+  "check": "node predns/spy-check.cjs <site> <path> <width> [--jump|--toc] scrolls the page in 120px steps and clicks every entry: 0 wrong, every clicked entry marked. Run it on one page of each template that has a list, at 1440 and 390.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-11-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run predns/spy-check.cjs on one page per template with a jump bar or on-this-page list, at 1440 and 390, and confirm wrong=0 and clicks=[].",
+   "evidence": "The spy-check output lines for each page and width."
+  }
+ },
+ {
+  "id": "PD-374",
+  "title": "Filter chip counts, \"All\" count and hero totals typed into the design do not match the real cards",
+  "class": "content",
+  "severity": "medium",
+  "symptom": "NewEra gallery hero said 51 results / 20 treatments and the All chip said 51, while the page held 81 cards and the live counter said \"9 of 81\"; four treatments with cases had no (or a hidden) filter chip.",
+  "cause": "The design ships hand-typed totals and chip lists; cases were added later by the content rows.",
+  "fix": "syncGalleryChips in scripts/sheet/image-fills.mjs (run from post-build) recounts every chip, adds chips for treatments that have cases, drops empty chips and rewrites the hero line and the All count from the cards.",
+  "check": "On every filterable list page, the chips sum to the number of cards, All equals the card count, every card category has a chip, and the hero total matches.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-11-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open each filterable list (gallery, blog index); add up the chip numbers and compare with the card count and the hero line; click a chip for a treatment with few cases and confirm the card count matches.",
+   "evidence": "The chip sum, card count and hero line for each list."
+  }
+ },
+ {
+  "id": "PD-375",
+  "title": "CSP frame-src missing or hand-added: embeds and widget frames blank, origin dropped on next build",
+  "class": "security-headers",
+  "severity": "high",
+  "symptom": "The Google map iframe sat in the DOM at full size but rendered about:blank. Runtime frames (Cloudflare Turnstile captcha, GTM, Hotjar) never loaded.",
+  "cause": "An iframe with no frame-src falls back to default-src self. A generator that REPLACES frame-src each build dropped any origin added to vercel.json by hand, and frames that scripts create at runtime are not in dist/ to be scanned.",
+  "fix": "generate-csp derives frame-src from the iframes in the built pages and adds the origins of known runtime-frame scripts (GTM, Hotjar, Turnstile) detected in the build; extra origins go in scripts/csp.config.json. In the scaffold template since 2026-11-29.",
+  "check": "After a clean build vercel.json frame-src lists every iframe origin and runtime frame the site uses, and on the deployed page the map, captcha and any GTM/Hotjar frame load with zero CSP violations in the console.",
+  "appliesTo": "all",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Marylebone",
+   "date": "2026-11-29"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Load one page per template on the deployed URL with the console open: no Content-Security-Policy frame violations, map and Turnstile visible. Then rebuild and confirm vercel.json is unchanged.",
+   "evidence": "Page URLs checked and the frame-src value"
+  }
+ },
+ {
+  "id": "PD-376",
+  "title": "Inline event handlers blocked by CSP (no hash, no unsafe-hashes)",
+  "class": "security-headers",
+  "severity": "high",
+  "symptom": "Forms using onsubmit=... attributes did nothing in production: the handler was blocked by script-src.",
+  "cause": "script-src hashes cover inline script elements only. An inline handler attribute needs its exact text hashed AND the unsafe-hashes keyword in script-src.",
+  "fix": "generate-csp hashes every on*= attribute value (entity-decoded) and adds unsafe-hashes only when the build has any. In the scaffold template since 2026-11-29. Prefer addEventListener over inline handlers in new code.",
+  "check": "No built page has an inline on*= handler whose sha256 is missing from vercel.json script-src, and unsafe-hashes is present only when a handler exists.",
+  "appliesTo": "all",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Heka",
+   "date": "2026-11-29"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Submit every form on the deployed site; confirm zero CSP violations in the console. Rebuild and confirm vercel.json is unchanged.",
+   "evidence": "Forms submitted and console result"
+  }
+ },
+ {
+  "id": "PD-377",
+  "title": "BreadcrumbList schema differs from the visible breadcrumb trail",
+  "class": "schema-structured-data",
+  "severity": "medium",
+  "symptom": "Structured data says one trail while the page shows another, or a page shows a trail and publishes no BreadcrumbList.",
+  "cause": "Visible trails are hand-written per page; the schema is built from a lookup, a URL derivation or a prop that can drift from them.",
+  "fix": "check-breadcrumbs compares the published BreadcrumbList (including inside an @graph) to the visible nav trail on every built page and fails the build on any difference. In the scaffold template since 2026-11-29.",
+  "check": "node scripts/check-breadcrumbs.js exits 0 on the current dist.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Marylebone",
+   "date": "2026-11-29"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run node scripts/check-breadcrumbs.js after the build and record the line it prints.",
+   "evidence": "The check-breadcrumbs output line"
+  }
  }
 ]

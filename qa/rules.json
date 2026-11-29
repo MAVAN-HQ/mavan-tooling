@@ -242,6 +242,30 @@
       "confidence": "possible",
       "default": true,
       "implemented": true
+    },
+    {
+      "id": "media.cover-crop-severity",
+      "n": "C1",
+      "tier": "smell",
+      "baseline": "none",
+      "measure": "object-fit cover where file and frame shapes differ by more than 2.5x (most of the image is cut away)",
+      "fixture": "400x300 file in a 100x300 cover frame",
+      "severity": "medium",
+      "confidence": "probable",
+      "default": true,
+      "implemented": true
+    },
+    {
+      "id": "geo.starved-flex-child",
+      "n": "C2",
+      "tier": "fault",
+      "baseline": "none",
+      "measure": "nowrap flex-row child whose content spills past its own width by >4px (a widget dropped into the row squeezed it)",
+      "fixture": "nav pills in a row with a fixed-width widget",
+      "severity": "high",
+      "confidence": "probable",
+      "default": true,
+      "implemented": true
     }
   ]
 }

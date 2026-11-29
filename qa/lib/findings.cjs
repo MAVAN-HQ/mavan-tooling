@@ -25,7 +25,7 @@ function buildFindings(hits, rules, opts = {}) {
     }
     f.occurrenceCount = (f.occurrenceCount || 0) + 1;
     if (f.occurrences.length < MAX_OCC) {
-      f.occurrences.push({ url: h.url, viewport: h.viewport, selector: h.selector, box: h.box, ...(h.evidence ? { evidence: h.evidence } : {}) });
+      f.occurrences.push({ url: h.url, viewport: h.viewport, selector: h.selector, box: h.box, ...(h.actual ? { actual: h.actual } : {}), ...(h.evidence ? { evidence: h.evidence } : {}) });
     }
   }
   let list = [...map.values()];
@@ -72,7 +72,7 @@ function toMarkdown(list, meta) {
     for (const f of arr) {
       const pages = [...new Set(f.occurrences.map((o) => o.url))];
       const vps = [...new Set(f.occurrences.map((o) => o.viewport))];
-      s += `- **${f.rule}** [${f.severity}, ${f.status}] ${f.summary}\n  - where: \`${f.component}\` \`${f.occurrences[0].selector}\`\n  - ${pages.length} page(s): ${pages.slice(0, 5).join(", ")}${pages.length > 5 ? ", ..." : ""}; viewports: ${vps.join(", ")}\n  - expected ${f.expected || "n/a"}, actual ${f.actual || "n/a"}; id ${f.id}${f.occurrences[0].evidence ? "; evidence " + f.occurrences[0].evidence : ""}\n`;
+      s += `- **${f.rule}** [${f.severity}, ${f.status}] ${f.summary}\n  - where: \`${f.component}\` \`${f.occurrences[0].selector}\`\n  - ${pages.length} page(s): ${pages.slice(0, 5).join(", ")}${pages.length > 5 ? ", ..." : ""}; viewports: ${vps.join(", ")}\n  - expected ${f.expected || "n/a"}, actual ${[...new Set(f.occurrences.map((o) => o.actual).filter(Boolean))].slice(0, 4).join(" | ") || f.actual || "n/a"}; id ${f.id}${f.occurrences[0].evidence ? "; evidence " + f.occurrences[0].evidence : ""}\n`;
     }
     return s + "\n";
   };

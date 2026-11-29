@@ -36,6 +36,8 @@ const CASES = [
   ["b2-extreme-aspect-text", "geo.extreme-aspect-text", D],
   ["b3-measure", "typo.measure", D],
   ["b5-orphan-width", "geo.orphan-width", D],
+  ["c1-cover-crop", "media.cover-crop-severity", D],
+  ["c2-starved-flex", "geo.starved-flex-child", D],
 ];
 
 (async () => {
@@ -51,11 +53,11 @@ const CASES = [
       console.log((ok ? "PASS " : "FAIL ") + rule.padEnd(30) + " fires on " + page + (ok ? "" : "   got: " + (hits.map((h) => h.rule).join(",") || "nothing")));
     }
     for (const vp of [{ w: 1440, h: 900 }, { w: 768, h: 1024 }, { w: 390, h: 844 }]) {
-      const hits = await scan({ baseUrl: srv.url, paths: ["/clean"], viewports: [vp], rules, freeze: true });
+      const hits = await scan({ baseUrl: srv.url, paths: ["/clean", "/clean2-spaced-target"], viewports: [vp], rules, freeze: true });
       const bad = hits.filter((h) => (rules.find((r) => r.id === h.rule) || {}).tier === "fault");
       const ok = bad.length === 0;
       if (!ok) failed++;
-      console.log((ok ? "PASS " : "FAIL ") + "clean page has no faults at " + vp.w + "x" + vp.h + (ok ? "" : "   got: " + bad.map((h) => h.rule + " " + h.selector).join("; ")));
+      console.log((ok ? "PASS " : "FAIL ") + "clean pages (incl. a lone undersized, well-spaced target) have no faults at " + vp.w + "x" + vp.h + (ok ? "" : "   got: " + bad.map((h) => h.rule + " " + h.selector).join("; ")));
     }
   } finally {
     await srv.close();
