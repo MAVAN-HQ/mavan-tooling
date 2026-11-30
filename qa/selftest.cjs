@@ -53,7 +53,7 @@ const CASES = [
       console.log((ok ? "PASS " : "FAIL ") + rule.padEnd(30) + " fires on " + page + (ok ? "" : "   got: " + (hits.map((h) => h.rule).join(",") || "nothing")));
     }
     for (const vp of [{ w: 1440, h: 900 }, { w: 768, h: 1024 }, { w: 390, h: 844 }]) {
-      const hits = await scan({ baseUrl: srv.url, paths: ["/clean", "/clean2-spaced-target"], viewports: [vp], rules, freeze: true });
+      const hits = await scan({ baseUrl: srv.url, paths: ["/clean", "/clean2-spaced-target", "/clean3-hidden-dropdown"], viewports: [vp], rules, freeze: true });
       const bad = hits.filter((h) => (rules.find((r) => r.id === h.rule) || {}).tier === "fault");
       const ok = bad.length === 0;
       if (!ok) failed++;

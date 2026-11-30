@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clean 3</title><style>
+body{margin:0;font:16px/1.5 Arial,sans-serif}
+nav ul{display:flex;gap:16px;list-style:none;margin:0;padding:0}
+nav li{position:relative}
+nav .sub{position:absolute;top:100%;left:0;width:250px;visibility:hidden;opacity:0;background:#eee}
+nav li:hover .sub{visibility:visible;opacity:1}
+</style></head><body><main><h1>Closed dropdown</h1>
+<nav aria-label="Main"><ul><li><a href="/a">About</a><div class="sub"><a href="/a1">Our team and clinic story</a></div></li><li><a href="/b">Services</a></li><li><a href="/c">Contact</a></li></ul></nav>
+<p>The list items are only as wide as their label. The hidden panel inside "About" is 250px wide but cannot be seen, so nothing is squeezed.</p>
+</main></body></html>

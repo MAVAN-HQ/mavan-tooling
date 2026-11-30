@@ -285,7 +285,23 @@ function detectInPage(opts) {
         const cst = cs(c);
         if (cst.position === 'absolute' || cst.position === 'fixed' || !visible(c)) continue;
         if (cst.overflowX !== 'visible' || !c.textContent.trim()) continue;
-        const spill = c.scrollWidth - c.clientWidth;
+        let spill = c.scrollWidth - c.clientWidth;
+        if (spill > 4 && c.clientWidth > 0) {
+          // scrollWidth also counts things nobody can see: a closed dropdown (visibility:hidden or
+          // opacity:0, absolutely positioned) makes every nav item look "squeezed". Re-measure from
+          // what is actually showing before calling it a fault.
+          const cr = c.getBoundingClientRect();
+          let right = cr.left + c.clientWidth;
+          const unseen = (x) => { for (let n = x; n && n !== c; n = n.parentElement) { const s = cs(n); if (s.visibility === 'hidden' || s.display === 'none' || parseFloat(s.opacity) === 0) return true; } return false; };
+          const grow = (rc) => { if (rc.width > 0 && rc.right > right) right = rc.right; };
+          for (const n of c.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); grow(rg.getBoundingClientRect()); }
+          for (const d of c.querySelectorAll('*')) {
+            if (unseen(d)) continue;
+            grow(d.getBoundingClientRect());
+            for (const n of d.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const rg = document.createRange(); rg.selectNodeContents(n); grow(rg.getBoundingClientRect()); }
+          }
+          spill = Math.round(right - (cr.left + c.clientWidth));
+        }
         if (spill > 4 && c.clientWidth > 0) {
           push('geo.starved-flex-child', c, 'A flex child is squeezed to ' + c.clientWidth + 'px but its content needs ' + c.scrollWidth + 'px.', c.textContent.trim().slice(0, 40), '>= ' + c.scrollWidth + 'px', c.clientWidth + 'px');
         }
