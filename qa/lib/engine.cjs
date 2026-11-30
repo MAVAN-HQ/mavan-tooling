@@ -59,6 +59,9 @@ async function scan(opts) {
         page.on("response", (r) => {
           if (r.status() >= 400) {
             const u = new URL(r.url());
+            // Vercel injects /_vercel/* (analytics, speed insights) at the edge. A local dist/
+            // has none of them, so they 404 on every page. Not a site fault; real on --url runs.
+            if (opts.isDist && u.pathname.startsWith("/_vercel/")) return;
             runtime.push({ rule: "run.failed-requests", selector: r.status() + " " + (u.host === new URL(opts.baseUrl).host ? u.pathname : u.host + u.pathname), summary: "Request failed with " + r.status() + ": " + u.pathname, expected: "2xx/3xx", actual: String(r.status()) });
           }
         });

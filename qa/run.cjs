@@ -56,7 +56,7 @@ async function main() {
   console.log(`Scanning ${paths.length} page(s) x ${viewports.length} viewport(s) with ${rules.length} rules...`);
   let hits;
   try {
-    hits = await scan({ baseUrl, paths, viewports, rules, freeze: !flag("no-freeze"), shotsDir: path.join(out, "evidence"), log: flag("verbose") ? console.log : undefined });
+    hits = await scan({ baseUrl, paths, viewports, rules, isDist: !!server, freeze: !flag("no-freeze"), shotsDir: path.join(out, "evidence"), log: flag("verbose") ? console.log : undefined });
   } finally {
     if (server) await server.close();
   }
