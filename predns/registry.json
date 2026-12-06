@@ -690,6 +690,11 @@
    {
     "client": "NewEra",
     "date": "2026-09-21"
+   },
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "Search Console verification meta missing on every page (live: 140/143). Tightened: parity-kit launch/evidence.cjs PD-010 diffs live's verification metas with dist on every migration."
    }
   ],
   "check": "Every verification and other head meta tag on the live homepage exists on the new homepage.",
@@ -4474,7 +4479,13 @@
    "client": "Zare Cosmetic Surgery",
    "date": "2026-10-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "Case-variant URLs (/Botox/) 200 on WordPress, 404 on Vercel. Fix: zare-parity/middleware.js (lowercase 301, one hop). Check: parity-kit launch/evidence.cjs PD-108."
+   }
+  ],
   "check": "Old URLs seen in Wayback/GSC with capital letters redirect to the lowercase page.",
   "auto": null,
   "coveredBy": null,
@@ -4628,6 +4639,11 @@
    {
     "client": "NewEra (new build)",
     "date": "2026-11-07"
+   },
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "Old-URL inventory from sitemaps/GSC missed URLs live only LINKS to (in its JSON-LD): /services/med-spa/, /kenalog-injections/. Check: parity-kit launch/redirect-links.cjs part 2."
    }
   ],
   "check": "Every URL in the live sitemaps and nav crawl exists in the build at the identical path or has a single-hop 301 to a 200, and every built route not in the sheet is explained.",
@@ -5667,6 +5683,11 @@
    {
     "client": "Marylebone",
     "date": "2026-11-13"
+   },
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "GTM-WSW2PX7F GA4 events come from a custom-HTML listener on jQuery/Elementor submit_success; a static rebuild has neither (ebook_download would die at DNS). Tightened: parity-kit launch/gtm-deps.cjs reads the live gtm.js and requires a hand-off marker per dependency."
    }
   ],
   "check": "Every conversion trigger in the published GTM container fires on the new DOM and the container is not empty.",
@@ -10437,7 +10458,13 @@
  {
   "id": "PD-265",
   "requires": [],
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "Ring rule existed but Elementor `.elementor-field-group .elementor-field-textual:focus{outline:0}` (0,3,0) outranked it, and :focus-visible never matches a field focused by script. Check the COMPUTED outline on every form field after focus(), not the rule text (zare _tools/audit-verify.cjs J12)."
+   }
+  ],
   "auto": null,
   "coveredBy": null,
   "manual": {
@@ -11243,7 +11270,13 @@
    "client": "Marylebone",
    "date": "2026-10-30"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Zare Cosmetic Surgery",
+    "date": "2026-12-06",
+    "note": "Generator (gen.cjs translate) dropped EVERY @keyframes: events marquee, flicker, spinner never ran. Tightened: parity-kit launch/evidence.cjs PD-286 checks every animation name has its @keyframes."
+   }
+  ],
   "check": "Every animation-name in built CSS has a matching @keyframes.",
   "auto": null,
   "coveredBy": null,
@@ -14464,6 +14497,75 @@
   "manual": {
    "step": "Run node scripts/check-breadcrumbs.js after the build and record the line it prints.",
    "evidence": "The check-breadcrumbs output line"
+  }
+ },
+ {
+  "id": "PD-378",
+  "title": "iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets)",
+  "class": "a11y",
+  "severity": "high",
+  "symptom": "Lighthouse/axe \"frame-title\": <iframe> elements do not have a title (Zare home Google Map, /contact/ Street View, both pasted into Elementor HTML widgets without one).",
+  "cause": "Embed codes pasted into HTML widgets carry no title; a clone copies them verbatim, so the a11y fail ships with the build.",
+  "fix": "Add a title at build time to every iframe that has none, naming what it shows (e.g. \"Map of <business>\"); Zare does it in the html-widget transform in src/components/gen/Node.astro.",
+  "check": "No built page has an <iframe> tag without a title attribute (data-src lazy iframes included).",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Zare Cosmetic Surgery",
+   "date": "2026-12-06"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "<iframe(?![^>]*\\stitle=)[^>]*>",
+   "flags": "i",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<iframe src=\"https://www.google.com/maps/embed?pb=1\" width=\"600\" loading=\"lazy\"></iframe>",
+   "pass": "<iframe data-src=\"https://www.google.com/maps/embed?pb=1\" title=\"Map of Zare\" loading=\"lazy\"></iframe>"
+  }
+ },
+ {
+  "id": "PD-379",
+  "title": "Internal links point at URLs that vercel.json redirects (retired pages linked sitewide)",
+  "class": "redirects",
+  "severity": "medium",
+  "symptom": "Zare: footer \"Area We Serve\", /sitemap/ and the Troy page linked the two retired Rochester location URLs on 137 pages after they were redirected to / (Julia re-check #43). Live links them too.",
+  "cause": "Redirects get added for retired URLs but the copied content keeps linking them; every click is a hop and crawlers see the site linking its own retired URLs.",
+  "fix": "At content generation, rewrite any exact internal link to a redirect source to its destination (wording untouched). Zare: _tools/content.cjs retiredLinks.",
+  "check": "Run a scan of dist for href values equal to a vercel.json redirect source (zare-parity/_tools/redirect-links.cjs, selftested) and confirm 0.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Zare Cosmetic Surgery",
+   "date": "2026-12-06"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run a scan of dist for href values equal to a vercel.json redirect source (zare-parity/_tools/redirect-links.cjs, selftested) and confirm 0.",
+   "evidence": "the scan output: \"no internal link points at a redirect\""
+  }
+ },
+ {
+  "id": "PD-380",
+  "title": "Carousel slide grows to its longest word (flex min-width:auto) where the original slider fixes every slide width",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Zare /breast-augmentation/ at 1024: one stat tile 198px, the rest 161 (live all 161), and the last tile cut at the edge (Julia re-check #17).",
+  "cause": "A CSS flex rebuild of a Swiper/Slick carousel keeps the flex default min-width:auto; Swiper sets an exact width on every slide.",
+  "fix": "min-width:0 on the slide and its child (zare src/components/z/Carousel.astro).",
+  "check": "Compare every carousel's slide widths with the live site at 390, 1024 and 1440 (zare-parity/_tools/carousel-widths.cjs) and confirm none differs by more than 2px.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Zare Cosmetic Surgery",
+   "date": "2026-12-06"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Compare every carousel's slide widths with the live site at 390, 1024 and 1440 (zare-parity/_tools/carousel-widths.cjs) and confirm none differs by more than 2px.",
+   "evidence": "the comparison output: N carousel x width checks, 0 differ"
   }
  }
 ]
