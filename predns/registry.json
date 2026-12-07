@@ -14626,13 +14626,13 @@
  },
  {
   "id": "PD-382",
-  "title": "Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails); Vercel firewall also denies /wp-*",
+  "title": "Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails)",
   "class": "images-media",
   "severity": "high",
-  "symptom": "After DNS every https://<domain>/wp-content/uploads/YYYY/MM/name(-WxH).ext URL that Google Images, other sites, newsletters or Google Business posts link to fails: the Astro build serves images only from hashed /_astro/ URLs. On Vercel the project firewall answers 403 (X-Vercel-Mitigated: deny) to every /wp-* path before middleware or redirects run.",
-  "cause": "Ported pages are rewritten to optimised assets, so nothing in the build serves the old addresses. The /wp-* firewall rule is set in the dashboard, not in the repo.",
-  "fix": "Astro integration (astro:build:done) writes one copy of each image at its OLD address in dist (same name and format; >2048px or >400KB re-encoded; foo-scaled also at foo; patient-named files skipped). vercel.json FIRST redirect: /wp-content/uploads/(.+)-([0-9]+x[0-9]+)\\.(ext) -> the full name (301). Dashboard firewall exception for /wp-content/uploads/ only (keep wp-admin, wp-login, wp-json, xmlrpc blocked). Shared method: _inbox/shared-tools/mywellness-legacy-uploads-2026-12-07.",
-  "check": "check-uploads.cjs replays every upload URL live references through the redirect and the copies: 0 unexpected misses (dead-on-live list verified against live); --plant must be CAUGHT. After the firewall exception: curl an original -> 200, a -WxH variant -> 301",
+  "symptom": "After DNS every https://<domain>/wp-content/uploads/YYYY/MM/name(-WxH).ext URL that Google Images, other sites, newsletters or Google Business posts link to fails: the Astro build serves images only from hashed /_astro/ URLs. (On Vercel the firewall answers 403 to /wp-* paths that have NO file behind them; files placed there are served.)",
+  "cause": "Ported pages are rewritten to optimised assets, so nothing in the build serves the old addresses.",
+  "fix": "Astro integration (astro:build:done) writes one copy of each image at its OLD address in dist (same name and format; >2048px or >400KB re-encoded; foo-scaled also at foo; patient-named files skipped). vercel.json FIRST redirect: /wp-content/uploads/(.+)-([0-9]+x[0-9]+)\\.(ext) -> the full name (301). No firewall change needed on Vercel: /wp-* is denied only where no file exists, so wp-admin and unknown paths stay 403 (verified on MyDental staging 2026-12-08). Shared method: _inbox/shared-tools/mywellness-legacy-uploads-2026-12-07.",
+  "check": "check-uploads.cjs replays every upload URL live references through the redirect and the copies: 0 unexpected misses (dead-on-live list verified against live); --plant must be CAUGHT. After deploy: curl an original -> 200, a -WxH variant -> 301",
   "appliesTo": "migration",
   "stage": "cutover",
   "firstSeen": {
@@ -14641,7 +14641,7 @@
   },
   "recurrences": [],
   "manual": {
-   "step": "Run check-uploads (0 unexpected misses, plant CAUGHT); after the firewall exception, curl one original (200) and one size variant (301 to the original) on staging and again after DNS",
+   "step": "Run check-uploads (0 unexpected misses, plant CAUGHT); after deploy, curl one original (200) and one size variant (301 to the original) on staging and again after DNS",
    "evidence": "checker summary + curl status lines"
   }
  },

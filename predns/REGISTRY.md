@@ -234,7 +234,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-184 | high | Videos and PDFs still hosted on WordPress uploads or not carried over; unplayable .mov | auto dist-forbid + manual | post-build | Zare Cosmetic Surgery 2026-10-06 | 0 |
 | PD-371 | high | Design stand-in photo shipped in a card or section (grey IMAGE PLACEHOLDER tile) | auto dist-forbid | post-build | NewEra 2026-11-22 | 0 |
 | PD-372 | high | The same photo shown twice on one page (author portrait, consultation band, FAQ side photo) | auto gate | post-build | NewEra 2026-11-22 | 0 |
-| PD-382 | high | Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails); Vercel firewall also denies /wp-* | manual | cutover | MyDental 2026-12-07 | 0 |
+| PD-382 | high | Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails) | manual | cutover | MyDental 2026-12-07 | 0 |
 | PD-383 | high | Old WordPress upload image URLs (/wp-content/uploads/ and -WxH variants) dead after cutover | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-172 | medium | Icons redrawn by eye or vendor icon font shipped instead of extracting glyph outlines | manual | post-build | Quantum 2026-10-04 | 0 |
 | PD-175 | medium | Live og:image is a tiny logomark, not a real share image | manual | live | Zare Cosmetic Surgery 2026-09-30 | 0 |
