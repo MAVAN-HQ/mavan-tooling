@@ -14785,10 +14785,131 @@
    "client": "MyDental",
    "date": "2026-12-07"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-07",
+    "note": "MyWellness 2026-12-07: same (avg 517 KB vs live 430, 262 pages >500 KB); inlineStylesheets auto, computed styles of 33,478 elements identical before/after; now 222 KB avg"
+   }
+  ],
   "manual": {
    "step": "Run the build: the shared-css log names the shared file; lighthouse-local.cjs --label before/after (median of 3) shows no regression; pixel-compare 6 pages x 1440/390 with SHARED_CSS=0 vs on: 0 px",
    "evidence": "lighthouse before/after table + pixel result"
+  }
+ },
+ {
+  "id": "PD-390",
+  "title": "Selector translation flattens :where()/:is() and changes specificity (child defaults beat the child's own settings)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Carousel slide cards / accordion answers lose their own padding: Elementor writes per-widget child defaults as :where(X .swiper-slide) > .e-con with zero weight; flattened and id-boosted they override the child",
+  "cause": "Page-CSS translator strips :where() to apply class mappings and never restores the zero-weight wrapper",
+  "fix": "After mapping, wrap everything before the last combinator back in :where(); verify computed padding of a slide card and an accordion answer against live",
+  "check": "grep the built CSS: no rule derived from a live :where( rule may appear without :where(; measure a carousel card and an FAQ answer at 390 against live",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep the built CSS: no rule derived from a live :where( rule may appear without :where(; measure a carousel card and an FAQ answer at 390 against live",
+   "evidence": "card/answer computed padding ours vs live"
+  }
+ },
+ {
+  "id": "PD-391",
+  "title": "Server-rendered state classes dropped with their module CSS (elementor-motion-effects-element: rotated fixed elements pivot wrongly)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A rotated fixed side tab sits in the wrong place (turns around its centre instead of live's corner)",
+  "cause": "Class keep-list drops elementor-motion-effects-element; motion-fx.min.css (transform-origin from --e-transform-origin-x/y) never ported",
+  "fix": "Keep the class and port the module's element rule",
+  "check": "For each live CSS module loaded on a page, check the classes it keys on survive generation; measure fixed/rotated widgets at 390",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Same tab on MyDental (77879ee7, 57 posts): the visible tab was already exact, because we rotated the widget's CHILD, but the flat widget box (181x46) caught taps across the phone screen. Fix: transform on the widget itself + motion-fx transform-origin + KEEP_CLS. New gate transform-box-check.cjs (widget box == content box at 390/1440; --plant 57/57). Pixel diffs can't see an invisible hit area."
+   }
+  ],
+  "manual": {
+   "step": "For each live CSS module loaded on a page, check the classes it keys on survive generation; measure fixed/rotated widgets at 390",
+   "evidence": "box of the fixed widget ours vs live"
+  }
+ },
+ {
+  "id": "PD-392",
+  "title": "Pages outside the page builder (plugin/CPT templates) copied without their classes, wrappers or body classes",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "A plugin-rendered post shows unstyled: wrong font, no sidebar layout, page hundreds of px taller",
+  "cause": "Editor-copy cleaner strips classes; the template's wrapper and the body classes its CSS needs are not carried; site kit rules wrongly scoped onto a page live renders without the kit",
+  "fix": "Copy the template block with classes + its wrapper + the body classes its CSS names; apply only the styles that reach it on live (check body classes); base it on the theme reset if the kit is absent",
+  "check": "List pages with no builder document; measure their title/body/sidebar against live at 1440 and 390",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List pages with no builder document; measure their title/body/sidebar against live at 1440 and 390",
+   "evidence": "heading font/size, column height ours vs live"
+  }
+ },
+ {
+  "id": "PD-393",
+  "title": "Plugin widget empty/error states unstyled (base CSS keep-filter too narrow)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "An empty posts widget prints its \"no posts\" notice as plain text where live shows a coloured notice box",
+  "cause": "Widget base CSS ported through a class filter that kept only the normal-state selectors",
+  "fix": "Include the widget's empty/error state classes in the port filter",
+  "check": "Find widgets rendering their empty state on live and compare colour/background",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Find widgets rendering their empty state on live and compare colour/background",
+   "evidence": "notice computed colour ours vs live"
+  }
+ },
+ {
+  "id": "PD-395",
+  "title": "Build pipeline hides a failed step (pipe without pipefail) and ships partially regenerated content",
+  "class": "build-hygiene",
+  "severity": "high",
+  "symptom": "Regen reports success while some pages keep stale content (cleanup counts drop)",
+  "cause": "`set -e` with each step piped through `| tail`: the pipe's exit code is tail's",
+  "fix": "set -o pipefail in every build script; compare each step's expected counts",
+  "check": "",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "repo-forbid",
+   "dir": "_tools",
+   "exts": [
+    ".sh"
+   ],
+   "regex": "^set -e\\s*$",
+   "flags": "m"
+  },
+  "selftest": {
+   "fail": "set -e\nnode a | tail -1",
+   "pass": "set -eo pipefail\nnode a | tail -1"
   }
  }
 ]
