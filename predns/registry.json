@@ -769,6 +769,11 @@
    {
     "client": "Artis",
     "date": "2026-11-03"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-07",
+    "note": "MyWellness 2026-12-06: live pre-footer h6/h4/h5 under h2 + copy skips (215 headings, 164 pages). Fixed: pre-footer retagged same look (C66) + build step heading-levels.mjs sets aria-level on skipping headings (C66b); axe heading-order 215 -> 0"
    }
   ],
   "check": "Heading levels never skip and the first heading in DOM order is the H1.",
@@ -5334,6 +5339,16 @@
    {
     "client": "NewEra",
     "date": "2026-11-12"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Form wiring read from wp-admin via the submissions log missed the Blog Form (0 submissions; settings in global template elementor_library 2234). List forms from the built pages (data-lead-form), not submissions. Subscription redirect pointed at a deleted post (12511): stay with the default success message. Contact had a saved but inactive Zapier URL (not in submit_actions): not sent."
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-07",
+    "note": "MyWellness 2026-12-07: EnerJet popup form missed on the first wiring pass (inventory from rendered pages, not wp-admin); Zapier destination assumed dead because a different account was checked (client-owned 18996605 was live); RSVP no webhook + upload; Consult template emails a staging address (not built). All 13 wired from wp-admin Actions After Submit, offline e2e tested"
    }
   ],
   "check": "Every distinct form on the deployed preview delivers a test submission to its real destination and lands on its success state.",
@@ -8084,6 +8099,11 @@
    {
     "client": "NovaGen Skin & Wellness",
     "date": "2026-09-21"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Same photo stacked twice on 15 posts, inherited from live: post template featured image (5ac2dae) + the post body repeating it (45cd1ff5). Eli: fix even if inherited. content.cjs drops the body copy; dup-images-check.cjs (every page, 1440+390, same file stem, same column, gap<400px; --plant 3/3) gates it."
    }
   ],
   "auto": null,
@@ -12365,6 +12385,11 @@
    {
     "client": "Five builds",
     "date": "2026-11-05"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Search Console verified by DNS TXT (2 google-site-verification records, no meta tag); SPF outlook+mailgun. An outside audit read 'no verification meta' as a defect. Launch list: change only A/CNAME, keep every TXT."
    }
   ],
   "check": "A DNS fact sheet exists, and a before/after zone dump differs only in the apex A and www records with mail and sibling records intact.",
@@ -13961,6 +13986,11 @@
    {
     "client": "NewEra (new build)",
     "date": "2026-11-12"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Form email: live already sends via the SMTP2GO WP plugin (Force From off, per-form From no-reply@/info@). The API key in Vercel must come from the SMTP2GO account where mydentaltouch.com is a verified sender, or the domain must be verified in MAVAN's."
    }
   ],
   "check": "No siteData field or image still holds a placeholder, and every form destination, tracking ID and legal copy is supplied and tested.",
@@ -14082,6 +14112,11 @@
    {
     "client": "Marylebone",
     "date": "2026-11-13"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "formsend-test printed each form's payload but had no expectation, so it would have passed with every form sending nothing. Fixed: site.cjs formTests expect (email/none) + after (redirect/message); plant (Subscription email off) CAUGHT."
    }
   ],
   "check": "Every gate or script used to certify this site was run against a seeded known-bad input and failed, and asserts a non-zero match count.",
@@ -14566,6 +14601,168 @@
   "manual": {
    "step": "Compare every carousel's slide widths with the live site at 390, 1024 and 1440 (zare-parity/_tools/carousel-widths.cjs) and confirm none differs by more than 2px.",
    "evidence": "the comparison output: N carousel x width checks, 0 differ"
+  }
+ },
+ {
+  "id": "PD-381",
+  "title": "Host-conditional robots.txt rewrite never fires: staging serves the production robots.txt (static file wins)",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Staging (*.vercel.app) robots.txt says 'Disallow:' with the production sitemap, although vercel.json has a rewrite to robots-preview.txt for non-production hosts. Only the X-Robots-Tag header was hiding staging.",
+  "cause": "Vercel serves a static file (public/robots.txt) BEFORE rewrites, so a rewrite on a path that exists as a file never applies.",
+  "fix": "Answer /robots.txt in Vercel Routing Middleware (matcher '/robots.txt'): on a non-production host return 'User-agent: *\\nDisallow: /' with X-Robots-Tag noindex; on the real domain return nothing (the static file). Remove the dead rewrite.",
+  "check": "curl https://<staging>.vercel.app/robots.txt must contain 'Disallow: /'; curl the real domain after DNS must not",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "curl the staging robots.txt: body contains 'Disallow: /' (and X-Robots-Tag noindex on pages); after DNS the real domain serves the normal robots.txt",
+   "evidence": "both curl outputs"
+  }
+ },
+ {
+  "id": "PD-382",
+  "title": "Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails); Vercel firewall also denies /wp-*",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "After DNS every https://<domain>/wp-content/uploads/YYYY/MM/name(-WxH).ext URL that Google Images, other sites, newsletters or Google Business posts link to fails: the Astro build serves images only from hashed /_astro/ URLs. On Vercel the project firewall answers 403 (X-Vercel-Mitigated: deny) to every /wp-* path before middleware or redirects run.",
+  "cause": "Ported pages are rewritten to optimised assets, so nothing in the build serves the old addresses. The /wp-* firewall rule is set in the dashboard, not in the repo.",
+  "fix": "Astro integration (astro:build:done) writes one copy of each image at its OLD address in dist (same name and format; >2048px or >400KB re-encoded; foo-scaled also at foo; patient-named files skipped). vercel.json FIRST redirect: /wp-content/uploads/(.+)-([0-9]+x[0-9]+)\\.(ext) -> the full name (301). Dashboard firewall exception for /wp-content/uploads/ only (keep wp-admin, wp-login, wp-json, xmlrpc blocked). Shared method: _inbox/shared-tools/mywellness-legacy-uploads-2026-12-07.",
+  "check": "check-uploads.cjs replays every upload URL live references through the redirect and the copies: 0 unexpected misses (dead-on-live list verified against live); --plant must be CAUGHT. After the firewall exception: curl an original -> 200, a -WxH variant -> 301",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run check-uploads (0 unexpected misses, plant CAUGHT); after the firewall exception, curl one original (200) and one size variant (301 to the original) on staging and again after DNS",
+   "evidence": "checker summary + curl status lines"
+  }
+ },
+ {
+  "id": "PD-383",
+  "title": "Old WordPress upload image URLs (/wp-content/uploads/ and -WxH variants) dead after cutover",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "Google Images results, backlinks and old emails point at /wp-content/uploads/YYYY/MM/name.ext; the rebuild serves images only from hashed /_astro/ files, so every one 404s (and Vercel firewall answers /wp-* with 403) after DNS",
+  "cause": "Image pipeline renames/hashes every upload; nobody replays the old upload URLs; the Vercel project firewall denies /wp-* paths",
+  "fix": "Build step writes one copy of each image at its old URL (same name/format, original bytes up to 2048px/400KB else re-encoded), foo-scaled also at foo; vercel.json 301s -WxH variants to the full name (redirects run before files); firewall exception for /wp-content/uploads/ only. MyWellness: _tools/legacy-uploads.mjs; shared-tools/mywellness-legacy-uploads-2026-12-07",
+  "check": "Replay every upload URL live pages reference through the redirects + copies (check-uploads.cjs <repo> <dist>): all resolve except URLs that 404 on live too; after DNS curl one full-size and one -WxH URL (200 / 301)",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Replay every upload URL live pages reference through the redirects + copies (check-uploads.cjs <repo> <dist>): all resolve except URLs that 404 on live too; after DNS curl one full-size and one -WxH URL (200 / 301)",
+   "evidence": "resolve count, misses with live status"
+  }
+ },
+ {
+  "id": "PD-384",
+  "title": "Form email sender domain not verified in the new mail relay (live forced the From via WP Mail SMTP)",
+  "class": "forms",
+  "severity": "high",
+  "symptom": "Form emails from the rebuild bounce or land in spam, or go out From a per-form name (e.g. \"VIP\") that live never actually sent",
+  "cause": "Live WP Mail SMTP (GoDaddy relay) had Force From Email + Force From Name ON, overriding every form's From; the new relay (SMTP2GO) rejects or spam-folders an unverified sender domain",
+  "fix": "One fixed sender = live's forced From for every form; verify the domain in the relay (SPF include, DKIM CNAMEs, return-path CNAME) and set its API key before DNS",
+  "check": "Read WP Mail SMTP Force From settings in wp-admin; confirm the sender domain shows Verified in the relay; after DNS one TEST submission per form arrives at the inbox (not spam) From that sender",
+  "appliesTo": "forms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Read WP Mail SMTP Force From settings in wp-admin; confirm the sender domain shows Verified in the relay; after DNS one TEST submission per form arrives at the inbox (not spam) From that sender",
+   "evidence": "relay verified-domain screenshot, test email headers (SPF/DKIM pass)"
+  }
+ },
+ {
+  "id": "PD-385",
+  "title": "Form hidden on every device rebuilt and left submittable (bots double-submit leads)",
+  "class": "forms",
+  "severity": "medium",
+  "symptom": "Lead inbox gets pairs ~2 s apart with the same email (a hidden twin form plus the visible one)",
+  "cause": "Elementor block hidden on desktop, laptop, tablet and mobile still sits in the HTML; bots post every form they find; a port that renders hidden blocks keeps the bot doubles",
+  "fix": "Never render elements hidden on every device (gen prune); log the hidden form instead of wiring it",
+  "check": "In the live form-submission list look for same-email pairs; for each form name confirm it is visible on at least one device on live, else it is not built",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "In the live form-submission list look for same-email pairs; for each form name confirm it is visible on at least one device on live, else it is not built",
+   "evidence": "submission pairs count, hidden classes"
+  }
+ },
+ {
+  "id": "PD-386",
+  "title": "Financing links or widgets carry another practice's merchant account (Cherry slug, CareCredit sitecode)",
+  "class": "legal-privacy",
+  "severity": "medium",
+  "symptom": "Patient applications from this site land in a sister practice's financing account (Cherry \"The Dental Touch\"; CareCredit go/ code unverified)",
+  "cause": "Shared infrastructure between related practices; vendor pages block tools (carecredit.com Akamai 403), so the merchant behind a code is never read",
+  "fix": "Resolve each financing link/widget to its merchant name; keep as live only with the client's OK, otherwise get the practice's own code",
+  "check": "Open each financing link in a normal browser and record the merchant name it shows; read widget configs (slug/name) from the page source",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open each financing link in a normal browser and record the merchant name it shows; read widget configs (slug/name) from the page source",
+   "evidence": "merchant name per link, client decision"
+  }
+ },
+ {
+  "id": "PD-387",
+  "title": "QA tooling loads the live site in parallel and trips its WAF (429, then an IP block)",
+  "class": "process",
+  "severity": "high",
+  "symptom": "Live answers 429 and then refuses connections from the build machine mid-QA; runs fail and the client site may flag the agency",
+  "cause": "Each parity check opened live pages 4-6 at a time plus crawls; GoDaddy/Sucuri rate limit",
+  "fix": "Pace every live page load in the tool (parity-kit PK_PAUSE, >= 2.5 s; 3.5 s on GoDaddy/Sucuri hosts) and stop the whole run on the first 403/429/503; never retry around a block",
+  "check": "Before a sitewide run confirm the kit's live pacing is on (PK_PAUSE set) and only one process loads live at a time",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Before a sitewide run confirm the kit's live pacing is on (PK_PAUSE set) and only one process loads live at a time",
+   "evidence": "PK_PAUSE value, run log with no 403/429"
+  }
+ },
+ {
+  "id": "PD-388",
+  "title": "Elementor per-device widths (elementor-sm-N / elementor-md-N) dropped, so phone/tablet layouts stack full width",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "Footer newsletter (email 60% + button 40% side by side, 55px on phone) stacks full width (130px); every phone page ~75px taller",
+  "cause": "Port kept only .elementor-col-N rules from custom-frontend CSS and only elementor-col-N on field groups; Elementor carries phone (sm) and tablet (md) widths as separate classes",
+  "fix": "Keep elementor-(col|md|sm)-N classes and their rules (port-widgets cols regex; extract/form cls filter)",
+  "check": "Kit measure at 390 and 768 on a page with a multi-column form: field widths match live",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Kit measure at 390 and 768 on a page with a multi-column form: field widths match live",
+   "evidence": "measure findings @390/@768 for the form"
   }
  }
 ]
