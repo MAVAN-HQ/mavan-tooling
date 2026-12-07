@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-07. 397 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-07. 398 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -446,7 +446,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-335 | high | Structured data absent or malformed on pages | gate PD-GATE-3 | post-build | MAVAN-website 2026-09-10 | 5 |
 | PD-377 | medium | BreadcrumbList schema differs from the visible breadcrumb trail | manual | post-build | Marylebone 2026-11-29 | 0 |
 
-## process (35)
+## process (36)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -479,6 +479,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-366 | high | Site verified on dev server only, not on the deployed production build | manual | live | Template-1 demo 2026-08-19 | 9 |
 | PD-369 | high | Staging branch merged with main after every artifact-build push | auto gate | post-build | NewEra 2026-10 | 1 |
 | PD-387 | high | QA tooling loads the live site in parallel and trips its WAF (429, then an IP block) | manual | post-build | MyWellness 2026-12-07 | 0 |
+| PD-396 | high | A generator rewrites a shared config file and wipes keys another session/tool owns | manual | post-build | MyDental 2026-12-07 | 0 |
 | PD-336 | medium | Age-gated or restricted content not tested on direct URLs | manual | live | Reddy 2026-10-14 | 0 |
 | PD-346 | medium | Audit protocol: launch context asked before findings are raised | manual | post-build | MyDentalTouch 2026-09-09 | 1 |
 | PD-351 | medium | Build phases or recheck rounds skipped (typed data, per-page audit, recheck) | manual | post-build | Artis (new build) 2026-11-03 | 0 |

@@ -14911,5 +14911,26 @@
    "fail": "set -e\nnode a | tail -1",
    "pass": "set -eo pipefail\nnode a | tail -1"
   }
+ },
+ {
+  "id": "PD-396",
+  "title": "A generator rewrites a shared config file and wipes keys another session/tool owns",
+  "class": "process",
+  "severity": "high",
+  "symptom": "After a routine regen, a gate that passed an hour earlier fails again: the kit config keys added by another session (approved deviations, jsonld allowances) are gone.",
+  "cause": "The site's kit-config generator wrote parity-kit/config/<site>.json and <site>.known.json whole from site.cjs, while the overhead session had added kit-owned keys to the same files.",
+  "fix": "The generator carries over a named list of kit-owned keys (KIT_OWNED: deviations, jsonld) from the existing files; it never drops what it doesn't own. Restore lost keys from the owner's copy and tell the owner.",
+  "check": "Run the generator twice; the kit-owned keys survive (count before == after); then run all launch gates before calling a checkpoint clean",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "node _tools/kit-config.cjs, then confirm config deviations count and known.jsonld keys are unchanged; npm run gates: all PASS except known items",
+   "evidence": "before/after key counts + gate summary"
+  }
  }
 ]
