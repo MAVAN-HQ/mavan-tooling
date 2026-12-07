@@ -13087,6 +13087,11 @@
    {
     "client": "NorCal Wellness",
     "date": "2026-09-17"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-07",
+    "note": "Live (Yoast) had JSON-LD on 40 of 133 pages, none on posts; an outside audit flagged it. Fixed in transit: seo.cjs builds WebPage/CollectionPage + BreadcrumbList (+ BlogPosting from article:published_time, og:image, Yoast 'Written by') reusing the home page's Dentist/WebSite nodes. schema-check.cjs: WebPage url=canonical, same-page @id fragments resolve, crumbs 1..n ending at canonical (last may omit URL), post BlogPosting fields, Dentist NAP = home; --plant 3/3. Lesson: the check must pass on live's valid graphs (cross-page @ids are fine)."
    }
   ],
   "check": "Every page has valid parseable JSON-LD.",
@@ -14763,6 +14768,27 @@
   "manual": {
    "step": "Kit measure at 390 and 768 on a page with a multi-column form: field widths match live",
    "evidence": "measure findings @390/@768 for the form"
+  }
+ },
+ {
+  "id": "PD-389",
+  "title": "Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages)",
+  "class": "performance",
+  "severity": "medium",
+  "symptom": "Every built page carries the same ~300 KB <style> block (kit, widgets, header, footer): the home document is 631 KB (95 KB gzip); an outside audit reported '437 KB of inline CSS, 658 KB document'. Repeat page views re-download the same CSS.",
+  "cause": "astro.config build.inlineStylesheets 'always' (chosen so the first paint needs no CSS request) inlines the site-wide sheet into every page instead of one cacheable file.",
+  "fix": "Post-build integration (shared-css.mjs): <style> blocks byte-identical on >= half the pages and > 8 KB are written once to /_astro/shared.<hash>.css (immutable cache) and replaced in place by <link rel=stylesheet> (cascade order unchanged); page-specific CSS stays inline. Measure before/after (PD-282) and pixel-compare with the step on and off.",
+  "check": "No page carries a <style> block > 8 KB that is identical on >= half the pages; Lighthouse mobile before/after recorded; full-page screenshots identical with the step on/off",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-07"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the build: the shared-css log names the shared file; lighthouse-local.cjs --label before/after (median of 3) shows no regression; pixel-compare 6 pages x 1440/390 with SHARED_CSS=0 vs on: 0 px",
+   "evidence": "lighthouse before/after table + pixel result"
   }
  }
 ]

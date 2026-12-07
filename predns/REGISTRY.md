@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-07. 391 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-07. 392 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -349,7 +349,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 
-## performance (14)
+## performance (15)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -367,6 +367,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-273 | medium | Brand fonts referenced by family name but never self-hosted (fallback stack only) | manual | live | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-278 | medium | Internal team names in CSS/JS comments served to visitors; whole-site CSS shipped to every page | auto dist-forbid + manual | post-build | Marylebone 2026-10-31 | 0 |
 | PD-285 | medium | Static assets lack long-lived cache headers | manual | live | Dr. Chow Rejuvenation 2026-10-09 | 0 |
+| PD-389 | medium | Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages) | manual | post-build | MyDental 2026-12-07 | 0 |
 
 ## build-hygiene (25)
 
@@ -437,7 +438,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-332 | high | Migration drops baseline JSON-LD fields (email, hasMap, sameAs entries, description, slogan) | manual | post-build | MyDentalTouch 2026-09-09 | 1 |
 | PD-333 | high | Schema types not wired per page template, or wrong business @type | manual | post-build | Ageless Aesthetics 2026-09-16 | 5 |
 | PD-334 | high | Schema URL fields do not resolve to built routes or local assets | manual | post-build | NovaGen Skin & Wellness 2026-09-20 | 3 |
-| PD-335 | high | Structured data absent or malformed on pages | gate PD-GATE-3 | post-build | MAVAN-website 2026-09-10 | 4 |
+| PD-335 | high | Structured data absent or malformed on pages | gate PD-GATE-3 | post-build | MAVAN-website 2026-09-10 | 5 |
 | PD-377 | medium | BreadcrumbList schema differs from the visible breadcrumb trail | manual | post-build | Marylebone 2026-11-29 | 0 |
 
 ## process (35)
