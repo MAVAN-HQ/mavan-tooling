@@ -14744,7 +14744,13 @@
    "client": "MyWellness",
    "date": "2026-12-07"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-08",
+    "note": "Raw crawl at PK_PAUSE 2500 was fine; a RENDERED probe tripped 429 on page 6: each render pulls ~30 own-host assets, so pace renders by host requests (>=20s apart or <=4/min), stop at first 429"
+   }
+  ],
   "manual": {
    "step": "Before a sitewide run confirm the kit's live pacing is on (PK_PAUSE set) and only one process loads live at a time",
    "evidence": "PK_PAUSE value, run log with no 403/429"
@@ -15011,6 +15017,27 @@
   "manual": {
    "step": "tables.cjs reports 0 CUT at 320",
    "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-401",
+  "title": "Schema hasMap/sameAs Google Maps CID opens an empty map, not the practice's Google Business Profile",
+  "class": "schema-structured-data",
+  "severity": "high",
+  "symptom": "maps?cid=<n> in the business JSON-LD opens Google Maps with no place (MyDental 2026-12-05 and Artistry 2026-12-07); the real GBP place id differs",
+  "cause": "CID copied from an old or deleted listing; never opened",
+  "fix": "Read the real CID from the GBP place URL (the 0x...:0x<hex> pair; decimal of the second half) and use it in hasMap and sameAs",
+  "check": "Open every maps?cid= in the built JSON-LD; it must land on the practice's place (name + address)",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open each maps?cid= URL from the built home page JSON-LD in a browser; it shows the practice's name and address",
+   "evidence": "CID, place name, address"
   }
  }
 ]
