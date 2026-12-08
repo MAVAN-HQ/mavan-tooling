@@ -19,8 +19,9 @@
    "kind": "gate",
    "cmd": "node scripts/test-gates.mjs",
    "cwd": "site",
-   "timeoutSec": 900
-  }
+   "timeoutSec": 3600
+  },
+  "note": "timeoutSec 900 -> 3600 (2026-12-08): the launch gates now include the slow every-page visual gate"
  },
  {
   "id": "PD-GATE-2",
@@ -15132,6 +15133,146 @@
   "manual": {
    "step": "parity-kit launch gate 'visual' reports no FAULT edge (320px)",
    "evidence": "the gate result; any accepted item in config launch.visualKnown with its reason"
+  }
+ },
+ {
+  "id": "PD-405",
+  "title": "Vendor embed drawn with document.write never renders when its script is deferred (trust seals, badges)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "LegitScript/trust seal or badge missing on every page although its script loads",
+  "cause": "The vendor script writes its <a><img> with document.write; loaded async or after load, browsers ignore it",
+  "fix": "Deferred loaders capture document.write from scripts they load (document.currentScript) and insert the HTML in place; or render the vendor markup directly",
+  "check": "For every deferred third-party script, fetch it and grep document.write; on the build, confirm the seal/badge image renders (naturalWidth > 0)",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "For every deferred third-party script, fetch it and grep document.write; on the build, confirm the seal/badge image renders (naturalWidth > 0)",
+   "evidence": "script list + seal screenshot"
+  }
+ },
+ {
+  "id": "PD-406",
+  "title": "Icon component renders nothing for an unknown icon name (empty close buttons, arrows)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "Popup or lightbox close button is an empty dot; users cannot see how to close it",
+  "cause": "Icon lookup misses (harvester regex required the icon class first in the class list); the component only warns at build",
+  "fix": "Fail the build on unknown hand-written icon names; harvest icon SVGs matching the class anywhere in the list",
+  "check": "List every hand-written icon name in components and confirm each exists in the icon data; open a popup and check the close icon is >= 12px",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List every hand-written icon name in components and confirm each exists in the icon data; open a popup and check the close icon is >= 12px",
+   "evidence": "icon name list, close button size"
+  }
+ },
+ {
+  "id": "PD-407",
+  "title": "Sticky element ignores per-device offsets and keeps its margin when stuck (pinned in the wrong place)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "In-page anchor menu sticks 100px too low with the page showing through above it; same offset at every width",
+  "cause": "Only the desktop sticky_offset emitted (no _laptop/_tablet/_mobile); vertical margins kept on the fixed element (Elementor zeroes them and keeps them on the spacer)",
+  "fix": "Emit every responsive sticky value and pick by device with inheritance; zero margins when stuck, copy them to the spacer",
+  "check": "Scroll each sticky page at 1440/1280/1024 and compare the stuck top with live",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Scroll each sticky page at 1440/1280/1024 and compare the stuck top with live",
+   "evidence": "stuck top per width ours vs live"
+  }
+ },
+ {
+  "id": "PD-408",
+  "title": "URL or filename regex cuts at \\s and drops files whose names contain a non-breaking space (macOS screenshots)",
+  "class": "images-media",
+  "severity": "medium",
+  "symptom": "A few images never download and render empty (src=\"\" -> the page URL)",
+  "cause": "JS \\s matches U+202F; \"Screenshot ... 9.45.01 PM.png\" was cut at the narrow no-break space",
+  "fix": "Stop URLs at ASCII whitespace only; map unicode spaces to - in keys and saved filenames; refetch",
+  "check": "List every upload URL containing a unicode space in the live HTML and confirm each resolves to a built image",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List every upload URL containing a unicode space in the live HTML and confirm each resolves to a built image",
+   "evidence": "list + build check"
+  }
+ },
+ {
+  "id": "PD-409",
+  "title": "Widget layout/effect classes dropped by the class keep-list while page CSS still targets them",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Video playlist lays out sideways; flip boxes show their back face at rest; parity gates miss it when both states hold the same text",
+  "cause": "Generator keeps only listed classes; e-tabs-view-*, elementor-layout-*, elementor-flip-box--effect-* were not listed",
+  "fix": "Keep them; run a sweep of every live element class the generator drops while our CSS names it (visual-qa/rootcause.cjs)",
+  "check": "Run the dropped-class sweep after any keep-list change; review every class it lists",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the dropped-class sweep after any keep-list change; review every class it lists",
+   "evidence": "sweep output"
+  }
+ },
+ {
+  "id": "PD-410",
+  "title": "Transform applied to the widget child as well as the widget (double rotation) in container-less markup",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A rotated side tab renders turned twice / off position",
+  "cause": "Port targets .e-transform > * while Elementor transforms the widget itself when there is no widget container",
+  "fix": "Transform vars on the widget itself (mirror :not(:has(.elementor-widget-container)))",
+  "check": "List widgets with e-transform; check computed transform of the widget and its child against live",
+  "appliesTo": "cms-sites",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List widgets with e-transform; check computed transform of the widget and its child against live",
+   "evidence": "computed transforms"
+  }
+ },
+ {
+  "id": "PD-411",
+  "title": "WordPress block CSS for post-body blocks (tables) missing; block classes stripped from copy",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A post table overflows the phone screen (page scrolls sideways) where live fits",
+  "cause": "Copy cleaner strips wp-block-* classes; block-library rules (.wp-block-table overflow, fixed layout) not ported",
+  "fix": "Keep wp-block-table/has-fixed-layout classes; port the block-library rules for blocks present in posts",
+  "check": "Run the overflow sweep at 320; for each table compare width and table-layout with live",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the overflow sweep at 320; for each table compare width and table-layout with live",
+   "evidence": "sweep @320, table widths"
   }
  }
 ]

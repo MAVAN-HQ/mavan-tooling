@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-08. 406 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-08. 413 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -217,7 +217,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-159 | medium | generate-csp hashes application/ld+json blocks, exploding the script-src hash list | manual | post-build | NovaGen 2026-09-19 | 1 |
 | PD-161 | medium | Malformed CSP token: host glued to a sha256 hash with no space | auto repo-forbid | post-build | FAB 2026-09-30 | 1 |
 
-## images-media (23)
+## images-media (24)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -244,8 +244,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-182 | medium | Scraper saved the wrong WordPress image variant (-WxH thumbnail or stripped -eNNN suffix) | auto dist-file + manual | post-build | Zare Cosmetic Surgery 2026-10-06 | 1 |
 | PD-183 | medium | Solid-colour or blank placeholder images and baked-in black letterbox bars shipped | manual | post-build | Artis 2026-09-03 | 1 |
 | PD-185 | medium | Wrong light/dark variant of a logo or badge for its background | manual | post-build | FAB 2026-09-30 | 0 |
+| PD-408 | medium | URL or filename regex cuts at \s and drops files whose names contain a non-breaking space (macOS screenshots) | manual | post-build | MyWellness 2026-12-08 | 0 |
 
-## layout-visual (59)
+## layout-visual (62)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -289,6 +290,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-392 | high | Pages outside the page builder (plugin/CPT templates) copied without their classes, wrappers or body classes | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-398 | high | Page H1 sits under (or jammed against) the transparent header | manual | post-build | Zare 2026-12-08 | 1 |
 | PD-400 | high | Comparison tables cut off on phones | manual | post-build | Zare 2026-12-08 | 0 |
+| PD-409 | high | Widget layout/effect classes dropped by the class keep-list while page CSS still targets them | manual | post-build | MyWellness 2026-12-08 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-201 | medium | Form inputs under 16px trigger iOS auto-zoom on focus | manual | post-build | Reddy 2026-10-31 | 0 |
@@ -308,8 +310,10 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-397 | medium | Card grids stretch every card to the tallest one / declare empty rows | manual | post-build | Zare 2026-12-08 | 1 |
 | PD-399 | medium | Decorative frame / buttons drawn against the wrong box or the wrong background | manual | post-build | Zare 2026-12-08 | 1 |
 | PD-404 | medium | Text runs to the very edge of the screen on phones | manual | post-build | parity build 2026-12-08 | 0 |
+| PD-410 | medium | Transform applied to the widget child as well as the widget (double rotation) in container-less markup | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-411 | medium | WordPress block CSS for post-body blocks (tables) missing; block classes stripped from copy | manual | post-build | MyWellness 2026-12-08 | 0 |
 
-## interaction (28)
+## interaction (31)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -332,6 +336,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-258 | high | Static screenshots standing in for interactive embeds (quiz, video, popup) | manual | live | Balance 2026-09-30 | 0 |
 | PD-259 | high | Third-party embeds that do not play (Instagram posts, Cherry widget, booking links) | manual | live | Enlightened Medical 2026-11 | 1 |
 | PD-373 | high | Jump-to bar / on-this-page list does not mark the section being read, or marks the wrong one (desktop and phone) | manual | post-build | NewEra 2026-11-22 | 0 |
+| PD-405 | high | Vendor embed drawn with document.write never renders when its script is deferred (trust seals, badges) | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-406 | high | Icon component renders nothing for an unknown icon name (empty close buttons, arrows) | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-407 | high | Sticky element ignores per-device offsets and keeps its margin when stuck (pinned in the wrong place) | manual | post-build | MyWellness 2026-12-08 | 0 |
 | PD-236 | medium | Background hero video via YouTube iframe (play icon flash, IFrame API loop, wrong source channel, CSP) | manual | live | My Wellness Studio 2026-09-09 | 0 |
 | PD-238 | medium | Carousel loop reset depends on transitionend and never fires in hidden tabs or reduced motion | manual | post-build | Zare Cosmetic Surgery 2026-09-30 | 0 |
 | PD-242 | medium | CSS grid align-items stretch grows a closed accordion neighbour when one item opens | manual | post-build | NewEra Medical Aesthetics 2026-09-22 | 0 |
