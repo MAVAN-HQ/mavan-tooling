@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-08. 403 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-08. 406 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -140,7 +140,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-114 | medium | Tracking or click-wrapper URLs carried into nav and links | auto dist-forbid | post-build | Marylebone 2026-10-30 | 0 |
 | PD-379 | medium | Internal links point at URLs that vercel.json redirects (retired pages linked sitewide) | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
 
-## forms (17)
+## forms (18)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -157,6 +157,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-129 | high | Select placeholder option has no empty value, so the placeholder text is submitted | auto dist-forbid | post-build | Marylebone 2026-10-30 | 0 |
 | PD-130 | high | Spam controls refuse autofill or hide the honeypot with display:none | manual | live | MyDentalTouch 2026-09-14 | 1 |
 | PD-384 | high | Form email sender domain not verified in the new mail relay (live forced the From via WP Mail SMTP) | manual | post-build | MyWellness 2026-12-07 | 0 |
+| PD-402 | high | A form's promised deliverable (ebook, guide, PDF, coupon) is hosted on the old site and dies at DNS | manual | post-build | Zare 2026-12-08 | 0 |
 | PD-127 | medium | Phone input uses type=number | auto dist-forbid | post-build | NovaGen Skin & Wellness 2026-09-19 | 0 |
 | PD-128 | medium | Select dropdown stays placeholder-gray after a real option is chosen | manual | post-build | Unison Pro-Youth 2026-09-30 | 0 |
 | PD-131 | medium | Webhook URL hardcoded in client-side source | auto repo-forbid | post-build | MyDentalTouch 2026-09-14 | 0 |
@@ -244,7 +245,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-183 | medium | Solid-colour or blank placeholder images and baked-in black letterbox bars shipped | manual | post-build | Artis 2026-09-03 | 1 |
 | PD-185 | medium | Wrong light/dark variant of a logo or badge for its background | manual | post-build | FAB 2026-09-30 | 0 |
 
-## layout-visual (58)
+## layout-visual (59)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -253,7 +254,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-209 | blocker | Height-dependent collisions: absolute/pinned element inside a vh-sized container overlaps content at short viewports | manual | post-build | Marylebone 2026-10-31 | 1 |
 | PD-210 | blocker | Hero heading, breadcrumb or H1 tucked under the fixed/sticky header or announcement bar | manual | post-build | Artis 2026-09-03 | 4 |
 | PD-211 | blocker | Hero or section background image, overlay or shape missing (including on mobile and phone tint) | manual | post-build | Template-1 2026-08-17 | 3 |
-| PD-223 | blocker | Page-level horizontal overflow at mobile/tablet widths (viewport-exceeding elements) | gate PD-GATE-2 | post-build | Template-1 2026-08-16 | 10 |
+| PD-223 | blocker | Page-level horizontal overflow at mobile/tablet widths (viewport-exceeding elements) | gate PD-GATE-2 | post-build | Template-1 2026-08-16 | 11 |
 | PD-226 | blocker | Placeholder image hosts left in the build (placehold.co, picsum and similar) | auto dist-forbid | post-build | Template-3 2026-08-24 | 1 |
 | PD-GATE-2 | blocker | QA engine finds no layout or runtime faults (qa/run.cjs) | auto gate | post-build | Marylebone 2026-11 | 0 |
 | PD-188 | high | Astro scoped CSS rule silently never matches (class passed to a child component, specificity inflation, injected HTML) | manual | post-build | mavan-site 2026-08-14 | 11 |
@@ -275,7 +276,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-213 | high | In-page anchors and skip-link targets land under the fixed header (no scroll-margin-top) | manual | post-build | Ivory 2026-09-09 | 1 |
 | PD-214 | high | Interactive embed box keeps a static-screenshot aspect-ratio and collapses on mobile | manual | post-build | Balance 2026-09-30 | 0 |
 | PD-218 | high | Mobile menu broken or unreachable items | manual | post-build | Marylebone 2026-11-02 | 0 |
-| PD-220 | high | Nav dropdowns/flyouts open off-screen at in-between widths (1000-1300px) | manual | post-build | NovaGen Skin & Wellness 2026-09-20 | 2 |
+| PD-220 | high | Nav dropdowns/flyouts open off-screen at in-between widths (1000-1300px) | manual | post-build | NovaGen Skin & Wellness 2026-09-20 | 3 |
 | PD-222 | high | No sitewide breakpoint standard (475/767/900/901 cutoffs, px vs rem) | manual | post-build | Template-4 2026-08-26 | 2 |
 | PD-227 | high | Scaffold/template defaults ship another client brand (palette, filled pill buttons, display-font CTAs, dark theme, hero placeholder) | manual | post-build | NewEra Medical Aesthetics 2026-09-18 | 4 |
 | PD-228 | high | scrollbar-gutter stable both-edges leaves a body-colour sliver on full-bleed sections | auto repo-forbid | post-build | Balance 2026-09-30 | 0 |
@@ -286,7 +287,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-380 | high | Carousel slide grows to its longest word (flex min-width:auto) where the original slider fixes every slide width | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
 | PD-390 | high | Selector translation flattens :where()/:is() and changes specificity (child defaults beat the child's own settings) | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-392 | high | Pages outside the page builder (plugin/CPT templates) copied without their classes, wrappers or body classes | manual | post-build | MyWellness 2026-12-07 | 0 |
-| PD-398 | high | Page H1 sits under (or jammed against) the transparent header | manual | post-build | Zare 2026-12-08 | 0 |
+| PD-398 | high | Page H1 sits under (or jammed against) the transparent header | manual | post-build | Zare 2026-12-08 | 1 |
 | PD-400 | high | Comparison tables cut off on phones | manual | post-build | Zare 2026-12-08 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
@@ -304,8 +305,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-388 | medium | Elementor per-device widths (elementor-sm-N / elementor-md-N) dropped, so phone/tablet layouts stack full width | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-391 | medium | Server-rendered state classes dropped with their module CSS (elementor-motion-effects-element: rotated fixed elements pivot wrongly) | manual | post-build | MyWellness 2026-12-07 | 1 |
 | PD-393 | medium | Plugin widget empty/error states unstyled (base CSS keep-filter too narrow) | manual | post-build | MyWellness 2026-12-07 | 0 |
-| PD-397 | medium | Card grids stretch every card to the tallest one / declare empty rows | manual | post-build | Zare 2026-12-08 | 0 |
-| PD-399 | medium | Decorative frame / buttons drawn against the wrong box or the wrong background | manual | post-build | Zare 2026-12-08 | 0 |
+| PD-397 | medium | Card grids stretch every card to the tallest one / declare empty rows | manual | post-build | Zare 2026-12-08 | 1 |
+| PD-399 | medium | Decorative frame / buttons drawn against the wrong box or the wrong background | manual | post-build | Zare 2026-12-08 | 1 |
+| PD-404 | medium | Text runs to the very edge of the screen on phones | manual | post-build | parity build 2026-12-08 | 0 |
 
 ## interaction (28)
 
@@ -321,7 +323,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-260 | blocker | Third-party widgets and WordPress-plugin features never inventoried, so they vanish at cutover | manual | live | NovaGen 2026-09-18 | 12 |
 | PD-234 | high | [hidden] attribute overridden by a class display rule so a modal or panel never hides | manual | post-build | NovaGen Skin & Wellness 2026-09-19 | 1 |
 | PD-235 | high | Accordion collapsed panel still takes height (padding on the collapsing element) | manual | post-build | Artis 2026-09-02 | 1 |
-| PD-239 | high | Console errors and third-party widget 404s on page load | gate PD-GATE-2 | live | MyDentalTouch 2026-09-11 | 1 |
+| PD-239 | high | Console errors and third-party widget 404s on page load | gate PD-GATE-2 | live | MyDentalTouch 2026-09-11 | 2 |
 | PD-240 | high | Contact map embed pins a raw address instead of the business place, or a map the live page lacks | manual | live | Template-1 2026-08-16 | 2 |
 | PD-241 | high | Controls that look functional but are inert (filter pills, tabs, arrows) or a carousel with no controls | manual | post-build | MAVAN-website 2026-08-14 | 1 |
 | PD-248 | high | In-page anchor links land under the fixed header or cut off the target heading | manual | post-build | Template-1 2026-08-16 | 1 |
@@ -357,7 +359,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 
-## performance (15)
+## performance (16)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -372,6 +374,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-282 | high | Performance config change (inlineStylesheets, fetchpriority) shipped without deployed before/after measurement | manual | live | Template-1 2026-08-20 | 3 |
 | PD-283 | high | Repo or build weight out of control (unoptimized source images and videos committed, build output near the deploy limit) | manual | post-build | MyDentalTouch 2026-09-10 | 3 |
 | PD-284 | high | Self-hosted source video far too large to serve as-is | manual | post-build | NewEra 2026-09-22 | 1 |
+| PD-403 | high | A third-party widget fills an empty box after load and pushes the page down (layout shift) | manual | post-build | parity build 2026-12-08 | 0 |
 | PD-273 | medium | Brand fonts referenced by family name but never self-hosted (fallback stack only) | manual | live | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-278 | medium | Internal team names in CSS/JS comments served to visitors; whole-site CSS shipped to every page | auto dist-forbid + manual | post-build | Marylebone 2026-10-31 | 0 |
 | PD-285 | medium | Static assets lack long-lived cache headers | manual | live | Dr. Chow Rejuvenation 2026-10-09 | 0 |

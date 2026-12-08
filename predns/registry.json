@@ -8873,6 +8873,11 @@
    {
     "client": "NewEra Medical Aesthetics",
     "date": "2026-09-22"
+   },
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "removing an earlier nav item moved a CENTRED multi-column panel off-screen at 1025; uikeys gate caught it. Fix: measure the panel and shift it only when it would leave the screen"
    }
   ],
   "auto": null,
@@ -8998,6 +9003,11 @@
    {
     "client": "FAB Face & Body",
     "date": "2026-10-09"
+   },
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (check: overflow)"
    }
   ],
   "auto": null,
@@ -9509,6 +9519,11 @@
    {
     "client": "Reddy",
     "date": "2026-10-28"
+   },
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (check: pageerror, own-origin only; third-party embed errors ignored)"
    }
   ],
   "check": "Each template loads with zero console errors and no failed requests.",
@@ -14953,7 +14968,13 @@
    "client": "Zare",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "hiding the SECOND of two duplicate cards hid the grid's last child, so an odd-card rule never matched and declared rows left 250px empty; tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (checks: orphan, gridtail; fixes: visualOddCards, visualGridTail)"
+   }
+  ],
   "manual": {
    "step": "gridslack + gridtail report 0 grids",
    "evidence": "note what was verified"
@@ -14973,7 +14994,13 @@
    "client": "Zare",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (check: h1gap; fix: starter VisualFixes visualH1Clear)"
+   }
+  ],
   "manual": {
    "step": "sweep.cjs reports no h1gap at six widths",
    "evidence": "note what was verified"
@@ -14993,7 +15020,13 @@
    "client": "Zare",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "parity build",
+    "date": "2026-12-08",
+    "note": "a frame measured against a media WRAPPER (720x1280) instead of the <video> (576x700) ran ~580px into the next section; tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (check: frame; fix: starter visualFrames measures the real media, clipped to its widget)"
+   }
+  ],
   "manual": {
    "step": "darkbtn clean; frame boxes surround their media",
    "evidence": "note what was verified"
@@ -15038,6 +15071,67 @@
   "manual": {
    "step": "Open each maps?cid= URL from the built home page JSON-LD in a browser; it shows the practice's name and address",
    "evidence": "CID, place name, address"
+  }
+ },
+ {
+  "id": "PD-402",
+  "title": "A form's promised deliverable (ebook, guide, PDF, coupon) is hosted on the old site and dies at DNS",
+  "class": "forms",
+  "severity": "high",
+  "symptom": "A form's success message promises a free item ('check your email for your copy'). The email is sent by the client's own automation (Zapier, CRM), and the file it links to may sit on the old host (/wp-content/uploads/), which 404s after DNS. Form wiring had been signed off as 'same as live' without asking where the file lives",
+  "cause": "Form wiring traced where the LEAD goes, never where the promised ITEM lives; the email template lives in a third-party tool nobody on our side can read",
+  "fix": "For every form that promises something: get the exact link from the email the visitor receives (ask whoever owns the automation, or a test submission after their OK). If it is on the old host, copy the file into the build at the SAME path (legacy-uploads) or update the link in their automation before DNS",
+  "check": "List every form whose success message or popup promises a file/item. For each, record the URL the visitor actually receives (from the automation owner or a test email). Every URL on the client's own domain must resolve on the BUILD (dist or vercel.json redirect), not only on the old site",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Zare",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List every form whose success message or popup promises a file/item. For each, record the URL the visitor actually receives (from the automation owner or a test email). Every URL on the client's own domain must resolve on the BUILD (dist or vercel.json redirect), not only on the old site",
+   "evidence": "per form: promised item, who sends it, the exact URL, and the dist path or redirect that serves it after DNS"
+  }
+ },
+ {
+  "id": "PD-403",
+  "title": "A third-party widget fills an empty box after load and pushes the page down (layout shift)",
+  "class": "performance",
+  "severity": "high",
+  "symptom": "A vendor embed (financing calculator, booking, reviews) renders into an empty container after load: thousands of px appear and the footer jumps. PageSpeed CLS ~0.28 on that page (often the same on the original site)",
+  "cause": "Nothing reserves the widget's space: its container is empty until the vendor script draws",
+  "fix": "Measure the widget's rendered height per width band and reserve just under it (min-height); drop the reserve if the vendor has drawn nothing after ~12s so a blocked widget leaves no blank block",
+  "check": "parity-kit launch gate 'visual' reports no FAULT cls (narrowest and widest width, threshold 0.1); PageSpeed on the deployed page shows CLS <= 0.1",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "parity build",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "parity-kit launch gate 'visual' reports no FAULT cls (narrowest and widest width, threshold 0.1); PageSpeed on the deployed page shows CLS <= 0.1",
+   "evidence": "the gate's cls result and the deployed PageSpeed CLS for each page with a vendor embed"
+  }
+ },
+ {
+  "id": "PD-404",
+  "title": "Text runs to the very edge of the screen on phones",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "At 320-375px a heading, paragraph or list line starts or ends within 8px of the screen edge",
+  "cause": "Section or widget padding zeroed on mobile (copied from the original or lost in transit)",
+  "fix": "Give the section or widget at least 16px side padding on phones",
+  "check": "parity-kit launch gate 'visual' reports no FAULT edge (320px)",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "parity build",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "parity-kit launch gate 'visual' reports no FAULT edge (320px)",
+   "evidence": "the gate result; any accepted item in config launch.visualKnown with its reason"
   }
  }
 ]

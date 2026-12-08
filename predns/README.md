@@ -54,6 +54,15 @@ node predns/add.cjs --title "..." --class seo --severity blocker --client NewEra
 
 If the problem is already in the registry: `node predns/add.cjs --client X --recurrence-of PD-123`. **A recurrence means the check was too weak; tighten it, do not just fix the site again.** `add.cjs` edits `registry.json` directly and re-renders `REGISTRY.md` (`render.cjs`). `build-registry.cjs` is only for bulk merges.
 
+## Builds already in flight (back-port)
+
+A new entry is only asked of a build when someone re-runs `predns.cjs` on it. `predns/inflight.json` lists the builds
+still before DNS; `node predns/inflight.cjs` checks each against the CURRENT registry: entries added since its last run,
+manual entries with no sign-off, and launch-day entries apart. `add.cjs` runs it after every new entry. **Tell each
+listed build's thread to re-run; never sign another build's entries from your own thread.** Add a build to
+`inflight.json` when its pre-DNS pass starts, remove it after cutover. (2026-12-08: about 20 entries added by
+other builds after one build's pass were never asked of it; one, old upload URLs 404 at DNS, surfaced only on a manual re-run.)
+
 ## Proving the gate itself
 
 `node predns/selftest.cjs` plants a defect per check type and confirms each is caught, a clean site passes, unsigned manual entries block, and unknown check kinds are errors. Run it before trusting a change to `predns.cjs`.

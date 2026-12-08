@@ -53,3 +53,5 @@ const n = Math.max(0, ...reg.map((x) => Number(String(x.id).replace(/\D/g, '')) 
 const e = { id, title, class: cls, severity: sev, symptom: g('symptom'), cause: g('cause'), fix: g('fix'), check: g('check') || g('manual'), appliesTo: g('applies', 'all'), ...(g('stage') ? { stage: g('stage') } : {}), ...(g('requires') ? { requires: g('requires').split(',') } : {}), firstSeen: { client, date: today }, recurrences: [] };
 if (auto) e.auto = auto; if (selftest) e.selftest = selftest; if (!auto) e.manual = { step: g('manual'), evidence: g('evidence') || 'note what was verified' };
 reg.push(e); save(); console.log(`logged ${id}: ${title} (${auto ? 'auto ' + auto.kind : 'manual'}). Commit predns/registry.json with the fix.`);
+// back-port (2026-12-08): a new entry is never asked of builds already past their pre-DNS run unless someone says so
+console.log('\nIn-flight builds this entry must reach (predns/inflight.json):'); require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'inflight.cjs')], { stdio: 'inherit' });

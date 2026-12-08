@@ -1,0 +1,9 @@
+{
+  "_": "Builds still before DNS. inflight.cjs checks each against the CURRENT registry. Add a build when its pre-DNS pass starts; remove it after cutover. type/forms/cms as passed to predns.cjs.",
+  "builds": [
+    { "dir": "zare-parity", "type": "migration", "forms": true, "cms": false },
+    { "dir": "mydental-parity", "type": "migration", "forms": true, "cms": false },
+    { "dir": "mywellness-parity", "type": "migration", "forms": true, "cms": false },
+    { "dir": "artistry-parity", "type": "migration", "forms": true, "cms": false }
+  ]
+}
