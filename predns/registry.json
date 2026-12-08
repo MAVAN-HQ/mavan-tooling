@@ -14932,5 +14932,85 @@
    "step": "node _tools/kit-config.cjs, then confirm config deviations count and known.jsonld keys are unchanged; npm run gates: all PASS except known items",
    "evidence": "before/after key counts + gate summary"
   }
+ },
+ {
+  "id": "PD-397",
+  "title": "Card grids stretch every card to the tallest one / declare empty rows",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "Cards carry 80-400px of empty space, or a grid ends in hundreds of px of empty background (Elementor grid with repeat(N, 1fr) rows; same on live)",
+  "cause": "Elementor writes --e-con-grid-template-rows: repeat(N, 1fr): every row takes the tallest card's height; rows declared beyond the card count stay empty",
+  "fix": "Rows follow content where the grid goes single-column (<=1024) and on grids with unused rows; equal heights only within a desktop row",
+  "check": "Run _tools/visual-qa/gridslack.cjs at 375 and 768, gridtail.cjs at 375,1024,1440: zero flagged grids",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Zare",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "gridslack + gridtail report 0 grids",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-398",
+  "title": "Page H1 sits under (or jammed against) the transparent header",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "On short heroes the page title runs through the nav row or sits under the logo on phones (Zare: conditions -22px at 375, specials-and-promos under the nav at 1280)",
+  "cause": "Hero top padding was set for one header height; the header is taller on phones / when the nav wraps, and reveal animations move the H1",
+  "fix": "Runtime check on the H1 text: keep it >=32px below the header bar and >=20px from the edges; the hero gets only the missing padding (QaFixes.astro pattern)",
+  "check": "_tools/visual-qa/sweep.cjs at 320/375/768/1024/1280/1440: no 'h1gap' lines",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Zare",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "sweep.cjs reports no h1gap at six widths",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-399",
+  "title": "Decorative frame / buttons drawn against the wrong box or the wrong background",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A gold ::after frame crosses the photo, infographic title or video controls; black buttons on near-black sections read as loose text",
+  "cause": "Live custom CSS insets the frame from the WIDGET box while the image inside is 80% wide / a 16:9 video; the button colour was set without the section colour",
+  "fix": "Anchor the frame to the media's own box (12px outside, ResizeObserver); give buttons that sit on a measured dark background a 1px gold ring",
+  "check": "_tools/visual-qa/darkbtn.cjs lists no unringed dark-on-dark button; frames checked with probe.cjs p-frame on every page that has one",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Zare",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "darkbtn clean; frame boxes surround their media",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-400",
+  "title": "Comparison tables cut off on phones",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "720px-min-width tables or 4-5 column tables cut mid-word on phones with no scroll cue; a 'stack-mobile' class existed with no CSS",
+  "cause": "Tables pasted into text widgets with desktop widths; no phone layout",
+  "fix": "Below 768 every comparison table becomes one card per row, cells labelled from the header row (data-label)",
+  "check": "_tools/visual-qa/tables.cjs 320 <all table pages>: no CUT",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Zare",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "tables.cjs reports 0 CUT at 320",
+   "evidence": "note what was verified"
+  }
  }
 ]

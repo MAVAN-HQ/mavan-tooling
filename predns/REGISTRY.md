@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-07. 398 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-08. 402 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -244,7 +244,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-183 | medium | Solid-colour or blank placeholder images and baked-in black letterbox bars shipped | manual | post-build | Artis 2026-09-03 | 1 |
 | PD-185 | medium | Wrong light/dark variant of a logo or badge for its background | manual | post-build | FAB 2026-09-30 | 0 |
 
-## layout-visual (54)
+## layout-visual (58)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -286,6 +286,8 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-380 | high | Carousel slide grows to its longest word (flex min-width:auto) where the original slider fixes every slide width | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
 | PD-390 | high | Selector translation flattens :where()/:is() and changes specificity (child defaults beat the child's own settings) | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-392 | high | Pages outside the page builder (plugin/CPT templates) copied without their classes, wrappers or body classes | manual | post-build | MyWellness 2026-12-07 | 0 |
+| PD-398 | high | Page H1 sits under (or jammed against) the transparent header | manual | post-build | Zare 2026-12-08 | 0 |
+| PD-400 | high | Comparison tables cut off on phones | manual | post-build | Zare 2026-12-08 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-201 | medium | Form inputs under 16px trigger iOS auto-zoom on focus | manual | post-build | Reddy 2026-10-31 | 0 |
@@ -302,6 +304,8 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-388 | medium | Elementor per-device widths (elementor-sm-N / elementor-md-N) dropped, so phone/tablet layouts stack full width | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-391 | medium | Server-rendered state classes dropped with their module CSS (elementor-motion-effects-element: rotated fixed elements pivot wrongly) | manual | post-build | MyWellness 2026-12-07 | 1 |
 | PD-393 | medium | Plugin widget empty/error states unstyled (base CSS keep-filter too narrow) | manual | post-build | MyWellness 2026-12-07 | 0 |
+| PD-397 | medium | Card grids stretch every card to the tallest one / declare empty rows | manual | post-build | Zare 2026-12-08 | 0 |
+| PD-399 | medium | Decorative frame / buttons drawn against the wrong box or the wrong background | manual | post-build | Zare 2026-12-08 | 0 |
 
 ## interaction (28)
 
