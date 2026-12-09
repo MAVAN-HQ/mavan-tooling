@@ -15410,5 +15410,47 @@
    "step": "grep the ported CSS for ' span' type selectors; for each, open one page it styles and confirm the span exists in our HTML",
    "evidence": "selectors checked / spans present"
   }
+ },
+ {
+  "id": "PD-426",
+  "title": "Interactive state copied from a crawled render: accordions ship open where the original shows them collapsed",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "On load, most accordion items are expanded on the clone but only the first of each is open on the original; pages much longer on phones",
+  "cause": "Open/active state was read from the rendered capture, taken after the crawler opened every item",
+  "fix": "Read open / active / selected state from the served HTML (raw), per item",
+  "check": "Count of open accordion items in dist equals the count in the original's served HTML",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Count <details open> (or the widget's active markers) in the original's raw HTML and in dist across all pages; the two counts match",
+   "evidence": "raw count / dist count"
+  }
+ },
+ {
+  "id": "PD-427",
+  "title": "QA tooling ignores the requested concurrency, so a capped run still floods the machine",
+  "class": "process",
+  "severity": "medium",
+  "symptom": "A run started at low concurrency shows many headless browsers; other builds' jobs slow or die (out of memory)",
+  "cause": "Checks hard-coded their own parallelism and ignored the --conc option",
+  "fix": "Every check reads --conc (never above its own default)",
+  "check": "grep the QA checks for fixed pool sizes; each pool size derives from the --conc option",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep checks/*.cjs for pool( calls; each must use args.conc",
+   "evidence": "the grep lines"
+  }
  }
 ]
