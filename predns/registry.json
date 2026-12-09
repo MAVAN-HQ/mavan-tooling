@@ -15389,5 +15389,26 @@
    "step": "If the build translates .elementor-button to its own class: grep dist for class attributes that contain elementor-button but not that class (e.g. regex class=\"(?![^\"]*\beb\b)[^\"]*\belementor-button(?![-w])[^\"]*\"); expect none",
    "evidence": "the grep count"
   }
+ },
+ {
+  "id": "PD-425",
+  "title": "Copy clean-up strips inline markup the original's CSS selects (bare span), so styled parts of a heading look the same as the rest",
+  "class": "content",
+  "severity": "medium",
+  "symptom": "A price or heading whose second part is smaller or lighter on the original renders as one uniform string",
+  "cause": "The copy extractor unwrapped every bare span as noise; the original's stylesheet styles spans by type (.price span)",
+  "fix": "Keep bare spans whenever a ported stylesheet has a span type selector (or always keep them)",
+  "check": "No ported stylesheet's span type selector targets markup that our copy dropped",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep the ported CSS for ' span' type selectors; for each, open one page it styles and confirm the span exists in our HTML",
+   "evidence": "selectors checked / spans present"
+  }
  }
 ]
