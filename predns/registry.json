@@ -15347,5 +15347,47 @@
    "step": "Probe one flagged element on ours (position, visibility, class) before fixing the page; if ours has it under another class, add that class to the kit config selector and re-run the check on that page",
    "evidence": "the probe result and the re-run count"
   }
+ },
+ {
+  "id": "PD-423",
+  "title": "Images served from Elementor's custom-size crop folder (uploads/elementor/thumbs) are dropped: widgets render with no image",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "Cards or image boxes render without their picture (much shorter than on the original), on every width",
+  "cause": "The media key only understood /uploads/YYYY/MM/<file>; a crop at /uploads/elementor/thumbs/<name>-<hash>.<ext> resolved to nothing",
+  "fix": "Resolve a thumbs URL to the original upload with the same name (strip the hash), then build our own sizes",
+  "check": "Every image URL shape in the capture resolves to an asset; no widget that has an image on the original has an empty image in content JSON",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep the capture for uploads/elementor/thumbs URLs; for each, confirm the built page shows an img in that widget",
+   "evidence": "count found / count rendered"
+  }
+ },
+ {
+  "id": "PD-424",
+  "title": "Widgets printed from the original's markup miss the build's renamed button classes; page button styles never apply",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A Load More / CTA button inside a raw-markup widget has the wrong colour, weight or size; everything else matches",
+  "cause": "Page CSS is translated onto short class names (.elementor-button -> .eb); raw markup keeps only Elementor names",
+  "fix": "Add the build's class names beside Elementor's in every raw-markup extractor (one shared helper)",
+  "check": "dist: no element with Elementor's button class lacks the build's own button class (where the build renames it, e.g. .eb)",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "If the build translates .elementor-button to its own class: grep dist for class attributes that contain elementor-button but not that class (e.g. regex class=\"(?![^\"]*\beb\b)[^\"]*\belementor-button(?![-w])[^\"]*\"); expect none",
+   "evidence": "the grep count"
+  }
  }
 ]
