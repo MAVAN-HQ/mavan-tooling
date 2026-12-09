@@ -1043,7 +1043,13 @@
    "client": "Unison Pro-Youth",
    "date": "2026-09-27"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyDental",
+    "date": "2026-12-09",
+    "note": "Paginated archive pages whose canonical points at page 1 were listed in the sitemap. The sitemap must list only self-canonical pages, not only non-noindex ones."
+   }
+  ],
   "check": "No URL in the sitemap belongs to a page whose built HTML is noindex.",
   "auto": null,
   "coveredBy": "PD-GATE-3",
@@ -4736,6 +4742,16 @@
     "client": "Artistry",
     "date": "2026-12-09",
     "note": "Paginated archives (/blog/<YYYY|author|category>/.../page/2/, /category/x/page/2/) 404'd: the map held only the 56 archive URLs the inventory had, live 301s the whole family to /blog/. Fixed with 2 wildcards limited to the families live redirects (bare /author/ and /YYYY/ are 404 on live: left 404). redirect-variants.cjs 56 -> 0; --simulate 334/334."
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-09",
+    "note": "Live 301s for URLs not in the sitemap or crawl (old slugs, template pages) were missing, and planned rows from the redirect sheet were never wired. Check every URL ever known (Search Console/analytics export, old sitemaps, the sheet) against live and staging."
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-09",
+    "note": "Archive families (category, tag, date) that live sends to the blog index were mapped one URL at a time, so paginated and never-recorded members 404'd (67). Probe invented members of each family on live, map the family with one pattern, and run the paginated/spelling variant check before audits."
    }
   ],
   "check": "Every old URL from the crawl returns one 301 hop to a 200 on the deployed host, and each wildcard rule works both with and without a trailing slash.",
@@ -15520,6 +15536,74 @@
   "manual": {
    "step": "grep the ported CSS for [role= and [aria- selectors; for each, count matches on the original and on ours on one page that uses it",
    "evidence": "selector / original count / ours count"
+  }
+ },
+ {
+  "id": "PD-419",
+  "title": "Images referenced by relative upload URLs in custom CSS are never fetched (icons/backgrounds silently blank)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "Icons or backgrounds set in the original site's custom CSS are missing on the rebuild; no 404 and no build error, the element just draws nothing",
+  "cause": "The image harvester only collects absolute https://host/wp-content/uploads/ URLs; custom CSS often writes url('/wp-content/uploads/...'), so those files are never downloaded and the generator's image placeholder stays unresolved in the output",
+  "fix": "Harvest relative /wp-content/uploads/ URLs too (raw HTML and every captured stylesheet), re-run the fetch, rebuild",
+  "check": "No unresolved image placeholder token and no url() still pointing at /wp-content/uploads/ in any built page",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "__IMG__[^)\"'\\s]+?__|url\\(\\s*[\"']?/wp-content/uploads/",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<style>.x:before{background-image:url(__IMG__2025_11_icon.svg__)}</style>",
+   "pass": "<style>.x:before{background-image:url(/_astro/icon.a1b2.svg)}</style>"
+  }
+ },
+ {
+  "id": "PD-420",
+  "title": "Page builder's lazy-load background rule not ported: every section background downloads at page open (slow mobile LCP)",
+  "class": "performance",
+  "severity": "high",
+  "symptom": "Mobile LCP and page weight at open much worse than the original, with no visible difference; every section background image is requested at load",
+  "cause": "Elementor prints its lazy-load-background rule as an inline <style> in each page head (sections from the 4th, 3rd/2nd on short screens, get background-image:none until a script adds e-lazyloaded near the viewport). Converters that translate only CSS files never see it",
+  "fix": "Port the rule onto the rebuilt top-level sections plus a small IntersectionObserver (rootMargin 200px) that adds the class; confirm pixel-identical screenshots and measure page weight before/after",
+  "check": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
+   "evidence": "requests at open ours vs live, PageSpeed mobile LCP ours vs live, screenshot diff result"
+  }
+ },
+ {
+  "id": "PD-421",
+  "title": "RSS feed URLs the original serves are missing, redirected or served with the wrong content type",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "The site feed (/feed/) or a section feed (/blog/feed/) returns 404 or redirects on the rebuild while the original answers 200 with RSS; or the feed is served as application/xml instead of application/rss+xml",
+  "cause": "Feeds get treated as WordPress leftovers to redirect, instead of live URLs to reproduce. Redirect and dead-target gates that only look for files in the output folder also call a rewrite-served feed 'unbuilt', which pushes toward the wrong fix",
+  "fix": "Build the feed (same newest-N items, titles, links and dates as the original), serve every feed path the original answers with 200 via rewrites, set application/rss+xml on each path; make gates apply hosting rewrites before calling a path unbuilt",
+  "check": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
+  "appliesTo": "cms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
+   "evidence": "paths checked, status/type on both, item diff count"
   }
  }
 ]
