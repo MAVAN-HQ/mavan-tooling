@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-08. 413 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-08. 414 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -50,7 +50,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-029 | medium | Same content duplicated across sister domains | manual | post-build | MyDentalTouch 2026-09-09 | 0 |
 | PD-031 | medium | Share image absolute to the real domain 404s until DNS; scrape caches after cutover | manual | cutover | Balance Aesthetic & Wellness 2026-10-21 | 0 |
 
-## content (69)
+## content (70)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -123,6 +123,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-101 | medium | Third-party widget snapshot (reviews, ratings) goes stale with no refresh | manual | cutover | Unison 2026-09-30 | 0 |
 | PD-102 | medium | Treatment "Areas X Treats" section folded into the FAQ accordion | manual | live | Zare 2026-09-29 | 0 |
 | PD-374 | medium | Filter chip counts, "All" count and hero totals typed into the design do not match the real cards | manual | post-build | NewEra 2026-11-22 | 0 |
+| PD-413 | blocker | Elementor post documents (wp-post) built with no body; every gate passes | manual | post-build | Artistry 2026-12-09 | 0 |
 
 ## redirects (11)
 

@@ -15274,5 +15274,25 @@
    "step": "Run the overflow sweep at 320; for each table compare width and table-layout with live",
    "evidence": "sweep @320, table widths"
   }
+ },
+ {
+  "id": "PD-413",
+  "title": "Elementor post documents (wp-post) built with no body; every gate passes",
+  "class": "content",
+  "severity": "blocker",
+  "symptom": "A post page renders its header and footer but no article: the main area is empty. No structural, CSS, redirect, SEO or parity gate fails; the launch audit only reports the page as having no H1, which reads like the original's own heading gap",
+  "cause": "Posts built directly in Elementor carry their content in a wp-post document with no single-post theme template around it. The generator only looked for wp-page / single-post / single-page / archive / error-404 documents, so the page tree came out empty",
+  "fix": "parity-starter _tools/gen.cjs: the page selector includes [data-elementor-type=wp-post] (a template-wrapped post still resolves to the template, which comes first in document order)",
+  "check": "Run parity-starter _tools/content-coverage.cjs (selftested; in gates.sh): every built page's main text against live's captured page; under 80% fails",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "node _tools/content-coverage.cjs reports 0 SHORT pages (vendor-widget pages listed in site.cjs coverageKnown with a reason)",
+   "evidence": "the content-coverage summary line"
+  }
  }
 ]
