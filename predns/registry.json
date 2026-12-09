@@ -5478,7 +5478,7 @@
   "check": "No placeholder-style option lacks an empty value attribute.",
   "auto": {
    "kind": "dist-forbid",
-   "regex": "<option\\b(?![^>]*\\bvalue\\s*=)[^>]*>\\s*(?:select|choose|please select)\\b|<option\\b[^>]*\\bvalue\\s*=\\s*[\"']\\s*(?:select|choose|please select)[^\"']*[\"']",
+   "regex": "<option\\b(?![^>]*\\bvalue\\b)[^>]*>\\s*(?:select|choose|please select)\\b|<option\\b[^>]*\\bvalue\\s*=\\s*[\"']\\s*(?:select|choose|please select)[^\"']*[\"']",
    "flags": "i",
    "scope": "html"
   },
