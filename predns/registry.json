@@ -15674,5 +15674,31 @@
    "step": "Run the spelling-variant redirect check (redirect-variants) on the build and record the result",
    "evidence": "variants tried / failed"
   }
+ },
+ {
+  "id": "PD-432",
+  "title": "Form reports success (thank-you page, analytics lead) even when the lead was not delivered",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "A visitor sees the thank-you page and analytics counts a lead, but the email/webhook never arrived (spam-check reject, relay 502, network error)",
+  "cause": "The client handler awaited the sends and then always redirected / fired the lead event, ignoring whether each send was delivered",
+  "fix": "Each send resolves delivered true/false (sent:true, a honeypot quiet ok, or the deliberate off-domain answer); any false: no redirect, no lead event, an error line with the phone number, a fresh spam-check token and a retry",
+  "check": "dist: no form handler discards the result of awaiting its sends; browser test with the form endpoints answering 502/403/abort/200 shows failure on the page for the first three and the thank-you page only for 200 sent:true",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "(?<![=\\w]\\s*)await\\s+Promise\\.all(?:Settled)?\\(\\s*jobs\\s*\\)\\s*;",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<script>const jobs=[];\n      await Promise.all(jobs);\n      location.href = thanks;</script>",
+   "pass": "<script>const results = await Promise.all(jobs);\n if (results.some((ok) => !ok)) return;</script>"
+  }
  }
 ]
