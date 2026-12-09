@@ -10988,7 +10988,13 @@
    "client": "Marylebone",
    "date": "2026-10-31"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-09",
+    "note": "Owner name + date in a forms is:inline script comment (from parity-starter FormScript) served on every page. Tightened: gate _tools/served-names.cjs (site.cjs internalNames, selftested) in starter b4a9fcc gates.sh."
+   }
+  ],
   "check": "No built page has a CSS or HTML comment naming team members.",
   "auto": {
    "kind": "dist-forbid",
