@@ -15452,5 +15452,47 @@
    "step": "grep checks/*.cjs for pool( calls; each must use args.conc",
    "evidence": "the grep lines"
   }
+ },
+ {
+  "id": "PD-428",
+  "title": "CSS image referenced by a root-relative or custom-CSS URL never captured; the build replaces it with none (icons/masks vanish)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "An icon drawn by a CSS mask or background shows as a plain block or is missing; the original shows it",
+  "cause": "The image capture matched only absolute upload URLs and skipped the Additional CSS file; url(\"/wp-content/uploads/...\") was never fetched",
+  "fix": "Capture every url() in every captured stylesheet, absolute or root-relative, including Additional CSS",
+  "check": "Every url() upload in the captured CSS has a local asset; no CSS image resolves to none in the build",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep the captured CSS for url( with wp-content/uploads (absolute and root-relative); each must exist under the build's image assets",
+   "evidence": "count found / count present"
+  }
+ },
+ {
+  "id": "PD-429",
+  "title": "Layout set by the original's widget JavaScript at runtime (inline styles, fit classes) missing on the clone",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A filter bar centred off-screen, card pictures fitted instead of cropped: the stylesheets match but the look does not",
+  "cause": "Elementor handlers write inline custom properties or classes after load (filter justify start when overflowing; posts elementor-fit-height); a static renderer without those steps keeps the stylesheet default",
+  "fix": "Port each runtime step the ported CSS depends on into the renderer (same condition, load and resize)",
+  "check": "For each ported widget stylesheet, every class or custom property only its JS sets is set by our renderer",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On the original, compare computed values with the stylesheet values for filter bars and post grids; where an inline style or class appears after load, confirm ours sets the same",
+   "evidence": "the elements checked and their values on both sides"
+  }
  }
 ]
