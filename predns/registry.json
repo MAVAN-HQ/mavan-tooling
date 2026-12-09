@@ -15494,5 +15494,26 @@
    "step": "On the original, compare computed values with the stylesheet values for filter bars and post grids; where an inline style or class appears after load, confirm ours sets the same",
    "evidence": "the elements checked and their values on both sides"
   }
+ },
+ {
+  "id": "PD-430",
+  "title": "Markup translated to the build's own classes drops the original's ARIA attributes that site CSS selects on",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "A layout rule from the original's custom CSS never applies on the clone (a content panel stays flex, a button sits left instead of centred), though the rule was ported",
+  "cause": "The site CSS selects on Elementor's ARIA markup ([role=region], [aria-expanded]); the build's renderer printed the content without it",
+  "fix": "Renderers keep the ARIA attributes the original prints (role, aria-expanded, aria-labelledby or a name)",
+  "check": "Every attribute selector in the ported site CSS matches at least one element on a page where the original matches it",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep the ported CSS for [role= and [aria- selectors; for each, count matches on the original and on ours on one page that uses it",
+   "evidence": "selector / original count / ours count"
+  }
  }
 ]
