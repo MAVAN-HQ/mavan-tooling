@@ -4731,6 +4731,11 @@
    {
     "client": "Enlightened Medical",
     "date": "2026-11-05"
+   },
+   {
+    "client": "Artistry",
+    "date": "2026-12-09",
+    "note": "Paginated archives (/blog/<YYYY|author|category>/.../page/2/, /category/x/page/2/) 404'd: the map held only the 56 archive URLs the inventory had, live 301s the whole family to /blog/. Fixed with 2 wildcards limited to the families live redirects (bare /author/ and /YYYY/ are 404 on live: left 404). redirect-variants.cjs 56 -> 0; --simulate 334/334."
    }
   ],
   "check": "Every old URL from the crawl returns one 301 hop to a 200 on the deployed host, and each wildcard rule works both with and without a trailing slash.",
