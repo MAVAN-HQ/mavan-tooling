@@ -15605,5 +15605,74 @@
    "step": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
    "evidence": "paths checked, status/type on both, item diff count"
   }
+ },
+ {
+  "id": "PD-414",
+  "title": "Desktop nav dropdown reopens right after Esc (focus-to-open handler)",
+  "class": "a11y",
+  "severity": "high",
+  "symptom": "Keyboard user presses Esc in an open desktop dropdown: it stays open (or flickers closed and reopens); outer menus may close too",
+  "cause": "The Esc handler closes the panel then calls parentLink.focus(); focus() fires focusin synchronously and the focusin->open() handler reopens it; keydown also bubbles to the outer li",
+  "fix": "Skip open() while refocusing after Esc (flag), act only when this panel is open, stopPropagation",
+  "check": "Interactive pass: Tab into a dropdown, press Esc: panel hidden, aria-expanded=false, focus on the parent link; Tab back in reopens",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [
+   {
+    "client": "MyDental",
+    "date": "2026-12-09",
+    "note": "Recurred on a sister build from the same generator: Tab into an open panel then Esc reopened it on every menu. The site gates pressed Esc only with focus on the parent link; test from inside the panel and once per nested level."
+   }
+  ],
+  "manual": {
+   "step": "At 1440 Tab into each top-level dropdown, press Esc, confirm it stays closed with focus on its parent link",
+   "evidence": "per dropdown: afterEsc display/aria-expanded + activeElement"
+  }
+ },
+ {
+  "id": "PD-415",
+  "title": "In-transit cleanup writes an external URL that does not exist (social handle 404)",
+  "class": "content",
+  "severity": "high",
+  "symptom": "A footer/header social icon and schema sameAs link to a 404 profile on every page, while live linked a working one",
+  "cause": "A cleanup mapping (old combined account -> new brand handle) was approved from a guessed handle; nobody fetched the new URL",
+  "fix": "Fetch every URL a cleanup introduces (200 and the right owner) before approval; until the owner confirms, keep live's working URL",
+  "check": "List every external URL introduced by cleanup mappings and fetch each (status 200, title names the business)",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Fetch each cleanup-introduced external URL; record status and page title",
+   "evidence": "url, status, og:title"
+  }
+ },
+ {
+  "id": "PD-418",
+  "title": "Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404",
+  "class": "redirects",
+  "severity": "high",
+  "symptom": "An old post URL with an emoji or accented character 404s when opened from a browser bar, chat app or backlink, although the redirect map lists it and the simulator passes",
+  "cause": "The map holds each old URL in one encoding (e.g. upper-case percent escapes); the same URL arrives raw, lower-case escaped or double-encoded and the host matches sources byte-for-byte",
+  "fix": "Prefix/regex rules on the ASCII part of the slug (or one rule per spelling); test every spelling",
+  "check": "For each non-ASCII old URL, request raw, lower-escaped, upper-escaped and double-encoded forms; all must end on the target page",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the spelling-variant redirect check (redirect-variants) on the build and record the result",
+   "evidence": "variants tried / failed"
+  }
  }
 ]

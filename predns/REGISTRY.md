@@ -1,10 +1,10 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-08. 414 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-09. 430 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
-## seo (41)
+## seo (42)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-015 | high | Legacy robots.txt AI-crawler allow-list not carried over | manual | post-build | NovaGen 2026-09-20 | 2 |
 | PD-016 | high | Legacy Yoast robots meta and og:type/og:locale defaults not matched | manual | post-build | ReWind 2026-09-20 | 2 |
 | PD-018 | high | Multi-line headings built from spans run together in textContent | auto dist-forbid | post-build | Unison Pro-Youth 2026-09-27 | 0 |
-| PD-019 | high | noindex pages still listed in the sitemap | gate PD-GATE-3 | post-build | Unison Pro-Youth 2026-09-27 | 0 |
+| PD-019 | high | noindex pages still listed in the sitemap | gate PD-GATE-3 | post-build | Unison Pro-Youth 2026-09-27 | 1 |
 | PD-020 | high | og:image / twitter:image / JSON-LD image emitted as [object Object] or undefined | auto dist-forbid | post-build | template-1-demo 2026-08-19 | 0 |
 | PD-021 | high | og:image forced onto every page or not matching the live per-page image | manual | post-build | Balance Aesthetic & Wellness 2026-09-17 | 6 |
 | PD-026 | high | Relative or non-https canonical, og:url or og:image | auto dist-forbid | post-build | Balance Aesthetic & Wellness 2026-09-17 | 1 |
@@ -49,8 +49,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-023 | medium | Paginated listing emits a duplicate /page/1/ route | auto dist-file | post-build | Balance Aesthetic & Wellness 2026-09-30 | 0 |
 | PD-029 | medium | Same content duplicated across sister domains | manual | post-build | MyDentalTouch 2026-09-09 | 0 |
 | PD-031 | medium | Share image absolute to the real domain 404s until DNS; scrape caches after cutover | manual | cutover | Balance Aesthetic & Wellness 2026-10-21 | 0 |
+| PD-421 | medium | RSS feed URLs the original serves are missing, redirected or served with the wrong content type | manual | post-build | MyDental 2026-12-09 | 0 |
 
-## content (70)
+## content (72)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -69,6 +70,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-097 | blocker | Shop, cart, checkout and gift-card flows unwired | manual | live | Beyond The Needle 2026-09-20 | 3 |
 | PD-103 | blocker | Truncated blog posts and missing trailing sections versus live | manual | live | Beyond The Needle 2026-09-19 | 2 |
 | PD-105 | blocker | Visible bracket tokens, undefined, NaN or [object Object] in page text | gate PD-GATE-3 | post-build | Ivory 2026-09-08 | 8 |
+| PD-413 | blocker | Elementor post documents (wp-post) built with no body; every gate passes | manual | post-build | Artistry 2026-12-09 | 1 |
 | PD-040 | high | Accordion, tab or carousel built with only the first item content | auto dist-forbid + manual | post-build | Zare 2026-09-26 | 0 |
 | PD-044 | high | AI-generation leak phrases and editorial notes in copy | auto dist-forbid | post-build | Beyond The Needle 2026-09-18 | 3 |
 | PD-045 | high | Automatic inline linking mislinks or over-links phrases | manual | live | ReWind 2026-09-20 | 1 |
@@ -97,6 +99,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-104 | high | Typos in headings, eyebrows and copy carried from design or source | manual | live | Beyond The Needle 2026-09-18 | 9 |
 | PD-106 | high | Wrong or extra phone number in content or schema | gate PD-GATE-3 | post-build | Balance 2026-09-25 | 0 |
 | PD-370 | high | Empty FAQ answer: a question added twice leaves a blank item | auto dist-forbid | post-build | NewEra 2026-11-22 | 0 |
+| PD-415 | high | In-transit cleanup writes an external URL that does not exist (social handle 404) | manual | post-build | MyWellness 2026-12-09 | 0 |
 | PD-041 | medium | Address text is not a map link in contact panel and footer | manual | live | NovaGen 2026-09-19 | 0 |
 | PD-042 | medium | Admin or session query strings in outbound links | auto dist-forbid | post-build | My Wellness Studio 2026-09-08 | 0 |
 | PD-054 | medium | Cost or financing information missing on highest-value service pages | manual | live | Beyond The Needle 2026-09-16 | 1 |
@@ -123,9 +126,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-101 | medium | Third-party widget snapshot (reviews, ratings) goes stale with no refresh | manual | cutover | Unison 2026-09-30 | 0 |
 | PD-102 | medium | Treatment "Areas X Treats" section folded into the FAQ accordion | manual | live | Zare 2026-09-29 | 0 |
 | PD-374 | medium | Filter chip counts, "All" count and hero totals typed into the design do not match the real cards | manual | post-build | NewEra 2026-11-22 | 0 |
-| PD-413 | blocker | Elementor post documents (wp-post) built with no body; every gate passes | manual | post-build | Artistry 2026-12-09 | 0 |
+| PD-425 | medium | Copy clean-up strips inline markup the original's CSS selects (bare span), so styled parts of a heading look the same as the rest | manual | post-build | Artistry 2026-12-09 | 0 |
 
-## redirects (11)
+## redirects (12)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -134,9 +137,10 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-110 | blocker | Internal links, images or form actions hard-coded to the staging host or a full URL | gate PD-GATE-3 | post-build | Artis (new build) 2026-11-03 | 0 |
 | PD-111 | blocker | Live indexed URLs missing from the build, or built routes that differ from live/sheet slugs | manual | live | Emface NY 2026-09-15 | 15 |
 | PD-112 | blocker | No branded custom 404 page | gate PD-GATE-1 | post-build | NewEra 2026-09-20 | 2 |
-| PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 6 |
+| PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 9 |
 | PD-115 | blocker | Trailing-slash convention differs from the live site | auto dist-forbid + manual | post-build | MAVAN-website 2026-09-10 | 5 |
 | PD-116 | high | Weak redirect targets: temporary 302s, redirects to unbuilt pages, inconsistent www handling | manual | live | MyDentalTouch 2026-09-14 | 3 |
+| PD-418 | high | Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404 | manual | post-build | MyWellness 2026-12-09 | 0 |
 | PD-108 | medium | Case-variant legacy URLs 404 on Vercel | manual | live | Zare Cosmetic Surgery 2026-10-08 | 1 |
 | PD-114 | medium | Tracking or click-wrapper URLs carried into nav and links | auto dist-forbid | post-build | Marylebone 2026-10-30 | 0 |
 | PD-379 | medium | Internal links point at URLs that vercel.json redirects (retired pages linked sitewide) | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
@@ -218,7 +222,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-159 | medium | generate-csp hashes application/ld+json blocks, exploding the script-src hash list | manual | post-build | NovaGen 2026-09-19 | 1 |
 | PD-161 | medium | Malformed CSP token: host glued to a sha256 hash with no space | auto repo-forbid | post-build | FAB 2026-09-30 | 1 |
 
-## images-media (24)
+## images-media (28)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -238,6 +242,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-372 | high | The same photo shown twice on one page (author portrait, consultation band, FAQ side photo) | auto gate | post-build | NewEra 2026-11-22 | 0 |
 | PD-382 | high | Old /wp-content/uploads image URLs die at cutover (Google Images, backlinks, old emails) | manual | cutover | MyDental 2026-12-07 | 0 |
 | PD-383 | high | Old WordPress upload image URLs (/wp-content/uploads/ and -WxH variants) dead after cutover | manual | post-build | MyWellness 2026-12-07 | 0 |
+| PD-419 | high | Images referenced by relative upload URLs in custom CSS are never fetched (icons/backgrounds silently blank) | auto dist-forbid | post-build | MyDental 2026-12-09 | 0 |
+| PD-423 | high | Images served from Elementor's custom-size crop folder (uploads/elementor/thumbs) are dropped: widgets render with no image | manual | post-build | Artistry 2026-12-09 | 0 |
+| PD-428 | high | CSS image referenced by a root-relative or custom-CSS URL never captured; the build replaces it with none (icons/masks vanish) | manual | post-build | Artistry 2026-12-09 | 0 |
 | PD-172 | medium | Icons redrawn by eye or vendor icon font shipped instead of extracting glyph outlines | manual | post-build | Quantum 2026-10-04 | 0 |
 | PD-175 | medium | Live og:image is a tiny logomark, not a real share image | manual | live | Zare Cosmetic Surgery 2026-09-30 | 0 |
 | PD-178 | medium | Photographs rendered as CSS background-image (no alt, lazy, srcset or intrinsic size) | manual | post-build | Aesthetic Pittsburgh 2026-09-16 | 1 |
@@ -246,8 +253,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-183 | medium | Solid-colour or blank placeholder images and baked-in black letterbox bars shipped | manual | post-build | Artis 2026-09-03 | 1 |
 | PD-185 | medium | Wrong light/dark variant of a logo or badge for its background | manual | post-build | FAB 2026-09-30 | 0 |
 | PD-408 | medium | URL or filename regex cuts at \s and drops files whose names contain a non-breaking space (macOS screenshots) | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-416 | medium | Image capture fetches JSON-escaped upload URLs literally (\u00ae in a file name) and reports real images as failed | manual | post-build | Artistry 2026-12-09 | 0 |
 
-## layout-visual (62)
+## layout-visual (65)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -313,8 +321,11 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-404 | medium | Text runs to the very edge of the screen on phones | manual | post-build | parity build 2026-12-08 | 0 |
 | PD-410 | medium | Transform applied to the widget child as well as the widget (double rotation) in container-less markup | manual | post-build | MyWellness 2026-12-08 | 0 |
 | PD-411 | medium | WordPress block CSS for post-body blocks (tables) missing; block classes stripped from copy | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-424 | medium | Widgets printed from the original's markup miss the build's renamed button classes; page button styles never apply | manual | post-build | Artistry 2026-12-09 | 0 |
+| PD-429 | medium | Layout set by the original's widget JavaScript at runtime (inline styles, fit classes) missing on the clone | manual | post-build | Artistry 2026-12-09 | 0 |
+| PD-430 | medium | Markup translated to the build's own classes drops the original's ARIA attributes that site CSS selects on | manual | post-build | Artistry 2026-12-09 | 0 |
 
-## interaction (31)
+## interaction (32)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -340,6 +351,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-405 | high | Vendor embed drawn with document.write never renders when its script is deferred (trust seals, badges) | manual | post-build | MyWellness 2026-12-08 | 0 |
 | PD-406 | high | Icon component renders nothing for an unknown icon name (empty close buttons, arrows) | manual | post-build | MyWellness 2026-12-08 | 0 |
 | PD-407 | high | Sticky element ignores per-device offsets and keeps its margin when stuck (pinned in the wrong place) | manual | post-build | MyWellness 2026-12-08 | 0 |
+| PD-426 | high | Interactive state copied from a crawled render: accordions ship open where the original shows them collapsed | manual | post-build | Artistry 2026-12-09 | 0 |
 | PD-236 | medium | Background hero video via YouTube iframe (play icon flash, IFrame API loop, wrong source channel, CSP) | manual | live | My Wellness Studio 2026-09-09 | 0 |
 | PD-238 | medium | Carousel loop reset depends on transitionend and never fires in hidden tabs or reduced motion | manual | post-build | Zare Cosmetic Surgery 2026-09-30 | 0 |
 | PD-242 | medium | CSS grid align-items stretch grows a closed accordion neighbour when one item opens | manual | post-build | NewEra Medical Aesthetics 2026-09-22 | 0 |
@@ -350,7 +362,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-256 | medium | Show-first-slide :first-child CSS fallback keeps slide 0 visible after JS takes over | manual | post-build | NewEra Medical Aesthetics 2026-09-20 | 0 |
 | PD-257 | medium | Sitewide search icon and popup missing on the static rebuild | manual | live | NovaGen Skin & Wellness 2026-09-19 | 0 |
 
-## a11y (12)
+## a11y (13)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -364,10 +376,11 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-270 | high | Page has no main landmark | auto dist-require | post-build | MAVAN-website 2026-09-10 | 3 |
 | PD-271 | high | Skip link missing or its target id does not exist | auto dist-require | post-build | Emsculpt Neo San Diego 2026-09-15 | 5 |
 | PD-378 | high | iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets) | auto dist-forbid | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
+| PD-414 | high | Desktop nav dropdown reopens right after Esc (focus-to-open handler) | manual | post-build | MyWellness 2026-12-09 | 1 |
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 
-## performance (16)
+## performance (17)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -383,8 +396,9 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-283 | high | Repo or build weight out of control (unoptimized source images and videos committed, build output near the deploy limit) | manual | post-build | MyDentalTouch 2026-09-10 | 3 |
 | PD-284 | high | Self-hosted source video far too large to serve as-is | manual | post-build | NewEra 2026-09-22 | 1 |
 | PD-403 | high | A third-party widget fills an empty box after load and pushes the page down (layout shift) | manual | post-build | parity build 2026-12-08 | 0 |
+| PD-420 | high | Page builder's lazy-load background rule not ported: every section background downloads at page open (slow mobile LCP) | manual | post-build | MyDental 2026-12-09 | 0 |
 | PD-273 | medium | Brand fonts referenced by family name but never self-hosted (fallback stack only) | manual | live | Unison Pro-Youth 2026-09-27 | 0 |
-| PD-278 | medium | Internal team names in CSS/JS comments served to visitors; whole-site CSS shipped to every page | auto dist-forbid + manual | post-build | Marylebone 2026-10-31 | 0 |
+| PD-278 | medium | Internal team names in CSS/JS comments served to visitors; whole-site CSS shipped to every page | auto dist-forbid + manual | post-build | Marylebone 2026-10-31 | 1 |
 | PD-285 | medium | Static assets lack long-lived cache headers | manual | live | Dr. Chow Rejuvenation 2026-10-09 | 0 |
 | PD-389 | medium | Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages) | manual | post-build | MyDental 2026-12-07 | 1 |
 
@@ -462,7 +476,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-401 | high | Schema hasMap/sameAs Google Maps CID opens an empty map, not the practice's Google Business Profile | manual | post-build | Artistry 2026-12-08 | 0 |
 | PD-377 | medium | BreadcrumbList schema differs from the visible breadcrumb trail | manual | post-build | Marylebone 2026-11-29 | 0 |
 
-## process (36)
+## process (38)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -502,3 +516,5 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-359 | medium | Mobile and tablet verification coverage sampled, not recorded | manual | live | Balance 2026-10-01 | 0 |
 | PD-363 | medium | Pages built with no approved design (invented layout or copy) | manual | post-build | LHP/Artis/Mavan 2026-11-03 | 0 |
 | PD-368 | medium | Staging branch lags main on artifact-build repos | manual | post-build | NewEra (new build) 2026-11-10 | 0 |
+| PD-417 | medium | QA check misses ours because the build renamed the element's class; the report blames the page | manual | post-build | Artistry 2026-12-09 | 0 |
+| PD-427 | medium | QA tooling ignores the requested concurrency, so a capped run still floods the machine | manual | post-build | Artistry 2026-12-09 | 0 |
