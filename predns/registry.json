@@ -15289,10 +15289,58 @@
    "client": "Artistry",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-09",
+    "note": "The generator got wp-post but the copy extractor and the coverage report kept their own copies of the page-document list without it: tree right, copy missing, body still empty after the fix. Tightened: one shared selector module (starter _tools/page-doc.cjs, 355750d) used by every tool; content-coverage (main text vs live, <80% fails) caught it on the first rebuild."
+   }
+  ],
   "manual": {
    "step": "node _tools/content-coverage.cjs reports 0 SHORT pages (vendor-widget pages listed in site.cjs coverageKnown with a reason)",
    "evidence": "the content-coverage summary line"
+  }
+ },
+ {
+  "id": "PD-416",
+  "title": "Image capture fetches JSON-escaped upload URLs literally (\\u00ae in a file name) and reports real images as failed",
+  "class": "images-media",
+  "severity": "medium",
+  "symptom": "The image fetch lists failures for files that exist on the original; the escaped and the real name both appear in the scan",
+  "cause": "Upload URLs read from data-settings / inline JSON keep \\uXXXX escapes; only \\/ was unescaped before matching",
+  "fix": "Decode \\uXXXX (and \\/) before scanning raw HTML and CSS for upload URLs (starter fetch-images.cjs)",
+  "check": "No failed image URL in _source/images-log.json contains a \\u escape; every failed URL is a real 404 on the original",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open _source/images-log.json failed[]: none contains \\u; spot-fetch two of the rest on the original (404 expected)",
+   "evidence": "failed count, and the two spot results"
+  }
+ },
+ {
+  "id": "PD-417",
+  "title": "QA check misses ours because the build renamed the element's class; the report blames the page",
+  "class": "process",
+  "severity": "medium",
+  "symptom": "Dozens of first-screen rows: a button is on the original's first screen but not on ours, while ours visibly shows the same fixed bar",
+  "cause": "The check matched buttons outside <main> by Elementor's class (a.elementor-button); the starter prints that button as .eb, so the check found nothing on ours",
+  "fix": "Checks take the build's own selectors from config (kit firstscreen: optional sel.button; the build sets its renamed class)",
+  "check": "For every kit check that matches by an Elementor class the build renames, the build's kit config supplies its own selector",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Probe one flagged element on ours (position, visibility, class) before fixing the page; if ours has it under another class, add that class to the kit config selector and re-run the check on that page",
+   "evidence": "the probe result and the re-run count"
   }
  }
 ]
