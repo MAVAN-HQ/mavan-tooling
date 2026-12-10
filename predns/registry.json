@@ -15700,5 +15700,31 @@
    "fail": "<script>const jobs=[];\n      await Promise.all(jobs);\n      location.href = thanks;</script>",
    "pass": "<script>const results = await Promise.all(jobs);\n if (results.some((ok) => !ok)) return;</script>"
   }
+ },
+ {
+  "id": "PD-435",
+  "title": "An empty pattern in config matches everything: every in-place form fires the e-book/lead analytics event",
+  "class": "tracking",
+  "severity": "high",
+  "symptom": "Analytics counts an e-book download (or a thank-you lead) for every form submitted in place, on a site with no e-book form",
+  "cause": "The lead hand-off built new RegExp(config pattern) without checking it; an empty or missing pattern gives new RegExp(''), which matches every string",
+  "fix": "An empty or missing pattern means \"never\": test it only when it is set (lead.ebookRe && new RegExp(...)); same for the thank-you pattern",
+  "check": "dist: no form handler builds a RegExp from the lead config patterns without a guard; config: patterns are non-empty or explicitly absent",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-10"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "(?<!lead\\.(?:ebookRe|thanksRe)\\s*&&\\s*)new RegExp\\(\\s*lead\\.(?:ebookRe|thanksRe)\\b",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<script>else if (new RegExp(lead.ebookRe, 'i').test(name)) { push('ebook_download') }</script>",
+   "pass": "<script>else if (lead.ebookRe && new RegExp(lead.ebookRe, 'i').test(name)) {} const t = !!lead.thanksRe && new RegExp(lead.thanksRe, 'i')</script>"
+  }
  }
 ]
