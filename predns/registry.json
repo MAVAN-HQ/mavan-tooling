@@ -15690,7 +15690,13 @@
    "client": "Artistry",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "Zero send jobs (unwired form) still redirected to thank-you + set the lead marker; now the failure path; formsend-test FAILs a silent no-send"
+   }
+  ],
   "auto": {
    "kind": "dist-forbid",
    "regex": "(?<![=\\w]\\s*)await\\s+Promise\\.all(?:Settled)?\\(\\s*jobs\\s*\\)\\s*;",
