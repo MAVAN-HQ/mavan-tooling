@@ -15726,5 +15726,26 @@
    "fail": "<script>else if (new RegExp(lead.ebookRe, 'i').test(name)) { push('ebook_download') }</script>",
    "pass": "<script>else if (lead.ebookRe && new RegExp(lead.ebookRe, 'i').test(name)) {} const t = !!lead.thanksRe && new RegExp(lead.thanksRe, 'i')</script>"
   }
+ },
+ {
+  "id": "PD-436",
+  "title": "Same-named forms wired as one",
+  "class": "forms",
+  "severity": "high",
+  "symptom": "Two Elementor form widgets share a name (footer + contact page 'Contact Form', blog + newsletter 'Blog Form') but have different Actions After Submit on live; a name-keyed config sends both to the same hook/subject/redirect",
+  "cause": "Form config keyed by Elementor form name only",
+  "fix": "FormScript merges 'Name#<element id>' over 'Name'; FORMS-D3 lists every widget (post id + element id) for the wp-admin read",
+  "check": "Each form widget's actions were read from wp-admin separately and wired per widget",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Artistry",
+   "date": "2026-12-10"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Inventory form widgets (form name + post_id + form_id in live HTML); for every name with more than one widget, confirm each widget's Actions After Submit were read and wired on its own 'Name#<element id>' key, and formsend-test covers one page per widget",
+   "evidence": "the widget table in FORMS-D3 / FORMS-WIRING with per-widget actions"
+  }
  }
 ]
