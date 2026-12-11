@@ -16203,7 +16203,7 @@
   "symptom": "MyWellness treatment-guide popups opened with no visible X (\"just an empty box\", sales call); 7 of 9 popups. Live has the same.",
   "cause": "Elementor's default close icon #1F2124 on a black popup panel; the build focuses the X on open, so only its focus ring showed.",
   "fix": "Per popup close-icon colour (fill) with 3:1 against the panel; MyWellness: white, as the one popup that already had it.",
-  "check": "Open every popup; the close X is at least 12 px and 3:1 against what is painted under it. Spot it: open each popup and look for the X before anything else.",
+  "check": "Open every popup; the close X is at least 12 px, 3:1 against what is painted under it, and a 44x44 area around it closes the popup (Julia post-launch 12/11: an 18x18 X passed the 12px rule). Spot it: open each popup and look for the X before anything else; tap beside it on a phone.",
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/popup-close.cjs \"{{site}}\"",
@@ -16217,7 +16217,13 @@
    "client": "MyWellness",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "post-launch audit: X 18x18 (one 15x15) tap target; check now requires a 44x44 tap area"
+   }
+  ],
   "coveredBy": null
  },
  {
