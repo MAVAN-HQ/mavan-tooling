@@ -1,10 +1,10 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-11. 457 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-11. 458 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
-## seo (50)
+## seo (51)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -48,6 +48,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-438 | high | Two indexable pages share one meta description (one page carries another page's description) | auto gate | post-build | MyDental 2026-12-11 | 0 |
 | PD-448 | high | An older Vercel project or preview for the same site is still public and indexable | manual | cutover | MyDental 2026-12-11 | 0 |
 | PD-452 | high | Near-duplicate titles or meta descriptions (differ only by punctuation, ® or filler words) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
+| PD-461 | high | Footer MAVAN credit (logo + marketing text) is not a follow link to mavan.agency | auto gate | post-build | MyDental 2026-12-11 | 0 |
 | PD-009 | medium | Generic link text flagged by the Lighthouse link-text audit | manual | post-build | NovaGen Skin & Wellness 2026-09-20 | 1 |
 | PD-014 | medium | Internal links hardcoded to the live-domain absolute URL | gate PD-GATE-3 | post-build | Balance Aesthetic & Wellness 2026-09-25 | 0 |
 | PD-023 | medium | Paginated listing emits a duplicate /page/1/ route | auto dist-file | post-build | Balance Aesthetic & Wellness 2026-09-30 | 0 |

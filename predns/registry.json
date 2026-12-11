@@ -16402,5 +16402,27 @@
    "cwd": "tooling",
    "timeoutSec": 60
   }
+ },
+ {
+  "id": "PD-461",
+  "title": "Footer MAVAN credit (logo + marketing text) is not a follow link to mavan.agency",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Post-launch (2026-12-11): the footer MAVAN credit (white MAVAN logo + \"Dental Marketing\") linked nowhere on all 133 pages. Eli: every build's credit must be an outbound follow link back to mavan.agency.",
+  "cause": "On live the credit container was linked only by Happy Addons JS (data-ha-element-link JSON); there is no <a> in the HTML, so the clone rendered a plain div. data-premium-element-link (Premium Addons) behaves the same.",
+  "fix": "Turn data-ha-element-link / data-premium-element-link containers into real link containers at generation (MyDental _tools/gen.cjs: <a href target=_blank rel=noopener>, nofollow only if the JSON says so); give the logo an alt (\"MAVAN\").",
+  "check": "seo-dist.cjs --check mavan-credit: every indexable page has an <a> to mavan.agency, rel without nofollow/sponsored/ugc, holding MAVAN (img alt or text) and the marketing text.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check mavan-credit",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
  }
 ]

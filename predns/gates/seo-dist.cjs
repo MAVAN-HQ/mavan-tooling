@@ -13,10 +13,13 @@
  *   title-length     <title> longer than 70 characters (Semrush's limit)
  *   h1-equals-title  the H1 text is identical to the <title>
  *   h1-site-suffix   the H1 ends with the site-name tail that the titles carry (" | Brand"): a title tag used as an H1
+ *   mavan-credit     no FOLLOW link to mavan.agency holding both MAVAN (img alt / text) and the marketing text (Eli 2026-12-11:
+ *                    every build's footer credit links back to the agency; rel nofollow/sponsored/ugc does not count).
+ *                    MyDental's was a JS-only container link (data-ha-element-link) that linked nowhere after the move.
  */
 const fs = require('fs'), path = require('path'), os = require('os');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const CHECKS = ['anchor-text', 'dup-description', 'missing-description', 'title-length', 'h1-equals-title', 'h1-site-suffix'];
+const CHECKS = ['anchor-text', 'dup-description', 'missing-description', 'title-length', 'h1-equals-title', 'h1-site-suffix', 'mavan-credit'];
 
 const ent = (s) => s.replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&#x27;|&rsquo;|&lsquo;/g, "'").replace(/&quot;|&ldquo;|&rdquo;/g, '"').replace(/&ndash;|&#8211;/g, '–').replace(/&mdash;|&#8212;/g, '—').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
 const text = (h) => ent(h.replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -66,13 +69,28 @@ function run(name, list) {
       const re = new RegExp('\\s[|–—-]\\s*' + tail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i');
       for (const p of list) for (const h of h1s(p.html)) if (re.test(h)) bad.push(`${p.url}: H1 carries the site-name tail: "${h}"`);
     }
+  } else if (name === 'mavan-credit') {
+    for (const p of list) {
+      const body = p.html.replace(/^[\s\S]*?<body\b/i, '<body');
+      let found = false, why = 'no link to mavan.agency';
+      for (const m of body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+        const tag = '<a' + m[1] + '>', href = attr(tag, 'href') || '';
+        if (!/^(https?:)?\/\/(www\.)?mavan\.agency(\/|$)/i.test(href)) continue;
+        if (/\b(nofollow|sponsored|ugc)\b/i.test(attr(tag, 'rel') || '')) { why = 'link to mavan.agency is rel ' + attr(tag, 'rel'); continue; }
+        const inner = m[2], alts = (inner.match(/<img\b[^>]*>/gi) || []).map((t) => attr(t, 'alt') || '').join(' ');
+        const hasMavan = /mavan/i.test(text(inner) + ' ' + alts), hasMkt = /marketing/i.test(text(inner));
+        if (hasMavan && hasMkt) { found = true; break; }
+        why = 'link to mavan.agency lacks ' + (hasMavan ? 'the marketing text' : 'MAVAN (img alt or text)');
+      }
+      if (!found) bad.push(`${p.url}: ${why}`);
+    }
   } else throw new Error('unknown --check ' + name + ' (one of ' + CHECKS.join(', ') + ')');
   return bad;
 }
 
 if (process.argv.includes('--selftest')) {
   // each defect planted alone into an otherwise clean 3-page site, as it really appeared on MyDental 2026-12-11
-  const page = (o = {}) => `<!DOCTYPE html><html><head><title>${o.title ?? 'Page ' + o.k + ' | Acme Dental'}</title>${o.desc === null ? '' : `<meta name="description" content="${o.desc ?? 'About page ' + o.k + ' of the site.'}">`}${o.robots ? `<meta name="robots" content="${o.robots}">` : ''}</head><body><h1>${o.h1 ?? 'Heading ' + o.k}</h1>${o.body ?? '<a href="/x/">Read more<span class="screen-reader-text"> about x</span></a><a href="/y/"><img src="y.jpg" alt="Y"></a>'}</body></html>`;
+  const page = (o = {}) => `<!DOCTYPE html><html><head><title>${o.title ?? 'Page ' + o.k + ' | Acme Dental'}</title>${o.desc === null ? '' : `<meta name="description" content="${o.desc ?? 'About page ' + o.k + ' of the site.'}">`}${o.robots ? `<meta name="robots" content="${o.robots}">` : ''}</head><body><h1>${o.h1 ?? 'Heading ' + o.k}</h1>${o.body ?? '<a href="/x/">Read more<span class="screen-reader-text"> about x</span></a><a href="/y/"><img src="y.jpg" alt="Y"></a><a href="https://mavan.agency/" target="_blank" rel="noopener"><img src="w.png" alt="MAVAN"><p>Dental Marketing</p></a>'}</body></html>`;
   const site = (planted) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'seo-dist-')); ['a', 'b', 'c'].forEach((k, i) => { fs.mkdirSync(path.join(d, k), { recursive: true }); fs.writeFileSync(path.join(d, k, 'index.html'), page({ k, ...(i === 0 ? planted : {}) })); }); return d; };
   const cases = {
     'anchor-text': [{ body: '<a href="https://legitscript.com/x" aria-label="LegitScript certified"><span class="icon"></span></a>' }, { body: '<a href="/x/"><span class="screen-reader-text">LegitScript certified</span><i class="icon"></i></a>' }],
@@ -81,12 +99,15 @@ if (process.argv.includes('--selftest')) {
     'title-length': [{ title: 'Full Mouth Dental Implants & Reconstruction in Leesburg, FL | Acme Dental Wellness Studio' }, { title: 'Full Mouth Implants, Leesburg FL | Acme Dental' }],
     'h1-equals-title': [{ title: 'Full Mouth Dental Implants in Leesburg FL', h1: 'Full Mouth Dental Implants in Leesburg FL' }, { title: 'Full Mouth Reconstruction | Acme Dental', h1: 'Full Mouth Dental Implants in Leesburg FL' }],
     'h1-site-suffix': [{ h1: 'Media Hub | Acme Dental' }, { h1: 'Media Hub' }],
+    // as found on MyDental: the credit container linked only by addon JS (no <a>); clean = the real follow link
+    'mavan-credit': [{ body: '<div data-ha-element-link="{&quot;url&quot;:&quot;https://mavan.agency/&quot;}"><img src="w.png" alt=""><p>Dental Marketing</p></div>' }, { body: '<a href="https://mavan.agency/" target="_blank" rel="noopener"><img src="w.png" alt="MAVAN"><p>Dental Marketing</p></a>' }],
   };
   let ok = true;
   for (const [name, [bad, good]] of Object.entries(cases)) {
     const f = run(name, pages(site(bad))).length, p = run(name, pages(site(good))).length;
     const n = run(name, pages(site({ ...bad, robots: 'noindex, follow' }))).length; // a noindex page is not checked
     const pass = f > 0 && p === 0 && (name === 'dup-description' || n === 0);
+    if (name === 'mavan-credit') { const extra = [['nofollow', '<a href="https://mavan.agency/" target="_blank" rel="noopener nofollow"><img src="w.png" alt="MAVAN"><p>Dental Marketing</p></a>'], ['no marketing text', '<a href="https://mavan.agency/" target="_blank" rel="noopener"><img src="w.png" alt="MAVAN"></a>'], ['no MAVAN', '<a href="https://mavan.agency/" target="_blank" rel="noopener"><img src="w.png" alt=""><p>Dental Marketing</p></a>']]; for (const [k, b] of extra) { const e = run(name, pages(site({ body: b }))).length; console.log(`${e > 0 ? 'ok  ' : 'FAIL'} mavan-credit ${k}: planted ${e} found`); ok = ok && e > 0; } }
     console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: planted ${f} found, clean ${p} found${name === 'dup-description' ? '' : ', noindex ' + n}`); ok = ok && pass;
   }
   process.exit(ok ? 0 : 1);
