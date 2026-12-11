@@ -376,7 +376,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-270 | high | Page has no main landmark | auto dist-require | post-build | MAVAN-website 2026-09-10 | 3 |
 | PD-271 | high | Skip link missing or its target id does not exist | auto dist-require | post-build | Emsculpt Neo San Diego 2026-09-15 | 5 |
 | PD-378 | high | iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets) | auto dist-forbid | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
-| PD-414 | high | Desktop nav dropdown reopens right after Esc (focus-to-open handler) | manual | post-build | MyWellness 2026-12-09 | 1 |
+| PD-414 | high | Desktop nav dropdown reopens right after Esc (focus-to-open handler) | manual | post-build | MyWellness 2026-12-09 | 2 |
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 

@@ -15637,6 +15637,11 @@
     "client": "MyDental",
     "date": "2026-12-09",
     "note": "Recurred on a sister build from the same generator: Tab into an open panel then Esc reopened it on every menu. The site gates pressed Esc only with focus on the parent link; test from inside the panel and once per nested level."
+   },
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "Mega menu opened its panel on keyboard focus (title or dropdown button), unlike live: Tab walked every submenu link, and Enter, which opens on live, toggled the panel closed. The kit Escape check required Tab to open the menu, so it encoded the wrong behaviour and passed. Fix: no open-on-focus, Enter on the dropdown button opens; the kit check opens via the item's own aria-expanded control when focus alone doesn't. Found by tracing the Tab order on ours and live."
    }
   ],
   "manual": {
