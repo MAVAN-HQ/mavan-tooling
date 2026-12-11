@@ -635,6 +635,11 @@
    {
     "client": "Reddy",
     "date": "2026-10-19"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-11",
+    "note": "Duplicate description (gallery carried the HIPAA page's) passed PD-GATE-3; tightened: seo-dist.cjs dup-description entry logged today"
    }
   ],
   "check": "No two built pages share a title or a meta description unless listed as an intentional carry-over.",
@@ -658,7 +663,13 @@
    "client": "NovaGen Skin & Wellness",
    "date": "2026-09-20"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyDental",
+    "date": "2026-12-11",
+    "note": "Semrush: 127 links had only aria-label or JS-added labels; tightened: automatic built-HTML check is the anchor-text entry logged today"
+   }
+  ],
   "check": "The PageSpeed link-text audit passes on the main templates or the client accept decision is recorded.",
   "auto": null,
   "coveredBy": null,
@@ -1823,6 +1834,11 @@
    {
     "client": "Balance Aesthetic & Wellness",
     "date": "2026-09"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-11",
+    "note": "Gallery page carried the HIPAA description from live's Yoast; caught now by seo-dist.cjs dup-description"
    }
   ],
   "check": "For each page the title and description topic matches the page H1 and slug topic.",
@@ -1857,6 +1873,11 @@
    {
     "client": "Local Home Pro",
     "date": "2026-11-03"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-11",
+    "note": "4 missing descriptions and 4 titles over 70 passed PD-GATE-3; tightened: seo-dist.cjs missing-description and title-length entries"
    }
   ],
   "check": "No built title exceeds the launch-audit limit and no description is missing, short or long.",
@@ -12373,6 +12394,11 @@
    {
     "client": "Marylebone",
     "date": "2026-11-13"
+   },
+   {
+    "client": "MyDental",
+    "date": "2026-12-11",
+    "note": "Post-DNS pass read 9 false FAILs from this PC's stale DNS cache; verify against the new IP (curl --resolve host:443:IP, or a browser with --host-resolver-rules) before reading any FAIL"
    }
   ],
   "check": "After DNS the production site has no noindex header and the full post-DNS checklist is signed.",
@@ -15768,6 +15794,274 @@
   "manual": {
    "step": "Inventory form widgets (form name + post_id + form_id in live HTML); for every name with more than one widget, confirm each widget's Actions After Submit were read and wired on its own 'Name#<element id>' key, and formsend-test covers one page per widget",
    "evidence": "the widget table in FORMS-D3 / FORMS-WIRING with per-widget actions"
+  }
+ },
+ {
+  "id": "PD-437",
+  "title": "Link with no text and no image alt in the built HTML (aria-label or a JS-added label is not anchor text to crawlers)",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Semrush after launch: 127 links with no anchor text (social icons, LegitScript badge, financing logos, card image links), on a site whose links all had an accessible name in the browser.",
+  "cause": "Labels were aria-label attributes or were added by runtime JS. Crawlers do not run JS, and Semrush counts only text or an img alt as anchor text.",
+  "fix": "Write a visually hidden text span (.screen-reader-text) into each such link at build time (MyDental _tools/link-names.mjs, post-build).",
+  "check": "seo-dist.cjs --check anchor-text over dist: every <a href> has text or an <img alt>.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check anchor-text",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-438",
+  "title": "Two indexable pages share one meta description (one page carries another page's description)",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Semrush after launch: the gallery page /the-experience/our-work-of-art/ carried the HIPAA page's meta description, copied over from live's own Yoast data.",
+  "cause": "The migration copies live's SEO fields as they are; a wrong description on live comes over unseen. The launch audit (PD-GATE-3) did not flag it.",
+  "fix": "Give the page its own description in its own words (MyDental site.cjs transit.seoFix).",
+  "check": "seo-dist.cjs --check dup-description: no two self-canonical indexable pages share a description.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check dup-description",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-439",
+  "title": "Indexable page with no meta description in the built HTML",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Semrush after launch: 4 pages had no meta description (3 blog posts and /sitemap/), carried from live.",
+  "cause": "Live had none for them, and parity kept that.",
+  "fix": "Write one in the page's own words (site.cjs transit.seoFix).",
+  "check": "seo-dist.cjs --check missing-description.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check missing-description",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-440",
+  "title": "Title tag over 70 characters in the built HTML",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Semrush after launch: 4 titles too long (one blog post title was 99 characters, a pasted URL slug plus the brand).",
+  "cause": "Live's own titles carried over unchanged.",
+  "fix": "Shorten to the \"Topic | Brand\" pattern (site.cjs transit.seoFix).",
+  "check": "seo-dist.cjs --check title-length (Semrush's 70-character limit).",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check title-length",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-441",
+  "title": "H1 text identical to the page title tag",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Semrush re-run after launch: the full-mouth implants page had the same H1 and title; on live the blog archive H1s were the whole title tag.",
+  "cause": "The title was set to the H1 keyword line (or the archive template printed the title as the H1).",
+  "fix": "Keep the H1 as the keyword line and give the title its own wording.",
+  "check": "seo-dist.cjs --check h1-equals-title.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check h1-equals-title",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-442",
+  "title": "H1 ends with the site-name tail of the title tag (\" | Brand\"): a title tag printed as the heading",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "The blog archive H1 (and pages 2-7) read \"Dental Media Hub & Resources | My Dental Touch\".",
+  "cause": "The WordPress archive-title widget prints the document title, brand tail included, and the clone copied it.",
+  "fix": "Strip the site-name tail from archive-title H1s at generation (MyDental _tools/content.cjs).",
+  "check": "seo-dist.cjs --check h1-site-suffix (the tail is learned from the titles).",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check h1-site-suffix",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-443",
+  "title": "Framework layer rule outranks page CSS (.ec > *:not(.eci) not wrapped in :where)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "DNS day: Meet the Team cards changed on live with no change to the HTML or page CSS; ours kept the old look (hover description taking space, names in the middle).",
+  "cause": "Elementor 4.4.2 -> 4.4.3 stopped forcing child positions in core CSS, so the page rule .staff-desc{position:absolute} now applies on live. Our own layer rule .ec > *:not(.eci){position:relative} (two classes) beat that single-class page rule.",
+  "fix": "Wrap the layer rule in :where() (zero specificity) so any page rule that positions a child wins: :where(.ec > *:not(.eci)) { position: relative; z-index: 2; }",
+  "check": "repo-forbid in src CSS: the layer rule written without :where.",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "repo-forbid",
+   "regex": "(^|[}\\s,])\\.ec\\s*>\\s*\\*:not\\(\\.eci\\)\\s*\\{",
+   "flags": "m",
+   "dir": "src",
+   "exts": [
+    ".css"
+   ]
+  },
+  "selftest": {
+   "fail": ".ec > *:not(.eci) { position: relative; z-index: 2; }",
+   "pass": ":where(.ec > *:not(.eci)) { position: relative; z-index: 2; }"
+  }
+ },
+ {
+  "id": "PD-444",
+  "title": "Live framework or plugin CSS updated after the capture with no HTML change (text-only drift checks miss it)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "DNS day: a section on live looked different from ours, while the text drift check said all 132 pages were the same as live.",
+  "cause": "A plugin update (Elementor core CSS) changed how existing HTML renders. Drift checks compared text and HTML only. Related: PD-412 (live content edited after capture).",
+  "fix": "Diff every stylesheet live links now (core and plugin CSS included) against the captured copy, rule by rule, and re-check any page that uses a changed rule (MyDental _tools/live-css-drift.cjs).",
+  "check": "In the last days before DNS, fetch every stylesheet live links and diff it against the captured copy (MyDental _tools/live-css-drift.cjs). For every changed rule, screenshot one page that uses it, live vs ours.",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "In the last days before DNS, fetch every stylesheet live links and diff it against the captured copy (MyDental _tools/live-css-drift.cjs). For every changed rule, screenshot one page that uses it, live vs ours.",
+   "evidence": "stylesheets compared, rules changed, and the pages re-checked"
+  }
+ },
+ {
+  "id": "PD-445",
+  "title": "Vercel Web Analytics not installed",
+  "class": "tracking",
+  "severity": "medium",
+  "symptom": "After launch Eli asked for Vercel Analytics on MyDental; Zare had it, the starter did not, so the dashboard was empty.",
+  "cause": "Not in the starter or any checklist; GTM/GA4 checks (PD-135) do not look for it.",
+  "fix": "npm i @vercel/analytics; in the base layout import Analytics from '@vercel/analytics/astro' and put <Analytics /> before </body>.",
+  "check": "dist-require: every page has the analytics element or script.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-require",
+   "regex": "<vercel-analytics\\b|window\\.va\\s*=|/_vercel/insights/",
+   "scope": "html",
+   "flags": "i"
+  },
+  "selftest": {
+   "fail": "<body><main>x</main><script src=\"https://www.googletagmanager.com/gtm.js?id=GTM-X\"></script></body>",
+   "pass": "<body><main>x</main><vercel-analytics data-props=\"{}\"></vercel-analytics></body>"
+  }
+ },
+ {
+  "id": "PD-446",
+  "title": "External CTA link ends somewhere else (retired booking vendor now shows its own sales site)",
+  "class": "content",
+  "severity": "high",
+  "symptom": "DNS day: 7 \"Schedule Your Visit\" buttons went to p.adit.com, a booking page the practice no longer used, which now showed Adit's sales site.",
+  "cause": "Parity copied live's link; nobody followed external CTA links to where they finally land.",
+  "fix": "Replace with the booking link the practice uses now (MyDental site.cjs transit.linkReplace -> NexHealth), confirmed with the practice.",
+  "check": "List every distinct external host the built CTA/booking/payment buttons link to. Open each link to its final page and confirm with the practice it is the one they use now.",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List every distinct external host the built CTA/booking/payment buttons link to. Open each link to its final page and confirm with the practice it is the one they use now.",
+   "evidence": "hosts listed, final URL of each, who confirmed"
+  }
+ },
+ {
+  "id": "PD-447",
+  "title": "Old URL with search impressions 404s because live 404ed it too (parity kept the dead end)",
+  "class": "redirects",
+  "severity": "medium",
+  "symptom": "Post-launch QA: /wellness/ (97 Search Console impressions) and /blog/author/... (17 impressions, 1 click) returned 404.",
+  "cause": "The redirect map copies what live does; live already 404ed them, so no redirect was made, though Google still shows them.",
+  "fix": "Add a 301 to the closest page for each (MyDental: /wellness/ -> /concerns/functional-wellness/, /blog/author/* -> /blog/).",
+  "check": "Export Search Console Pages (last 16 months, with impressions). Request each URL on staging; every one that 404s gets a 301 to the closest page, even when live 404s it too.",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Export Search Console Pages (last 16 months, with impressions). Request each URL on staging; every one that 404s gets a 301 to the closest page, even when live 404s it too.",
+   "evidence": "GSC export date, URLs checked, 404s found and where each now goes"
+  }
+ },
+ {
+  "id": "PD-448",
+  "title": "An older Vercel project or preview for the same site is still public and indexable",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Post-launch QA: mydental-xi.vercel.app, an older preview project, answered 200 with no noindex and robots Allow; Google had crawled it.",
+  "cause": "Only the current staging host was checked for noindex (PD-034). Earlier test projects or deployments for the same site were never listed.",
+  "fix": "Delete the old project, or turn on Vercel Deployment Protection for it.",
+  "check": "At cutover, list every Vercel project and alias that has served this site (dashboard or vercel project ls). Each one other than production must be deleted, protected, or send X-Robots-Tag noindex.",
+  "appliesTo": "all",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "At cutover, list every Vercel project and alias that has served this site (dashboard or vercel project ls). Each one other than production must be deleted, protected, or send X-Robots-Tag noindex.",
+   "evidence": "projects and aliases listed and what was done with each"
   }
  }
 ]
