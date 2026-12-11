@@ -432,7 +432,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 |---|---|---|---|---|---|---|
 | PD-288 | blocker | Build is a DOM clone carrying WordPress, Elementor and Yoast residue | auto dist-forbid | post-build | Emsella 2026-09-15 | 1 |
 | PD-291 | blocker | Design tokens undefined or bypassed in components | manual | post-build | Balance 2026-09-25 | 2 |
-| PD-299 | blocker | Production build command fails on a clean checkout | gate PD-GATE-4 | post-build | mydental (Jesse) candidate test project 2026-09-09 | 4 |
+| PD-299 | blocker | Production build command fails on a clean checkout | gate PD-GATE-4 | post-build | mydental (Jesse) candidate test project 2026-09-09 | 5 |
 | PD-302 | blocker | Scripted bulk edits corrupt content or source | manual | post-build | NewEra 2026-09-20 | 3 |
 | PD-304 | blocker | Staging, localhost or old-domain host leaks into built output | gate PD-GATE-1 | post-build | MyDentalTouch 2026-09-10 | 0 |
 | PD-306 | blocker | vercel.json contains a _comment key that Vercel rejects | auto repo-forbid | post-build | FAB Face & Body 2026-09-27 | 1 |

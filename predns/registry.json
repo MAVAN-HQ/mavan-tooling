@@ -11794,6 +11794,11 @@
    {
     "client": "Balance",
     "date": "2026-10-01"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "post-launch push dd8fa6e failed on Vercel: a new build module (link-names.mjs) loaded site.cjs, which reads local-only _audit/ (never committed); every local build passed. PD-GATE-4 (clean-build.cjs) would have caught it but is run only for the pre-DNS pass: after launch, run it (or any fresh clone + npm ci + build) before EVERY push, since each push deploys to production"
    }
   ],
   "check": "npm ci followed by npm run build exits 0 from the committed tree.",
