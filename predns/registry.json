@@ -4752,6 +4752,11 @@
     "client": "MyDental",
     "date": "2026-12-09",
     "note": "Archive families (category, tag, date) that live sends to the blog index were mapped one URL at a time, so paginated and never-recorded members 404'd (67). Probe invented members of each family on live, map the family with one pattern, and run the paginated/spelling variant check before audits."
+   },
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "A QA list of 369 old URLs (live sitemap, SEO plan, Search Console) held 51 that 301 on live and 404'd on the build: old page names, 27 testimonial entries, merged posts. The redirect inventory came from the crawl, post roots and links in live's pages, so URLs live no longer links were never recorded. Fix: the inventory also reads any audit/SEO URL list (extra-urls.txt), and --record --new follows only the new ones on live; simulation then covered 430 old URLs, all right."
    }
   ],
   "check": "Every old URL from the crawl returns one 301 hop to a 200 on the deployed host, and each wildcard rule works both with and without a trailing slash.",
@@ -15600,7 +15605,13 @@
    "client": "MyDental",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "Live serves its WordPress RSS feed at /feed/ and /blog/feed/; the build redirected both to /blog/. Fix: feed.xml.ts served by vercel.json rewrites with the RSS content type, the post count read from live's feed (6), items equal to live's."
+   }
+  ],
   "manual": {
    "step": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
    "evidence": "paths checked, status/type on both, item diff count"
