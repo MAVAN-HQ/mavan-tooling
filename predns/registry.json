@@ -16371,5 +16371,36 @@
   },
   "recurrences": [],
   "coveredBy": null
+ },
+ {
+  "id": "PD-460",
+  "title": "One Turnstile token verified by two endpoints (every form submit errors)",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "Live MyWellness after launch: Contact, footer Subscribe, Inquiry and Blog forms showed \"Sorry, something went wrong\" on every submit while the Turnstile dashboard showed challenges passing; the Zapier copy arrived, the Info@ email never did (Zare: ebook popups and Event Inquiry form, same bug).",
+  "cause": "The form script posted the same Turnstile token to /api/form-hook and /api/form-email; each function verified it with Cloudflare siteverify, which accepts a token ONCE: the second check failed with timeout-or-duplicate. Every pre-DNS test had stubbed the endpoints or ran on staging (widget not allowed there), so a real double check never happened.",
+  "fix": "One request per submit: the webhook function checks the token once, forwards to Zapier and sends the email itself (MyWellness 004b595: api/_lib/email.js; Zare 85dd58c). Email-only forms keep posting to form-email alone.",
+  "check": "Static scan of the client code: no submit path posts to both the webhook and the email endpoint (a post to the email endpoint must be the else-branch of the webhook post). Spot it: Vercel logs show a 403 turnstile failed timeout-or-duplicate right after a 200 for the same visitor; behaviour test: _tools/formguard-once-test.mjs mocks the once-only rule.",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [
+   {
+    "client": "Zare",
+    "date": "2026-12-11",
+    "note": "ebook popups + Event Inquiry form; ported 85dd58c"
+   }
+  ],
+  "coveredBy": null,
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/turnstile-once.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 60
+  }
  }
 ]
