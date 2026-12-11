@@ -6,6 +6,9 @@
  * Static scan of the site's client code (src/): FAIL when one submit can post to both the webhook endpoint and the email
  * endpoint, i.e. a post to the email endpoint that is not the `else` branch of the webhook post. The fix is one request
  * per submit (the webhook function checks the token once and sends the email itself).
+ * The path only fires for a form configured with BOTH a webhook and an email (src/data/forms.*): with such a form it
+ * FAILS; with the path present but no form using both (MyDental: email-only forms) it WARNS and passes, since the
+ * first webhook added to a form would trigger it.
  *   node turnstile-once.cjs <site>       exit 1 = a submit can verify one token twice
  */
 const fs = require('fs'), path = require('path');
@@ -30,5 +33,10 @@ for (const f of files) {
     if (!exclusive) bad.push(`${path.relative(site, f).replace(/\\/g, '/')}:${i + 1}: posts to the email endpoint in the same submit as the webhook post (line ${hookAt[0] + 1}); one Turnstile token would be verified twice`);
   }
 }
+// which forms use both actions (form config: lines like  'Name': { webhook: 'x', email: true, ... })
+const both = []; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) { if (e.name !== 'node_modules') walk(f); } else if (/forms?\.(ts|js|mjs|json)$/i.test(e.name)) for (const l of fs.readFileSync(f, 'utf8').split('\n')) { const m = l.match(/^\s*['"]([^'"]+)['"]\s*:\s*(?:\{|popup\()(.*)/); if (!m) continue; const rest = m[2]; const hook = /webhook\s*:\s*['"]/.test(rest) || /^\s*['"][^'"]+['"]\s*\)/.test(rest); const mail = /email\s*:\s*true/.test(rest) || /^\s*['"][^'"]+['"]\s*\)/.test(rest); if (hook && mail) both.push(m[1]); } } })(src);
+const popupBoth = (() => { try { return /const popup = [^\n]*webhook[^\n]*email:\s*true/.test(files.map((f) => fs.readFileSync(f, 'utf8')).join('\n')); } catch { return false; } })();
+if (bad.length && !both.length && !popupBoth) { for (const b of bad) console.log('WARN (dormant: no form has both a webhook and an email) ' + b); console.log(`turnstile-once: ${scanned} client file(s), double-verify path present but unused: PASS with warning`); process.exit(0); }
+if (bad.length) console.log('forms with both a webhook and an email: ' + (both.length ? both.join(', ') : 'the popup forms'));
 for (const b of bad) console.log('FAIL ' + b);
 console.log(`turnstile-once: ${scanned} client file(s) posting to both endpoints, ${bad.length} double-verify path(s)`); process.exit(bad.length ? 1 : 0);
