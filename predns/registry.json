@@ -640,6 +640,11 @@
     "client": "MyDental",
     "date": "2026-12-11",
     "note": "Duplicate description (gallery carried the HIPAA page's) passed PD-GATE-3; tightened: seo-dist.cjs dup-description entry logged today"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "near-duplicates (punctuation/filler words) and one bled description passed the exact-match gate; automatic normalised check now PD-452"
    }
   ],
   "check": "No two built pages share a title or a meta description unless listed as an intentional carry-over.",
@@ -8737,6 +8742,11 @@
    {
     "client": "ReWind Medical Solutions",
     "date": "2026-09-21"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "scroll-spy menu clicks landed off their sections; automatic click-and-measure now PD-450"
    }
   ],
   "auto": null,
@@ -9704,6 +9714,11 @@
    {
     "client": "Ivory",
     "date": "2026-11-03"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "124 dead in-page menu items on 38 pages (hidden by per-page CSS, some visible) passed PD-GATE-3; automatic menu check now PD-451"
    }
   ],
   "check": "No empty or '#' hrefs and no in-page anchors whose id is absent from the target page.",
@@ -9840,6 +9855,11 @@
    {
     "client": "Balance",
     "date": "2026-09-25"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "scroll-spy menu clicks landed off their sections; automatic click-and-measure now PD-450"
    }
   ],
   "check": "Every internal #anchor link opened from a fresh page load shows the target heading below the header after 5 seconds.",
@@ -10436,6 +10456,11 @@
    {
     "client": "Artis",
     "date": "2026-11-03"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "footer form Privacy/Terms links brand rose #D1A591 on white 2.2:1 (PageSpeed after launch); fixed with a darker shade 4.94:1"
    }
   ],
   "auto": null,
@@ -15227,7 +15252,13 @@
    "client": "MyWellness",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-11",
+    "note": "popup close X invisible (dark on black) on 7 popups; automatic visibility/contrast check now PD-453"
+   }
+  ],
   "manual": {
    "step": "List every hand-written icon name in components and confirm each exists in the icon data; open a popup and check the close icon is >= 12px",
    "evidence": "icon name list, close button size"
@@ -16063,5 +16094,276 @@
    "step": "At cutover, list every Vercel project and alias that has served this site (dashboard or vercel project ls). Each one other than production must be deleted, protected, or send X-Robots-Tag noindex.",
    "evidence": "projects and aliases listed and what was done with each"
   }
+ },
+ {
+  "id": "PD-449",
+  "title": "Page scrolls itself to the footer after the visitor stops (sticky script vs scroll anchoring)",
+  "class": "interaction",
+  "severity": "blocker",
+  "symptom": "On the 197 MyWellness treatment pages with an in-page sticky menu bar, scrolling past the bar made the page run on by itself to the footer and stay there (found by sales on a call, after launch). Normal pages were fine.",
+  "cause": "The sticky script resets every sticky to measure it on each scroll event, then fixes it again; Chrome's scroll anchoring reads that flicker as a content jump and moves the scroll position, which fires the next scroll event: a loop to the bottom. QA set scrollY directly or never waited after scrolling, so it never showed.",
+  "fix": "html { overflow-anchor: none } (marking only the sticky elements was not enough), or a sticky script that measures without un-sticking. Starter: GenPage sticky + improvements.css (_inbox/shared-tools/mywellness-lessons-2026-12-11).",
+  "check": "Scroll with the mouse wheel past every sticky element at 1440/1024/390, let go, watch 4 s: the page must not move by more than 50 px. Spot it by hand: on a page with a sticky in-page menu, scroll a little past the menu and take your hand off.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/scroll-runaway.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 900
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-450",
+  "title": "In-page menu click lands off its section, or on nothing",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "MyWellness treatment-page scroll-spy menu: some items did not land where they should (Eli, after launch); 124 items on 38 pages pointed at a section the page does not have, so the click went nowhere.",
+  "cause": "The template menu lists every section and each page hides its missing ones with hand-written CSS (some missed: Biote \"Before & After\"); a smooth-scroll click measured its target once at the start, so anything that moved the page during the scroll left it short.",
+  "fix": "Build step that removes menu items whose #section is not on the page (dead-anchors.mjs); after the smooth scroll stops, measure again and correct (up to 3x, a visitor scroll cancels).",
+  "check": "Click every visible link of each sticky in-page menu (down, back up, long jumps) at desktop and laptop widths; the section top must end at the menu's anchor offset (data-sticky-anchor) +-3 px, or below the fixed bars within 60 px. Spot it by hand: click the menu from the bottom item back to the top.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/anchor-landing.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 1200
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-451",
+  "title": "Menu #links whose section is not on the page (hidden or visible)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "A shared in-page menu lists sections a page does not have; hidden items are one CSS change from visible and visible ones scroll nowhere (MyWellness: 124 items, 38 pages, same on live).",
+  "cause": "One menu template for every treatment page; per-page hand-written CSS hides the missing ones and misses some.",
+  "fix": "Remove, at build, every menu item whose #target is not on its page (dead-anchors.mjs).",
+  "check": "Every same-page #link inside a <nav> or Elementor anchor item has its id on the page. Spot it: grep each page for href=\"#x\" and id=\"x\".",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/dead-anchors.cjs \"{{dist}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-452",
+  "title": "Near-duplicate titles or meta descriptions (differ only by punctuation, ® or filler words)",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "Semrush on the launched MyWellness site: 7 title pairs and 1 description pair \"duplicate\" (VI Peel Leesburg,FL vs VI Peel Leesburg, FL; a blog post sharing its service page title); our exact-match check passed them. One description was another post's (Daxxify Day carried the ExoMind text).",
+  "cause": "Live SEO titles were written per post from the service title; exact string comparison misses what search tools normalise.",
+  "fix": "Give the blog post its own title (the service page keeps its own); write the bleeding description from the post itself.",
+  "check": "Compare titles and descriptions of indexable pages after lowercasing and dropping punctuation, ®/™ and in/the/a/at/with/for: no two may match. Complements PD-438 (exact duplicate descriptions, seo-dist.cjs) and PD-008: this one catches the near-duplicates both pass. Spot it: Semrush \"duplicate title tag\", or sort the titles and read neighbours.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/dupe-titles.cjs \"{{dist}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-453",
+  "title": "Popup close X invisible against its panel",
+  "class": "a11y",
+  "severity": "high",
+  "symptom": "MyWellness treatment-guide popups opened with no visible X (\"just an empty box\", sales call); 7 of 9 popups. Live has the same.",
+  "cause": "Elementor's default close icon #1F2124 on a black popup panel; the build focuses the X on open, so only its focus ring showed.",
+  "fix": "Per popup close-icon colour (fill) with 3:1 against the panel; MyWellness: white, as the one popup that already had it.",
+  "check": "Open every popup; the close X is at least 12 px and 3:1 against what is painted under it. Spot it: open each popup and look for the X before anything else.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/popup-close.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 900
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-454",
+  "title": "Icon contradicts its link (phone icon on a gallery link)",
+  "class": "content",
+  "severity": "medium",
+  "symptom": "MyWellness mobile sticky bar: RESULTS (before/after gallery) carried a phone icon (team member, after launch). Live has the same.",
+  "cause": "A button duplicated from CALL kept its icon in Elementor; a faithful copy ships it.",
+  "fix": "Icon that matches the target (MyWellness: fas fa-image for Results).",
+  "check": "Phone icons only on tel: links; envelope only on mailto:/contact; calendar or map marker never on tel:/mailto:. Spot it: read every icon button label next to its icon.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/icon-link.cjs \"{{dist}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-455",
+  "title": "Build cache keyed on file times or never pruned (deploys slow and inconsistent)",
+  "class": "build-hygiene",
+  "severity": "high",
+  "symptom": "MyWellness Vercel builds went from ~40 s to 3-4 min for four days, then after a first fix alternated 43 s / 5 min.",
+  "cause": "legacy-uploads keyed its encode cache on file mtime (every Vercel build is a fresh clone with new mtimes, so nothing ever hit) and never deleted an entry (1.5 GB, past Vercel's build-cache limit, so the cache was dropped on some builds).",
+  "fix": "Key on the file content hash; cache only what is expensive to make; delete every entry the build did not use.",
+  "check": "No cache key built from mtime/ctime in anything the build runs; any tool that writes a build cache also deletes from it. Spot it: build twice after touching every source file; the second build must not redo work, and the cache folder must not grow.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/cache-bounded.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 120
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-456",
+  "title": "Apex A owned by the registrar's website firewall (DNS editor refuses the change)",
+  "class": "dns-infra",
+  "severity": "blocker",
+  "stage": "live",
+  "symptom": "DNS day MyWellness: GoDaddy refused to edit or delete @ (\"Record could not be added\", no reason); it took most of an hour to find the cause.",
+  "cause": "GoDaddy Website Security (Sucuri firewall) was on for the domain and owns the apex A record; clues in the zone: A 192.124.249.x, a sucuriip record, greyed-out Cloudflare _acme-challenge records.",
+  "fix": "Before DNS day, in the client's GoDaddy open Website Security > Firewall and switch it off (do not cancel the plan): @ moves to the origin IP, which becomes the rollback value.",
+  "check": "Resolve the apex A through a public resolver; it must not be a Sucuri/Website Security edge address. Spot it: an A of 192.124.249.x or a sucuriip record in the zone.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/dns-firewall.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 60
+  },
+  "appliesTo": "all",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-457",
+  "title": "Background/hero video too low in bitrate for its size (grainy)",
+  "class": "images-media",
+  "severity": "medium",
+  "symptom": "MyWellness home hero looked grainy and not HD after launch (Eli); the file is the client's own 1280x720 at 380 kbps, the same bytes live serves since they swapped a YouTube HD background for it.",
+  "cause": "A web-export video stretched across a desktop screen; nobody measured its bitrate against its display size.",
+  "fix": "Ask the client for the original export (1080p, 4-8 Mbps) and encode a web copy plus a lighter phone copy; re-encoding the small file cannot add detail.",
+  "check": "Every self-hosted video wider than 960 px carries at least 0.06 bits per pixel per frame (about 1.6 Mbps at 720p30). Spot it: ffprobe the file; under ~1.5 Mbps at 720p looks soft full-width.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/video-quality.cjs \"{{dist}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 120
+  },
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-458",
+  "title": "Post-DNS test submitted to the old site (resolver still cached the old A record)",
+  "class": "process",
+  "severity": "high",
+  "stage": "cutover",
+  "appliesTo": "forms-sites",
+  "symptom": "MyWellness: the first post-DNS test lead showed nothing in Turnstile or SMTP2GO and looked like broken forms; it had gone to the old WordPress site through the office router's cached A record (1 h TTL).",
+  "cause": "Resolvers keep the old A record for its TTL; the browser showed the old site at the same URL.",
+  "fix": "Lower the A/CNAME TTL to 600 an hour before the switch; test only once you are on the new site, or from a phone on cellular.",
+  "check": "Before each post-DNS form test, confirm the page came from the new host (response header server: Vercel, no reCAPTCHA badge, nslookup shows the new IP).",
+  "manual": {
+   "step": "Before the post-DNS form tests: nslookup the domain from the testing machine and confirm the new IP; open the form page and confirm it is the new build (server: Vercel / no old-site badge). Record the IP and the header.",
+   "evidence": "IP and response header at the time of the test, and the test lead id in the new delivery path (SMTP2GO activity row)"
+  },
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
+ },
+ {
+  "id": "PD-459",
+  "title": "Office address challenged by the host's automatic firewall after launch checks",
+  "class": "process",
+  "severity": "medium",
+  "stage": "cutover",
+  "symptom": "After the MyWellness switch every scripted check got \"Vercel Security Checkpoint\" (403, x-vercel-mitigated: challenge) for ~10 min at a time; it looked like someone had turned bot protection on.",
+  "cause": "Vercel's system rule challenges one address that sends many requests: post-DNS runs, PageSpeed, Semrush and browser tests all came from the office.",
+  "fix": "After launch run browser checks against staging or the built dist (the predns browser gates serve dist and refuse the production host); hit the real domain only for the rows that need it, one process, paced.",
+  "check": "Post-DNS browser checks were run against dist/staging; only the real-domain rows ran against production, from one process.",
+  "manual": {
+   "step": "Run the post-DNS browser checks against staging or dist; run only the real-domain rows (redirects, headers, forms) against production, one process at a time.",
+   "evidence": "which checks ran against production and when"
+  },
+  "appliesTo": "all",
+  "requires": [],
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-11"
+  },
+  "recurrences": [],
+  "coveredBy": null
  }
 ]
