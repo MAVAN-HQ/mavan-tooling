@@ -23,5 +23,6 @@ for (const u of pages(dist)) {
     for (const r of RULES) if (r.icon.test(inner) && !r.ok(href)) { const k = `${r.say}: "${text}" -> ${href}`; seen.set(k, (seen.get(k) || 0) + 1); }
   }
 }
+if (!n) { console.error('icon-link: 0 pages in ' + dist + ': nothing was checked, and an empty input is a failure, not a pass (Dr. Chow C9)'); process.exit(2); }
 for (const [k, c] of seen) console.log(`FAIL ${k} (${c} page${c > 1 ? 's' : ''})`);
 console.log(`icon-link: ${n} pages, ${seen.size} icon/link mismatch(es)`); process.exit(seen.size ? 1 : 0);

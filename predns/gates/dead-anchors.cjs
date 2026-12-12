@@ -18,5 +18,6 @@ for (const u of pages(dist)) {
     if (!ids.has(id)) { const k = `#${id}`; const s = seen.get(k) || seen.set(k, new Set()).get(k); s.add(u); }
   }
 }
+if (!n) { console.error('dead-anchors: 0 pages in ' + dist + ': nothing was checked, and an empty input is a failure, not a pass (Dr. Chow C9)'); process.exit(2); }
 let bad = 0; for (const [k, s] of seen) { bad += s.size; console.log(`FAIL ${k} has no target on ${s.size} page(s): ${[...s].slice(0, 4).join(' , ')}${s.size > 4 ? ' ...' : ''}`); }
 console.log(`dead-anchors: ${n} pages, ${links} menu #links, ${bad} with no target`); process.exit(bad ? 1 : 0);

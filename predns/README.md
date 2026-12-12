@@ -71,3 +71,4 @@ other builds after one build's pass were never asked of it; one, old upload URLs
 
 - `registry.json`: the entries. `REGISTRY.md`: readable version by class.
 - `predns.cjs` runner, `add.cjs` logger, `build-registry.cjs` bulk merge + validation, `selftest.cjs`, `gates/launch-audit-high.cjs` (wrapper that makes the launch audit able to fail).
+- `gates/parity-dist.cjs`: static checks for parity-starter builds (`_source` capture, `_tools`, `dist`), one `--check` per entry; `--selftest` plants each defect. Every check, and every dist gate here, exits 2 on an empty input: a gate that passes on nothing is a failure (Dr. Chow C9). `selftest-gates.cjs` runs both proofs.

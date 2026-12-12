@@ -117,6 +117,7 @@ const site = process.argv[2], name = arg('check');
 if (!site || !name) { console.error('usage: seo-dist.cjs "<site dir>" --check <' + CHECKS.join('|') + '>   or  --selftest'); process.exit(2); }
 const dist = path.resolve(site, arg('dist', 'dist'));
 if (!fs.existsSync(dist)) { console.error('no ' + dist + ': build first'); process.exit(2); }
-const list = pages(dist), bad = run(name, list);
+const list = pages(dist); if (!list.length) { console.error(name + ': 0 indexable pages in ' + dist + ': nothing was checked, and an empty input is a failure, not a pass (Dr. Chow C9)'); process.exit(2); }
+const bad = run(name, list);
 console.log(`${name}: ${list.length} indexable pages, ${bad.length} problem(s)`); bad.slice(0, 15).forEach((b) => console.log('  ' + b));
 process.exit(bad.length ? 1 : 0);

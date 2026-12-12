@@ -16,6 +16,7 @@ for (const u of pages(dist)) {
   if (t) (T.get(t) || T.set(t, []).get(t)).push(u); if (d) (D.get(d) || D.set(d, []).get(d)).push(u);
 }
 let bad = 0;
+if (!n) { console.error('dupe-titles: 0 pages in ' + dist + ': nothing was checked, and an empty input is a failure, not a pass (Dr. Chow C9)'); process.exit(2); }
 for (const [k, v] of T) if (v.length > 1) { bad++; console.log(`FAIL title "${k}": ${v.join(' , ')}`); }
 for (const [k, v] of D) if (v.length > 1) { bad++; console.log(`FAIL description "${k.slice(0, 70)}...": ${v.join(' , ')}`); }
 console.log(`dupe-titles: ${n} indexable pages, ${bad} shared title/description group(s)`); process.exit(bad ? 1 : 0);

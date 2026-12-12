@@ -255,6 +255,11 @@
    {
     "client": "Marylebone",
     "date": "2026-11-02"
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C13: nested-accordion item ids dropped, /concerns/#neck etc. had no target (kit anchors gate caught it). Static detector: PD-472. C11 vendor stylesheet 404: PD-181 local-assets."
    }
   ],
   "check": "Every internal href and fragment in dist resolves to a built route, redirect or existing id.",
@@ -2685,6 +2690,11 @@
    {
     "client": "NewEra",
     "date": "2026-11-07"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "Live's own menu carries a dead ?page_id= link to every page; the parity clone copied it (PD-GATE-3 caught it). Parity builds carry live's dead menu links: decide per site (textSwap to the real page, logged)."
    }
   ],
   "check": "launch-audit link hygiene reports no empty or # href, no page_id or wp path, and no internal href to a missing page.",
@@ -3613,7 +3623,13 @@
    "client": "Unison",
    "date": "2026-09-30"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N7: header Pro mega menu rendered by the generic fallback (no e-n-menu markup, no panels). Automatic now: PD-465 fails any fallback-rendered widget."
+   }
+  ],
   "check": "Every live nav link exists in the built nav or redirects.",
   "auto": null,
   "coveredBy": null,
@@ -5716,6 +5732,16 @@
    {
     "client": "NewEra",
     "date": "2026-11-07"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N1/N6: rendered crawl and the separate 404 capture would have saved WhatConverts numbers and SearchAtlas rewrites; nap-gate caught the 404 number in dist. Earlier check now: PD-462 on the capture itself."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C1/C4/C5: 14 rendered captures + the 404 held WhatConverts numbers (287-xxxx) before crawl.blockHosts; caught by hand after the first captures. PD-462 checks the capture."
    }
   ],
   "check": "Every phone-like string, tel: link and JSON-LD telephone equals the approved site.json phone or listed legacy phones.",
@@ -7638,10 +7664,25 @@
    {
     "client": "Reddy",
     "date": "2026-10-31"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N3: featured/card/og image FIELDS pointing at uploads dead on live: build stopped (\"Img: no asset\"), then a card printed <img src=\"\">. Auto added: parity-dist.cjs --check local-assets (empty img src + every local asset in dist)."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C11: /vendor/trustindex-google-widget.css linked but never copied (404 on 2 pages); also <img src=\"11zon-scaled-1.webp__\"> (an unresolved image token) on 2 pages of the 12/12 dist, caught by local-assets."
    }
   ],
-  "check": "Every image path referenced in src and dist (including og:image and schema image) exists on disk and decodes.",
-  "auto": null,
+  "check": "parity-dist.cjs --check local-assets: no <img src=\"\"> and every local stylesheet, script, icon, img/srcset/source/video and CSS url() referenced in dist exists in dist. Manual half: og:image and schema image paths decode and the home og:image is 200 on staging.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check local-assets",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
   "coveredBy": null,
   "manual": {
    "step": "Extract every /images/... and og:image/schema image path from src and dist, then confirm each exists in dist (test -f) and decodes (sharp or file). Fetch the og:image URL of the homepage on staging and require 200.",
@@ -8530,6 +8571,11 @@
    {
     "client": "NewEra Medical Aesthetics",
     "date": "2026-09-21"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N7: header structure differed from live (mega menu on the generic fallback; header widget counts now = live). PD-465."
    }
   ],
   "auto": null,
@@ -8936,9 +8982,19 @@
     "client": "parity build",
     "date": "2026-12-08",
     "note": "removing an earlier nav item moved a CENTRED multi-column panel off-screen at 1025; uikeys gate caught it. Fix: measure the panel and shift it only when it would leave the screen"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N10: Services/Concerns mega panels 900px off-screen at 1025-1440: capture froze --stretch-width/--stretch-left; containers not clamped. kit uikeys caught it. Auto added: parity-dist.cjs --check mega-stretch."
    }
   ],
-  "auto": null,
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check mega-stretch",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
   "coveredBy": null,
   "manual": {
    "step": "At each listed width hover/focus every top-level nav item and open every nested flyout (QA does not open menus); in the console assert getBoundingClientRect().right <= document.documentElement.clientWidth for every open submenu and the nav CTA. Do not rely on scrollbars since overflow-x:hidden hides them.",
@@ -8957,7 +9013,7 @@
    "client": "NovaGen Skin & Wellness",
    "date": "2026-09-20"
   },
-  "check": "With every dropdown/flyout opened at 1000, 1100, 1200, 1300 and 1440 its right edge is within the viewport."
+  "check": "parity-dist.cjs --check mega-stretch (a frozen non-zero --stretch-left with nothing recomputing it fails) AND, by hand or kit uikeys, every dropdown/flyout opened at 1000, 1100, 1200, 1300 and 1440 has its right edge within the viewport."
  },
  {
   "id": "PD-221",
@@ -10822,6 +10878,11 @@
    {
     "client": "Balance",
     "date": "2026-09-30"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N15: a font WAS preloaded but not the H1 face (Agatho arrived after first paint, ours swap vs live auto): heading re-wrapped, CLS 0.21. The dist-require passed; manual step now asks for the H1's computed face."
    }
   ],
   "check": "dist/index.html has a rel=preload as=font link.",
@@ -10834,8 +10895,8 @@
   },
   "coveredBy": null,
   "manual": {
-   "step": "Open dist/index.html, take each rel=preload as=font href and confirm the exact file exists in dist (ls) and is the one the page actually requests (network log). Confirm no preload is commented out.",
-   "evidence": "The preload hrefs and ls/200 result for each."
+   "step": "Find the face the home H1 (and the first visible heading of a post) actually computes (DevTools computed font-family, or the kit/page CSS for that heading) and confirm a rel=preload as=font in dist/index.html points at THAT face's woff2 (exists in dist, 200, the file the page requests). A preload of some other font does not count (NewEra N15). Confirm no preload is commented out.",
+   "evidence": "The H1 face, its preload href and ls/200 result; layout shift on a post at 1440 vs live."
   },
   "selftest": {
    "fail": "<link rel=\"stylesheet\" href=\"/a.css\">",
@@ -14226,10 +14287,25 @@
     "client": "MyDental",
     "date": "2026-12-07",
     "note": "formsend-test printed each form's payload but had no expectation, so it would have passed with every form sending nothing. Fixed: site.cjs formTests expect (email/none) + after (redirect/message); plant (Subscription email off) CAUGHT."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C9: inline-scripts gate PASSED on an EMPTY inventory: the firewall answered Node https.get with a 403 page with no scripts, the gate never checked the status. Auto added: parity-dist.cjs --check gate-inputs (http(s).get with no status check); predns dist gates now exit 2 on 0 pages."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C12: 3 of 16 parity-kit plants MISSED (copied from Artistry; the planted defect does not exist on this layout): those PASSes meant nothing. gate-inputs fails on any MISSED row in _qa/SELFTEST.md."
    }
   ],
-  "check": "Every gate or script used to certify this site was run against a seeded known-bad input and failed, and asserts a non-zero match count.",
-  "auto": null,
+  "check": "Every gate or script used to certify this site was run against a seeded known-bad input and failed, and asserts a non-zero match count. Auto half (parity builds): parity-dist.cjs --check gate-inputs fails on any _tools fetch via http(s).get with no status check (a firewall page read as input) and on any MISSED plant in _qa/SELFTEST.md; every predns dist gate exits 2 on 0 pages.",
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check gate-inputs",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  },
   "coveredBy": null,
   "manual": {
    "step": "List every gate/script used for sign-off (predns selftests, test-gates, launch-audit, any project-specific postbuild check). For each: seed the known defect into a copy of the input, run it, confirm non-zero exit; restore, confirm exit 0. For regex gates open the generated file and confirm the backslashes are present and that the run reports matched >= 1. Confirm browser-based checks ran in a fronted tab (document.visibilityState visible) with images loaded.",
@@ -14706,9 +14782,15 @@
    "client": "Zare Cosmetic Surgery",
    "date": "2026-12-06"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N9: Mosaic 3D media carousel 1 slide per view (live 3/3/2/1, Elementor defaults when the widget sets none); the parity-kit carousels gate caught it (48/48 after the fix)."
+   }
+  ],
   "manual": {
-   "step": "Compare every carousel's slide widths with the live site at 390, 1024 and 1440 (zare-parity/_tools/carousel-widths.cjs) and confirm none differs by more than 2px.",
+   "step": "Compare every carousel's slide widths with the live site at 390, 1024 and 1440 (zare-parity/_tools/carousel-widths.cjs) and confirm none differs by more than 2px. Accepted evidence: the parity-kit carousels gate (every carousel vs live at 390/1024/1440, slides per view and widths) with its selftest plant CAUGHT. Where the widget sets no slides_per_view, Elementor's defaults apply (media carousel 3/3/2/1; NewEra N9).",
    "evidence": "the comparison output: N carousel x width checks, 0 differ"
   }
  },
@@ -14762,16 +14844,28 @@
   "symptom": "Google Images results, backlinks and old emails point at /wp-content/uploads/YYYY/MM/name.ext; the rebuild serves images only from hashed /_astro/ files, so every one 404s (and Vercel firewall answers /wp-* with 403) after DNS",
   "cause": "Image pipeline renames/hashes every upload; nobody replays the old upload URLs; the Vercel project firewall denies /wp-* paths",
   "fix": "Build step writes one copy of each image at its old URL (same name/format, original bytes up to 2048px/400KB else re-encoded), foo-scaled also at foo; vercel.json 301s -WxH variants to the full name (redirects run before files); firewall exception for /wp-content/uploads/ only. MyWellness: _tools/legacy-uploads.mjs; shared-tools/mywellness-legacy-uploads-2026-12-07",
-  "check": "Replay every upload URL live pages reference through the redirects + copies (check-uploads.cjs <repo> <dist>): all resolve except URLs that 404 on live too; after DNS curl one full-size and one -WxH URL (200 / 301)",
+  "check": "parity-dist.cjs --check wp-assets: no served HTML/CSS loads /wp-content/plugins/ or /wp-content/themes/ from another host or from a path missing in dist (Dr. Chow C14). Manual half: Replay every upload URL live pages reference through the redirects + copies (check-uploads.cjs <repo> <dist>): all resolve except URLs that 404 on live too; after DNS curl one full-size and one -WxH URL (200 / 301)",
   "appliesTo": "migration",
   "firstSeen": {
    "client": "MyWellness",
    "date": "2026-12-07"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C14: page CSS of 100 posts loaded /wp-content/plugins/elementor/assets/mask-shapes/circle.svg from the old host (kit localize-media caught it). Auto added: parity-dist.cjs --check wp-assets (plugins/themes paths)."
+   }
+  ],
   "manual": {
    "step": "Replay every upload URL live pages reference through the redirects + copies (check-uploads.cjs <repo> <dist>): all resolve except URLs that 404 on live too; after DNS curl one full-size and one -WxH URL (200 / 301)",
    "evidence": "resolve count, misses with live status"
+  },
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check wp-assets",
+   "cwd": "tooling",
+   "timeoutSec": 300
   }
  },
  {
@@ -15371,13 +15465,13 @@
  },
  {
   "id": "PD-413",
-  "title": "Elementor post documents (wp-post) built with no body; every gate passes",
+  "title": "Post or page built with no body or a fraction of live's body (Elementor document detection); every structural gate passes",
   "class": "content",
   "severity": "blocker",
   "symptom": "A post page renders its header and footer but no article: the main area is empty. No structural, CSS, redirect, SEO or parity gate fails; the launch audit only reports the page as having no H1, which reads like the original's own heading gap",
   "cause": "Posts built directly in Elementor carry their content in a wp-post document with no single-post theme template around it. The generator only looked for wp-page / single-post / single-page / archive / error-404 documents, so the page tree came out empty",
   "fix": "parity-starter _tools/gen.cjs: the page selector includes [data-elementor-type=wp-post] (a template-wrapped post still resolves to the template, which comes first in document order)",
-  "check": "Run parity-starter _tools/content-coverage.cjs (selftested; in gates.sh): every built page's main text against live's captured page; under 80% fails",
+  "check": "parity-dist.cjs --check coverage: runs _tools/content-coverage.cjs (selftested): every built page's main text against live's captured page, under 80% fails; 0 pages compared also fails. Vendor-widget pages listed in site.cjs coverageKnown with a reason.",
   "appliesTo": "migration",
   "firstSeen": {
    "client": "Artistry",
@@ -15388,11 +15482,18 @@
     "client": "Artistry",
     "date": "2026-12-09",
     "note": "The generator got wp-post but the copy extractor and the coverage report kept their own copies of the page-document list without it: tree right, copy missing, body still empty after the fix. Tightened: one shared selector module (starter _tools/page-doc.cjs, 355750d) used by every tool; content-coverage (main text vs live, <80% fails) caught it on the first rebuild."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C8: a classic Gutenberg post with an Elementor section in its body built with 11% of live's text (any embedded document was taken as \"the post is a document\"). content-coverage caught it; title widened so the cause class is findable. Auto: parity-dist.cjs --check coverage (also fails on 0 pages compared)."
    }
   ],
-  "manual": {
-   "step": "node _tools/content-coverage.cjs reports 0 SHORT pages (vendor-widget pages listed in site.cjs coverageKnown with a reason)",
-   "evidence": "the content-coverage summary line"
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check coverage",
+   "cwd": "tooling",
+   "timeoutSec": 900
   }
  },
  {
@@ -16422,12 +16523,384 @@
    "client": "MyDental",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-12",
+    "note": "N16: credit made clickable only by Premium Addons JS (data-premium-element-link); the mavan-credit gate caught it. Generic case: PD-469."
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check mavan-credit",
    "cwd": "tooling",
    "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-462",
+  "title": "Rendered capture taken with page-rewriting third-party scripts running (call-tracking numbers, SEO rewrites saved as live content)",
+  "class": "content",
+  "severity": "blocker",
+  "symptom": "The rendered crawl saved WhatConverts tracking numbers (NewEra: 571-234-6677 in the 404 capture; Dr. Chow: 287-xxxx, 7 per page on the first 14 captures) and could save SearchAtlas OTTO in-browser rewrites of titles, headings and alt; the build then carries them.",
+  "cause": "The capture is the browser DOM after third-party scripts ran, not what live's server sends. crawl.cjs gained crawl.blockHosts, but crawl-404.cjs and crawl-paged.cjs (also browser captures) did not.",
+  "fix": "site.cjs crawl.blockHosts (call tracking, SEO-rewrite and chat hosts) honoured by EVERY browser capture tool, with route.fallback() so blockMedia still applies (Dr. Chow C4); delete the contaminated captures and re-capture. Starter back-port (NewEra B N1/N6, Dr. Chow C1/C5).",
+  "check": "parity-dist.cjs --check capture-trackers: every _tools file that captures pages in a browser into _source references crawl.blockHosts, and no phone number in _source/html is missing from live's raw HTML (_source/raw). Catches it after the first captured pages, not after the build (PD-133 covers the built side via PD-GATE-3). Empty capture = failure.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C1/C4/C5: first 14 rendered captures held WhatConverts numbers; the 404 had been captured with one (287-4151) before the block was ported. Proposal R4 (recurrence of PD-133): check the capture, not only dist."
+   }
+  ],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check capture-trackers",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-463",
+  "title": "Elements live serves with an empty Elementor id (data-id=\"\") dropped by the generator, with live's CSS on the bare .elementor-element- class",
+  "class": "content",
+  "severity": "high",
+  "symptom": "NewEra /blog/ and its 16 /blog/page/N/ pages built with NO H1 (live: one each); after the first fix the H1 still sat 32px low because 53 live CSS rules on the bare class were dropped (layout shift on load).",
+  "cause": "Live's archive template serves widgets with data-id=\"\" (class \"elementor-element-\"); every generator keys elements by data-id and silently drops them, and the page CSS translator drops selectors ending in the bare class.",
+  "fix": "_tools/empty-ids.cjs gives each such element a stable synthetic id (fe00001...) where gen.cjs and content.cjs load the HTML; gen.cjs maps the bare-class rules onto [data-id=\"fe0...\"] at id weight (NewEra N4; starter back-port).",
+  "check": "parity-dist.cjs --check empty-ids: every _source/raw page with N data-id=\"\" elements has at least N synthetic fe0... ids on its built page, and when live CSS styles the bare class some built CSS targets a synthetic id. PD-022 only catches the missing-H1 symptom.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C5: same empty data-id elements (popup 14691) ported with empty-ids.cjs; the bare-class CSS rule of popup-14691 is still not mapped in dist 12/12 (this check fails there)."
+   }
+  ],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check empty-ids",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-464",
+  "title": "Served html-widget script needs jQuery on a page that loads none (throws on the static site)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "NewEra: the chat-bubble lift on every page and the Typeform popup loader on home were live html-widget scripts written with jQuery; on the static build they throw and the feature silently does nothing.",
+  "cause": "The inline-scripts gate only checks that each live script is accounted for, not that it can run; the static site has no jQuery.",
+  "fix": "Port the behaviour natively (site.cjs htmlScriptDrops / liveScripts with a dist marker), or drop it with a reason (NewEra N5).",
+  "check": "parity-dist.cjs --check jquery: no built page runs jQuery code ($(document), $(window), jQuery( / jQuery., $.getScript/ajax/each/fn) in an inline script or a data-defer-js payload unless the page loads a jquery*.js.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check jquery",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-465",
+  "title": "Widget rendered through the generic fallback renderer (class-stripped, unstyled, no behaviour)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "NewEra: the header Pro mega menu (every page) rendered through the fallback, no e-n-menu markup at all. Dr. Chow: v1 accordion, blockquote, WP image gallery and the Posts widget (100 posts) rendered through it with every class stripped: unstyled lists, accordions that never open.",
+  "cause": "No renderer for that widget type in the starter (Artistry's mega-menu / loop-carousel renderers lost in a merge); the fallback is silent and no gate counted it.",
+  "fix": "A renderer per widget type (verbatim markup + its ported base CSS, behaviour where Elementor's JS adds it); merge Artistry's renderers into the starter (NewEra N7, Dr. Chow C10). A widget left on the fallback on purpose is waived with the reason.",
+  "check": "dist-forbid: no built page has an element with class ew-fallback (the parity generator's generic renderer, Node.astro). Spot it: grep dist for data-fallback=.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C10/R5: 4 widget types on the fallback; dist 0 ew-fallback after renderers were added."
+   }
+  ],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "class=\"[^\"]*\\bew-fallback\\b",
+   "flags": "i",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<div class=\"ew ew-fallback ew-blockquote e-con\" data-id=\"3f2a\" data-fallback=\"blockquote\"><blockquote>x</blockquote></div>",
+   "pass": "<div class=\"ew ew-blockquote e-con\" data-id=\"3f2a\"><blockquote class=\"elementor-blockquote\">x</blockquote></div><p>fallback text</p>"
+  }
+ },
+ {
+  "id": "PD-466",
+  "title": "Attribute value carries raw < or > (entities decoded by the HTML parser, never re-escaped)",
+  "class": "a11y",
+  "severity": "medium",
+  "symptom": "NewEra blog cards: aria-label=\"... EndoliftX<sup>®</sup> ...\" (live serves &lt;sup&gt;); screen readers read the markup, kit textscan flagged 14.",
+  "cause": "cheerio decodes attribute entities and the serializer does not re-escape < > inside attribute values.",
+  "fix": "content.cjs re-escapes < and > inside attribute values before writing (NewEra N8; starter back-port).",
+  "check": "dist-forbid (html): no attribute value contains a raw < followed by a tag letter or /.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C5: same attribute escape ported before the build."
+   }
+  ],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "\\s[\\w:-]+=\"[^\"]*<[a-zA-Z/][^\"]*\"",
+   "flags": "i",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<a class=\"card\" href=\"/blog/x/\" aria-label=\"Read more about EndoliftX<sup>®</sup> in Vienna\">x</a>",
+   "pass": "<a class=\"card\" href=\"/blog/x/\" aria-label=\"Read more about EndoliftX&lt;sup&gt;®&lt;/sup&gt; in Vienna\">EndoliftX<sup>®</sup></a>"
+  }
+ },
+ {
+  "id": "PD-467",
+  "title": "Shared carousel/page code hard-codes one kit's breakpoint instead of reading the build's bp",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "NewEra and Dr. Chow: _carousel.ts, nested-carousel and media-carousel used Artistry's laptop breakpoint (>= 1300) where the kit says 1366 (Dr. Chow): wrong slides per view between the two widths. NewEra's first fix read BP where site.json says bp and broke every nested carousel.",
+  "cause": "A site value written into shared code (starter components), copied to every later build.",
+  "fix": "Read src/data/site.json bp (or the vite define __SITE_BP__) with Swiper's >= rule; check in a browser (kit carousels) before the gate (NewEra N11, Dr. Chow C3).",
+  "check": "repo-forbid in src (.astro/.ts/.js/.mjs): innerWidth compared with, or matchMedia on, a pixel width other than 767/768/1024/1025. Elementor's laptop/widescreen breakpoints differ per kit and must come from bp.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-12",
+    "note": "C3: same 1300 in _carousel.ts and media-carousel.astro; both read __SITE_BP__ now."
+   }
+  ],
+  "auto": {
+   "kind": "repo-forbid",
+   "regex": "innerWidth\\s*[<>]=?\\s*(?!(?:767|768|1024|1025)\\b)\\d{3,4}\\b|matchMedia\\(\\s*['\"`]\\(\\s*(?:min|max)-width:\\s*(?!(?:767|768|1024|1025)px)\\d{3,4}px",
+   "flags": "i",
+   "dir": "src",
+   "exts": [
+    ".astro",
+    ".ts",
+    ".js",
+    ".mjs"
+   ]
+  },
+  "selftest": {
+   "fail": "const dev = () => (innerWidth <= 767 ? 'mobile' : innerWidth <= 1024 ? 'tablet' : innerWidth <= 1300 ? 'laptop' : 'desktop');",
+   "pass": "const dev = () => (innerWidth <= 767 ? 'mobile' : innerWidth <= 1024 ? 'tablet' : innerWidth < BP.laptop ? 'laptop' : 'desktop');"
+  }
+ },
+ {
+  "id": "PD-468",
+  "title": "Sticky header spacer without the element's own margins (every page sits lower than live after load)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "NewEra: every page 100px lower than live after load (layout shift 0.10-0.28 at 1440 on 11 pages).",
+  "cause": "The header container has margin-bottom:-100px (overlaps the hero by design). Elementor's sticky inserts a clone as spacer, which keeps that margin; our spacer was a plain element without it.",
+  "fix": "GenPage sticky: the spacer copies the element's computed top/bottom margins and the stuck element gets margin 0, as Elementor does inline (NewEra N14; starter back-port).",
+  "check": "Manual (needs computed layout after scripts run, so a browser): H1 top on 4 templates at 1440 after 3 s equals live within 4px.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On every build with a sticky header: load home, a service page, a post and the blog index at 1440x900, wait 3 s, and compare the H1 top (getBoundingClientRect().top + scrollY) with live's; also confirm the kit visual gate reports no layout shift on ours that live does not have.",
+   "evidence": "H1 top ours vs live per page (within 4px) and the layout-shift figures"
+  }
+ },
+ {
+  "id": "PD-469",
+  "title": "Container linked only by addon JS on live (data-premium-element-link / data-ha-element-link) built with no link",
+  "class": "seo",
+  "severity": "high",
+  "symptom": "NewEra: the footer MAVAN credit was not a link (live makes the logo clickable with Premium Addons JS); MyDental the same with Happy Addons. Any card or image made clickable this way loses its link.",
+  "cause": "The generator never reads the addon wrapper-link attribute; there is no <a> in live's HTML to copy.",
+  "fix": "content.cjs: a container with a wrapper-link attribute renders as (or gains) an <a href> to that URL (NewEra N16). Targets dead on live are logged and waived with the reason.",
+  "check": "parity-dist.cjs --check js-links: for every data-premium-element-link / data-ha-element-link URL in _source/raw, the built page has an <a href> to it (same-host URLs compared by path). PD-461 checks only the MAVAN credit.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check js-links",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-470",
+  "title": "Carousel or gallery slide links to the bare image file where live opens the lightbox",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "NewEra Mosaic 3D media carousel: slides linked to the raw .webp (a click leaves the site to a bare image); after the fix the lightbox counted the loop clones (4 / 9 instead of 2 / 3).",
+  "cause": "The media-carousel extractor ignored data-elementor-open-lightbox; the lightbox grouped every a[data-glb] including Swiper clones.",
+  "fix": "Slides open the shared lightbox (named links); clones excluded from the group (NewEra N17). Lightbox counter checked with a real click.",
+  "check": "parity-dist.cjs --check image-links: no <a href> to a .jpg/.png/.webp/.gif/.avif without the build's lightbox marker (data-glb / data-zlb / a lightbox class), data-elementor-open-lightbox=\"no\" or download. The clone count in the counter needs a click: kit states.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check image-links",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-471",
+  "title": "Zero-byte file in the build (an upload live serves as an empty 200 saved as an image)",
+  "class": "images-media",
+  "severity": "medium",
+  "symptom": "Dr. Chow: the build stopped with NoImageMetadata on 2025_04_tirzepatide_consultation.webp; live serves that upload as 200 with a 0-byte body.",
+  "cause": "fetch-images counted any 200 as a download.",
+  "fix": "fetch-images: an empty body counts as failed, so dropBrokenImages removes it like any dead upload (Dr. Chow C6; starter back-port).",
+  "check": "parity-dist.cjs --check zero-byte: no 0-byte file in dist, public or src/assets (.gitkeep and friends excepted).",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check zero-byte",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-472",
+  "title": "Link to a #fragment whose target id is not on the built page (element ids dropped by the generator)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "Dr. Chow: /concerns/#faq-risks, #neck, #neck-chin-fat and #hormones-women had no target (nested-accordion item ids not extracted), so links from other pages and live's own deep-link script landed at the top.",
+  "cause": "The generator dropped the item CSS ids (<details id>); PD-451 checks menu #links only, PD-003 relies on the launch audit.",
+  "fix": "content.cjs keeps the item id and Node.astro writes it; live scripts that look for the item mapped to ours (Dr. Chow C13).",
+  "check": "parity-dist.cjs --check fragments: every <a href> with a #fragment to a built page (same page or another, relative or on the site host) finds id= or a[name]= on that page. Runtime-only targets (#top, elementor-action, TOC anchors) skipped.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check fragments",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-473",
+  "title": "Shared tool hard-codes another build's values (fonts list) instead of reading site.cjs; starter never run on a clean copy",
+  "class": "build-hygiene",
+  "severity": "medium",
+  "symptom": "NewEra: a fresh starter copy failed its first regen/build three times (no src/content/, vercel.json read before it is written, 404 capture missing from the README steps), and fonts.cjs still listed another build's fonts (Italiana-Regular.ttf, Winter-Sunday.ttf); test-nap carried MyDental's HIPAA slug.",
+  "cause": "The starter is proven by regenerating existing builds, which already had everything; site values written into tools survive every copy.",
+  "fix": "Config-driven fonts.cjs (Artistry A4) and test-nap from nap.json; starter ships src/content/.gitkeep, runs vercel-base before content and lists crawl-404 in step 3 (NewEra N2; starter back-port). The clean-copy first run belongs in the starter's own selftest.",
+  "check": "repo-forbid in _tools (not site.cjs): a FONTS array of font file names written into a tool. Other leftover site values: foreign.cjs (site.foreign).",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "repo-forbid",
+   "regex": "\\b(?:const|let|var)\\s+FONTS\\s*=\\s*\\[\\s*['\"][^'\"]+\\.(?:ttf|otf|woff2?)['\"]",
+   "flags": "i",
+   "dir": "_tools",
+   "exts": [
+    ".cjs",
+    ".mjs",
+    ".js"
+   ],
+   "skipRegex": "(^|/)_tools/site\\.cjs$"
+  },
+  "selftest": {
+   "fail": "const FONTS = ['Italiana-Regular.ttf', 'FuturaPTBook.ttf', 'Winter-Sunday.ttf'];",
+   "pass": "const FONTS = (SITE.fonts || []).map((f) => f.file); // from site.cjs"
+  }
+ },
+ {
+  "id": "PD-474",
+  "title": "Tool object literal defines the same key twice (the first rule silently ignored)",
+  "class": "build-hygiene",
+  "severity": "medium",
+  "symptom": "Dr. Chow: after a merge, cleanup.cjs defined iconSwap and napNormalize twice in one rules object; only the second copy ran.",
+  "cause": "A 3-way merge kept both sides; node --check and JavaScript itself accept duplicate keys.",
+  "fix": "Delete the stale copy (Dr. Chow R10).",
+  "check": "Manual (needs a JavaScript parser; none is installed in mavan-tooling and the check may not download one at gate time): run eslint no-dupe-keys over _tools after any merge into the tools.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [],
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-12"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After any merge into _tools: npx eslint --no-config-lookup --rule \"{no-dupe-keys: error}\" \"_tools/**/*.cjs\" (or the starter's lint once it has the rule) and fix every hit.",
+   "evidence": "the command and its 0-problem output (or the merge was not into _tools)"
   }
  }
 ]

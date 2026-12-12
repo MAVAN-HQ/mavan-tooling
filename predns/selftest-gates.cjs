@@ -33,5 +33,13 @@ ok(before === 0, 'clean-build leaves no temp clones behind');
 // qa-sample: grouping and the "not verified" record, without launching a browser (uses a site with no dist to prove the guard)
 r = cp.spawnSync('node', [QS, path.join(tmp, 'nodist')], { encoding: 'utf8' }); ok(r.status === 2, 'qa-sample refuses a site with no dist/');
 
+// an empty input is a failure, not a pass (Dr. Chow C9, 2026-12-12: a gate PASSED on an empty inventory). Every dist gate
+// must refuse a dist with no pages; parity-dist.cjs proves each of its checks catches its plant and refuses an empty input.
+const G = (n) => path.join(__dirname, 'gates', n); const emptySite = path.join(tmp, 'emptysite'); fs.mkdirSync(path.join(emptySite, 'dist'), { recursive: true });
+for (const [label, args] of [['dead-anchors', [G('dead-anchors.cjs'), path.join(emptySite, 'dist')]], ['icon-link', [G('icon-link.cjs'), path.join(emptySite, 'dist')]], ['dupe-titles', [G('dupe-titles.cjs'), path.join(emptySite, 'dist')]], ['seo-dist', [G('seo-dist.cjs'), emptySite, '--check', 'anchor-text']], ['parity-dist', [G('parity-dist.cjs'), emptySite, '--check', 'fragments']]]) {
+  r = cp.spawnSync('node', args, { encoding: 'utf8' }); ok(r.status !== 0, `${label} fails on a dist with no pages (exit ${r.status})`);
+}
+r = cp.spawnSync('node', [G('parity-dist.cjs'), '--selftest'], { encoding: 'utf8' }); ok(r.status === 0, 'parity-dist.cjs --selftest: every plant caught, clean passes, empty input refused');
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `\n${fails} gate self-test failure(s)` : '\nall gate self-tests passed'); process.exit(fails ? 1 : 0);
