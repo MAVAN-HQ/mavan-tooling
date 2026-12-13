@@ -14,7 +14,9 @@
  *                     (a call-tracking swap captured into the content; NewEra N1/N6, Dr. Chow C1/C4/C5, Iorio I47)
  *   empty-ids         elements live serves with data-id="" (class "elementor-element-") reach dist under a synthetic id
  *                     (empty-ids.cjs: fe00001...), and live's CSS on the bare class is mapped ([data-id="fe0..."]) (N4)
- *   jquery            a served page runs jQuery code ($(document), jQuery(, $.getScript) without loading jQuery (N5)
+ *   jquery            a served page runs jQuery code ($(document), jQuery(, $.getScript) and no script it loads defines jQuery:
+ *                     a jquery*.js file, a known bundle that embeds it (mc-validate.js), or a served local script whose contents
+ *                     assign jQuery; inline code that defines it counts too (N5; a filename-only check failed an embedded copy)
  *   js-links          a container live links only by addon JS (data-premium-element-link / data-ha-element-link) has an
  *                     <a href> to the same URL on the built page (N16; MyDental's credit, PD-461)
  *   image-links       a link to a bare image file with no lightbox (data-glb / data-zlb / a lightbox class) where live opened Elementor's lightbox (N17)
@@ -98,10 +100,28 @@ function run(name, site, distName = 'dist') {
       bad.push(`live CSS styles the bare class .elementor-element- (${bare.length} file(s), e.g. ${path.basename(bare[0])}) but no built CSS targets a synthetic id ([data-id="fe0..."]): those rules were dropped`);
   } else if (name === 'jquery') {
     const JQ = /\bjQuery\s*[(.]|\$\(\s*(?:document|window)\s*\)|\$\.(?:getScript|ajax|each|fn)\b/;
+    // a script that DEFINES jQuery: jQuery itself, or a bundle that embeds a copy (Mailchimp's mc-validate.js ships its
+    // own jQuery: a page that loads only that bundle runs jQuery code fine; a filename-only check failed it). Known
+    // bundles by name (they are usually served from the vendor's host, which this file-only gate cannot read); a local
+    // script by its served CONTENTS in dist (an assignment to jQuery / window.jQuery / x.jQuery).
+    const JQ_FILE = /(?:^|\/)(?:jquery[^/]*|mc-validate(?:\.min)?)\.js(?:[?#]|$)/i;
+    const JQ_DEF = /(?:^|[^\w$.]|\bwindow\.|[\w$]\.)jQuery\s*=(?!=)/m;
+    const served = new Map();
+    const definesJQ = (route, src) => {
+      if (!src) return false; if (JQ_FILE.test(src)) return true; if (!isLocal(src)) return false;
+      let p = src.split('#')[0].split('?')[0]; try { p = decodeURIComponent(p); } catch { /* keep */ }
+      const f = path.join(dist, p.startsWith('/') ? p : path.posix.join(route, p));
+      if (!served.has(f)) served.set(f, fs.existsSync(f) && fs.statSync(f).isFile() && JQ_DEF.test(read(f)));
+      return served.get(f);
+    };
     for (const p of pagesNeeded()) {
-      if (/<script\b[^>]*\ssrc="[^"]*jquery[^"]*\.js/i.test(p.html)) continue;
-      const code = [...p.html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n') + [...p.html.matchAll(/\sdata-defer-js="([^"]*)"/gi)].map((m) => ent(m[1])).join('\n');
-      const m = code.match(JQ); if (m) bad.push(`${p.route}: script uses jQuery ("${m[0]}") but the page loads no jQuery: it throws on the static site`);
+      const blocks = [...p.html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+      const srcs = blocks.map((m) => attrOf('<script' + m[1] + '>', 'src'));
+      // deferred-script loaders (data-defer-js holding a JSON list of { src, code }): their src entries load too
+      for (const m of blocks) if (/\sdata-defer-js\b/i.test(m[1])) { try { for (const it of [].concat(JSON.parse(m[2]))) if (it && it.src) srcs.push(String(it.src)); } catch { /* not a JSON list */ } }
+      const code = blocks.map((m) => m[2]).join('\n') + [...p.html.matchAll(/\sdata-defer-js="([^"]*)"/gi)].map((m) => ent(m[1])).join('\n');
+      if (srcs.some((s) => definesJQ(p.route, s)) || JQ_DEF.test(code)) continue;
+      const m = code.match(JQ); if (m) bad.push(`${p.route}: script uses jQuery ("${m[0]}") but no script on the page defines jQuery (no jQuery file, no bundle that embeds it): it throws on the static site`);
     }
   } else if (name === 'js-links') {
     const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); pagesNeeded();
@@ -182,7 +202,7 @@ if (process.argv.includes('--selftest')) {
   const plants = {
     'capture-trackers': [{ '_source/html/home.html': page(`<a href="tel:5712346677">${TRK}</a>`) }, { '_tools/crawl-404.cjs': "await page.goto(u + '/404'); fs.writeFileSync('_source/html/404.html', await page.content());" }],
     'empty-ids': [{ 'dist/index.html': page('<h1>Blog</h1><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a>') }, { 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a></div>') }],
-    jquery: [{ 'dist/about/index.html': page('<section id="team"></section><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') }, { 'dist/about/index.html': page('<section id="team"></section><div data-defer-js="$(document).ready(function(){})"></div>') }],
+    jquery: [{ 'dist/about/index.html': page('<section id="team"></section><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') }, { 'dist/about/index.html': page('<section id="team"></section><div data-defer-js="$(document).ready(function(){})"></div>') }, { 'dist/js/other.js': 'jQuery(".x").hide();', 'dist/about/index.html': page('<section id="team"></section><script src="/js/other.js"></script><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') }],
     'js-links': [{ 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><img alt="MAVAN"></div>') }],
     'image-links': [{ 'dist/about/index.html': page('<section id="team"></section><div class="swiper-slide"><a href="/img/a.jpg"><img src="/img/a.jpg" alt="a"></a></div>') }],
     'zero-byte': [{ 'public/img/empty.webp': '' }, { 'dist/img/b.jpg': '' }],
@@ -193,6 +213,15 @@ if (process.argv.includes('--selftest')) {
     'gate-inputs': [{ '_tools/inline-scripts.cjs': "const get = (u) => new Promise((res) => https.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => res(d)); }));" }, { '_qa/SELFTEST.md': '| Plant | Result |\n|---|---|\n| heading-left | **MISSED** |\n| hero | CAUGHT |' }, { '_qa/REPORT.md': '# kit report' }],
     coverage: [{ '_tools/content-coverage.cjs': "console.log('content-coverage: 0 pages compared, 0 with under 80% of live main text')" }, { '_tools/content-coverage.cjs': "console.log('SHORT /blog/x/  ours 900 chars, live 8000 (11%)'); console.log('content-coverage: 3 pages compared, 1 with under 80%'); process.exit(1)" }],
   };
+  // pass plants: a correct site that a too-strict check would flag (each must report 0 problems)
+  const passes = {
+    jquery: [
+      // a served bundle that embeds jQuery (no jQuery file name): read by its contents
+      { 'dist/js/vendor-bundle.js': '!function(e,t){e.jQuery=e.$=t()}(window,function(){return function(){}});', 'dist/about/index.html': page('<section id="team"></section><script src="/js/vendor-bundle.js"></script><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') },
+      // Mailchimp's mc-validate.js (embeds jQuery) through a deferred-script loader, served from the vendor host
+      { 'dist/about/index.html': page('<section id="team"></section><script type="text/plain" data-defer-js>[{"src":"//s3.amazonaws.com/downloads.mailchimp.com/js/mc-validate.js","code":"","attrs":""},{"src":"","code":"(function($) {window.fnames = new Array();}(jQuery));var $mcj = jQuery.noConflict(true);","attrs":""}]</script>') },
+    ],
+  };
   // the empty-input rule: each check must refuse (exit 2) when its input is missing, never pass on nothing
   const empty = { 'capture-trackers': { '_source/html/home.html': null }, 'empty-ids': { '_source/raw/home.html': null }, jquery: { 'dist/index.html': null, 'dist/about/index.html': null }, 'js-links': { '_source/raw/home.html': null }, 'image-links': { 'dist/index.html': null, 'dist/about/index.html': null }, 'local-assets': { 'dist/index.html': null, 'dist/about/index.html': null }, 'wp-assets': { 'dist/index.html': null, 'dist/about/index.html': null }, fragments: { 'dist/index.html': null, 'dist/about/index.html': null }, 'mega-stretch': { 'dist/index.html': null, 'dist/about/index.html': null }, 'gate-inputs': { '_tools/crawl.cjs': null, '_tools/fetch.cjs': null, '_tools/content-coverage.cjs': null }, coverage: { '_tools/content-coverage.cjs': null } };
   const tmp = []; const site = (o) => { const d = mk(o); tmp.push(d); return d; };
@@ -202,8 +231,9 @@ if (process.argv.includes('--selftest')) {
     const c = res(name, clean); const cleanOk = Array.isArray(c) && c.length === 0; if (!cleanOk) console.log('   clean site flagged:', c);
     const caught = plants[name].map((o) => { const r = res(name, site(o)); return Array.isArray(r) && r.length > 0; });
     let emptyOk = true; if (empty[name]) emptyOk = res(name, site(empty[name])) === 'NOINPUT'; else if (name === 'zero-byte') { const d = site({}); fs.rmSync(path.join(d, 'dist'), { recursive: true }); emptyOk = res(name, d) === 'NOINPUT'; }
-    const pass = cleanOk && caught.every(Boolean) && emptyOk; ok = ok && pass;
-    console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${caught.length} plant(s) ${caught.map((x) => (x ? 'CAUGHT' : 'MISSED')).join('/')}, clean ${cleanOk ? 'passes' : 'FLAGGED'}, empty input ${emptyOk ? 'refused' : 'PASSED (wrong)'}`);
+    const passed = (passes[name] || []).map((o) => { const r = res(name, site(o)); if (!(Array.isArray(r) && r.length === 0)) console.log('   pass plant flagged:', r); return Array.isArray(r) && r.length === 0; });
+    const pass = cleanOk && caught.every(Boolean) && passed.every(Boolean) && emptyOk; ok = ok && pass;
+    console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${caught.length} plant(s) ${caught.map((x) => (x ? 'CAUGHT' : 'MISSED')).join('/')}${passed.length ? `, ${passed.length} pass plant(s) ${passed.map((x) => (x ? 'passes' : 'FLAGGED')).join('/')}` : ''}, clean ${cleanOk ? 'passes' : 'FLAGGED'}, empty input ${emptyOk ? 'refused' : 'PASSED (wrong)'}`);
   }
   for (const d of tmp) fs.rmSync(d, { recursive: true, force: true });
   console.log(ok ? '\nparity-dist selftest: every plant caught, clean site passes, empty input refused' : '\nparity-dist SELFTEST FAILED'); process.exit(ok ? 0 : 1);
