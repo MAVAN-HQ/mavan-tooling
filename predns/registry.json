@@ -1517,6 +1517,11 @@
    {
     "client": "mavan-new",
     "date": "2026-11-02"
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G21: live's robots.txt not carried into public/; the launch audit (PD-GATE-1/3) caught it."
    }
   ],
   "check": "dist has robots.txt (not Disallow all), sitemap-index.xml, 404.html and favicon.ico.",
@@ -2468,6 +2473,16 @@
    {
     "client": "Marylebone",
     "date": "2026-10-31"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N22: an inline YouTube video with live's own image overlay showed YouTube's thumbnail instead of live's cover and play icon. starter video.astro overlay facade."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-13",
+    "note": "C49: the Post Info author avatar (Gravatar img.elementor-avatar) dropped on every post. starter extractor keeps it, fetch-avatars.cjs self-hosts it (no Gravatar hotlink), post-info.astro prints it."
    }
   ],
   "check": "For every live URL, text length, h2 count, image count and paragraph count in the build are at least about 90 percent of the live page.",
@@ -5155,6 +5170,11 @@
    {
     "client": "NewEra",
     "date": "2026-11-12"
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-13",
+    "note": "C51: port-kit dropped every kit selector with .elementor, incl. .elementor-kit-N .elementor-field-textual (what styles a textarea): the textarea was transparent with dark text. starter keeps .elementor-field-* selectors."
    }
   ],
   "check": "Each form's field names, types, required flags, hidden fields, consent checkboxes, labels and button label match the live form per page type.",
@@ -7404,6 +7424,16 @@
    {
     "client": "Unison Pro-Youth",
     "date": "2026-09-27"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N30: YouTube facade posters were the 480px hqdefault drawn at 560-900px; gallery tiles at 768 picked a 400w file for a 748px tile (sizes 50vw on a one-column layout). starter: sddefault when wider than 480, gallery sizes 100vw up to 1024."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G33: portrait (Shorts) facade covers showed YouTube's 120x90 grey placeholder (oardefault.jpg answers 404 WITH an image, so onerror never fired). starter: portrait boxes use hq720.jpg cropped to cover."
    }
   ],
   "check": "At 375/768/1920 every image loads a file at least as wide as drawn width times DPR.",
@@ -8461,6 +8491,11 @@
    {
     "client": "ReWind Medical Solutions",
     "date": "2026-09-19"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N21: the Premium gallery showed 12 tiles + Load More; live shows all 82 (renderer defaulted load_more on when live's settings do not name it). N27: tiles in rows where live packs masonry (img_size masonry). starter fixes both."
    }
   ],
   "auto": null,
@@ -9122,6 +9157,11 @@
     "client": "parity build",
     "date": "2026-12-08",
     "note": "tightened by the parity-kit launch gate 'visual' (launch/visual.cjs, every built page, selftested): it now FINDS this on every page instead of relying on review (check: overflow)"
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G24: Elementor's .e-con>.elementor-widget>.elementor-widget-container{height:100%} folded onto every widget where live prints no widget container: a heading stretched to 1077px, the phone page 2020px wide. starter build.widgetContainer 'drop'."
    }
   ],
   "auto": null,
@@ -9414,6 +9454,16 @@
    {
     "client": "Marylebone",
     "date": "2026-10-31"
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G31: wp-custom-css '.elementor:not([data-elementor-type=header]):not(...footer) .elementor-heading-title{text-wrap:balance}' matched nothing (no .elementor wrapper around page content). starter tr() maps that prefix to main."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-13",
+    "note": "C52: Elementor's .e-con .elementor-widget.elementor-widget{margin-bottom:0} (0,3,0) never ported; ours zeroed widget spacing through a variable + :where(), so an Additional CSS margin won. starter gen-site.css .ec .ew.ew{margin-bottom:0} at live's weight."
    }
   ],
   "auto": null,
@@ -10039,6 +10089,11 @@
    {
     "client": "Artis",
     "date": "2026-11-03"
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N32: Elementor popups with the 'scrolling' trigger (free-guide popups at 20% down) never opened: only page_load was ported. starter GenPopups data-gp-scroll."
    }
   ],
   "check": "Every interactive or time/scroll-driven behavior on the live site exists and behaves the same in the build.",
@@ -15567,17 +15622,49 @@
   "symptom": "A Load More / CTA button inside a raw-markup widget has the wrong colour, weight or size; everything else matches",
   "cause": "Page CSS is translated onto short class names (.elementor-button -> .eb); raw markup keeps only Elementor names",
   "fix": "Add the build's class names beside Elementor's in every raw-markup extractor (one shared helper)",
-  "check": "dist: no element with Elementor's button class lacks the build's own button class (where the build renames it, e.g. .eb)",
+  "check": "dist: no element with Elementor's button class lacks the build's own button class (where the build renames it, e.g. .eb) Automatic (2026-12-13, after five sightings): parity-dist renamed-classes fails when a served classic script (site liveScripts, html-widget holders) selects .elementor-button(-text, -icon), .elementor-heading-title, .elementor-icon or .elementor-element-<id> on a page where no element carries that class and the script does not also name ours (.eb, .ebt, .ico, .ht, [data-id]); and when CSS styles \"svg/i inside .ico\" where every .ico IS the svg.",
   "appliesTo": "all",
   "stage": "post-build",
   "firstSeen": {
    "client": "Artistry",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G29: live's .elementor-heading-title[class*=elementor-size-]>a{font-size:inherit} never matched our .ht (no size class): a linked heading took the kit's a size (starter keeps the gen.css .ht > a rule, C43)."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G32: Elementor's base .elementor-button{display:inline-block} landed on our .eb (wrapper mode) after gen.css: icon gap/position dead. starter port-widgets writes .eb inline-flex."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G36: a ported live script selected .elementor-button; our buttons are .eb: it threw (kit pageerror) and Read more did nothing. Fixed by naming both classes. Now checked: parity-dist renamed-classes."
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N26: an html-widget script found the gallery by Elementor's element CLASS .elementor-element-<id>; ours carries data-id only: it returned early and 6 captions showed at once (+800px). Now checked: parity-dist renamed-classes."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-13",
+    "note": "C48: live's '.elementor-button-icon svg{transform:rotate(180deg)}' became '.ico svg' but our .ico IS the svg: every post's Back arrow pointed the wrong way. starter translate maps it to .ico; parity-dist renamed-classes flags '.ico svg' CSS."
+   }
+  ],
   "manual": {
    "step": "If the build translates .elementor-button to its own class: grep dist for class attributes that contain elementor-button but not that class (e.g. regex class=\"(?![^\"]*\beb\b)[^\"]*\belementor-button(?![-w])[^\"]*\"); expect none",
    "evidence": "the grep count"
+  },
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check renamed-classes",
+   "cwd": "tooling",
+   "timeoutSec": 300
   }
  },
  {
@@ -15658,7 +15745,13 @@
    "client": "Artistry",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G22/G25: the footer credit logo was a ROOT-RELATIVE upload (/wp-content/uploads/...); localize-media matched absolute URLs only and a first run copies nothing until after a build. starter localize-media + --check scan root-relative; README first-run order."
+   }
+  ],
   "manual": {
    "step": "grep the captured CSS for url( with wp-content/uploads (absolute and root-relative); each must exist under the build's image assets",
    "evidence": "count found / count present"
@@ -15773,6 +15866,11 @@
     "client": "Artistry",
     "date": "2026-12-10",
     "note": "Live serves its WordPress RSS feed at /feed/ and /blog/feed/; the build redirected both to /blog/. Fix: feed.xml.ts served by vercel.json rewrites with the RSS content type, the post count read from live's feed (6), items equal to live's."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G11: feeds live answers with an empty channel (/comments/feed/, taxonomy term feeds) 404'd on ours. starter rssEmptyFeeds rewrites to an empty feed."
    }
   ],
   "manual": {
@@ -15947,7 +16045,13 @@
    "client": "MyDental",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G38: 222 icon-only Elementor action links (popup close X, lightbox triggers) had no text. starter link-names names Elementor action hrefs (Close / Play video / Open image / Open). The check held."
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check anchor-text",
@@ -16528,6 +16632,11 @@
     "client": "NewEra",
     "date": "2026-12-12",
     "note": "N16: credit made clickable only by Premium Addons JS (data-premium-element-link); the mavan-credit gate caught it. Generic case: PD-469."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G38: live's credit logo has an empty alt, so the footer credit carried no MAVAN text; fixed with a site cleanup textSwap. The check held."
    }
   ],
   "auto": {
@@ -16558,6 +16667,11 @@
     "client": "Dr. Chow",
     "date": "2026-12-12",
     "note": "C1/C4/C5: first 14 rendered captures held WhatConverts numbers; the 404 had been captured with one (287-4151) before the block was ported. Proposal R4 (recurrence of PD-133): check the capture, not only dist."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-13",
+    "note": "C46: random-compare (staging vs live) had no host block: live's call-tracking swapped numbers in the browser while staging runs no trackers. starter random-compare blocks crawl.blockHosts on both sides and closes timed popups."
    }
   ],
   "auto": {
@@ -16575,7 +16689,7 @@
   "symptom": "NewEra /blog/ and its 16 /blog/page/N/ pages built with NO H1 (live: one each); after the first fix the H1 still sat 32px low because 53 live CSS rules on the bare class were dropped (layout shift on load).",
   "cause": "Live's archive template serves widgets with data-id=\"\" (class \"elementor-element-\"); every generator keys elements by data-id and silently drops them, and the page CSS translator drops selectors ending in the bare class.",
   "fix": "_tools/empty-ids.cjs gives each such element a stable synthetic id (fe00001...) where gen.cjs and content.cjs load the HTML; gen.cjs maps the bare-class rules onto [data-id=\"fe0...\"] at id weight (NewEra N4; starter back-port).",
-  "check": "parity-dist.cjs --check empty-ids: every _source/raw page with N data-id=\"\" elements has at least N synthetic fe0... ids on its built page, and when live CSS styles the bare class some built CSS targets a synthetic id. PD-022 only catches the missing-H1 symptom.",
+  "check": "parity-dist.cjs --check empty-ids: every _source/raw page with N data-id=\"\" elements has at least N synthetic fe0... ids on its built page, and when live CSS styles the bare class some built CSS targets a synthetic id. PD-022 only catches the missing-H1 symptom. Also fails (2026-12-13, NewEra N24) on a synthetic-id selector glued onto the compound before it (body:not(.rtl):is([data-id=\"fe0..\"])): the descendant space was lost and the rule never matches.",
   "appliesTo": "migration",
   "stage": "post-build",
   "requires": [],
@@ -16588,6 +16702,11 @@
     "client": "Dr. Chow",
     "date": "2026-12-12",
     "note": "C5: same empty data-id elements (popup 14691) ported with empty-ids.cjs; the bare-class CSS rule of popup-14691 is still not mapped in dist 12/12 (this check fails there)."
+   },
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N24: a descendant-position empty id glued onto the compound before it (body:not(.rtl):is([data-id=fe..])): blog pagination margins lost. starter writes *:is(...); parity-dist empty-ids now fails on the glued form."
    }
   ],
   "auto": {
@@ -16613,7 +16732,13 @@
    "client": "NewEra",
    "date": "2026-12-12"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G26: Mailchimp's inline popup code ran before mc-validate.js (which bundles jQuery): the deferred loader added files async and ran inline code at once. starter GenPage runs a widget's scripts in order (a file finishes before the next)."
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check jquery",
@@ -16901,6 +17026,198 @@
   "manual": {
    "step": "After any merge into _tools: npx eslint --no-config-lookup --rule \"{no-dupe-keys: error}\" \"_tools/**/*.cjs\" (or the starter's lint once it has the rule) and fix every hit.",
    "evidence": "the command and its 0-problem output (or the merge was not into _tools)"
+  }
+ },
+ {
+  "id": "PD-475",
+  "title": "Element live makes sticky is not sticky on the build (sticky widgets never ported, only containers)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Glow (G30): the team page's side menu, an HTML widget set sticky top 150 / stay in column on live, scrolled away on ours.",
+  "cause": "Sticky settings reached the page for containers only (data-sticky in the container markup); a widget's sticky settings were dropped by the content step.",
+  "fix": "parity-starter 2026-12-13: content.cjs keeps widget sticky settings, GenPage writes #stkmap and the sticky script applies the same data-* as for containers (G30).",
+  "check": "parity-dist sticky: every element live's raw HTML marks sticky (data-settings sticky top|bottom) carries data-sticky on the built page or has a #stkmap entry.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check sticky",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-476",
+  "title": "Entrance animation plays on a device where live turns it off (per-device animation 'none' ignored)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Glow (G28): an image with desktop fadeInRight and animation_mobile none played the slide-in on phones; mid-animation the page grew to ~700px, phone emulation widened the layout viewport and the fixed header vanished at scroll 1500. The new check finds 193 such elements on NewEra's current build (2026-12-13).",
+  "cause": "content.cjs and GenPage kept only the desktop animation; Elementor picks the device's own setting (_animation_tablet / _animation_mobile, falling back mobile -> tablet -> desktop).",
+  "fix": "parity-starter 2026-12-13: content.cjs keeps the tablet/mobile values, GenPage's #rvmap carries [desktop, s, ms, tablet, mobile] with the kit breakpoints, Motion picks by width; 'none' = shown at once (G28).",
+  "check": "parity-dist anim-devices: an element whose live data-settings say animation 'none' on tablet or mobile has that 'none' in its #rvmap entry (or no entry).",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check anim-devices",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-477",
+  "title": "Nested-tab titles lose live's icon or inner markup (title read as plain text)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "Glow (G34): each tab title's arrow icon (white on the active tab) was dropped, and the row spacing with it. NewEra (N23): the <h3> inside the title text was lost, so the widget's custom CSS (.e-n-tab-title-text h3{font-size:14px}) hit nothing and the titles rendered at 22px.",
+  "cause": "gen.cjs read nested-tab titles with .text(): the icon span and any markup inside .e-n-tab-title-text were discarded.",
+  "fix": "parity-starter 2026-12-13: gen.cjs n.tabIcons (G34) and n.tabsHtml (N23); nested-tabs.astro prints both as live.",
+  "check": "parity-dist tab-titles: per page, the icons and the marked-up titles inside live's .e-n-tabs-heading are all present in the built heading.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-13"
+  },
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-13",
+    "note": "N23: title text <h3> lost (.text()); the widget CSS h3 rule hit nothing, titles 22px vs 14px. Same fix family as G34; check tab-titles covers both."
+   }
+  ],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check tab-titles",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-478",
+  "title": "Page links an Elementor post-<id>.css the capture lacks (a page added after the CSS fetch builds unstyled)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Glow (G37): two offer pages added after the CSS fetch had empty page CSS: H1 48px left-aligned vs live 40px centred; nothing warned.",
+  "cause": "fetch-css.cjs ran before those pages were captured; gen.cjs skipped a missing post CSS silently.",
+  "fix": "Re-run _tools/fetch-css.cjs after adding pages (it fetches only what is missing); parity-starter 2026-12-13 gen.cjs stops the build and names the file (G37).",
+  "check": "parity-dist page-css: every /elementor/css/post-<id>.css a captured raw page links exists in _source/css.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check page-css",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-479",
+  "title": "Body classes live's CSS keys rules on are dropped (page-<slug>, wp-embed-responsive): every rule scoped to them is inert",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Dr. Chow (C50): a membership page form 40px narrower at 390; card borders, a selected-plan badge, gallery filter-arrow colours and an about-page carousel rule were all inert. The new check also flags NewEra's and Glow's current builds (wp-embed-responsive missing on every page).",
+  "cause": "gen.cjs copied only an allow-list of body classes; a child theme adds page-<slug> and the Additional CSS keys rules on it.",
+  "fix": "parity-starter 2026-12-13: gen.cjs also keeps any body class the captured CSS references (C50).",
+  "check": "parity-dist body-classes: every class on live's raw <body> that the captured CSS (_source/css, custom.css) references is on the built page's <body>.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check body-classes",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-480",
+  "title": "Html-widget JSON-LD (or another data script) executed as JavaScript by the deferred-script loader",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "NewEra (N29): 8 service pages threw \"Unexpected token ':'\" in the console: an FAQPage JSON-LD <script> inside an html widget went into the deferred holder and the loader ran it as code (the schema itself is printed separately, so SEO was fine).",
+  "cause": "Node.astro deferred every <script> of an html widget regardless of its type.",
+  "fix": "parity-starter 2026-12-13: Node.astro isJsScript(): only JavaScript-type scripts are deferred and run; data scripts stay inert (N29).",
+  "check": "parity-dist defer-data-scripts: no deferred holder (data-defer-js) holds JSON data instead of code.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check defer-data-scripts",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-481",
+  "title": "Same Instagram post embedded twice on a page (the capture kept the original blockquote beside the rebuilt one)",
+  "class": "content",
+  "severity": "medium",
+  "symptom": "NewEra (N31): 4 posts showed their Instagram post twice (+311px at 1440, +501px at 390); found by the random-20 on staging.",
+  "cause": "The rendered capture kept Instagram's original blockquote beside the iframe its script built; the copy cleanup stripped its class, and the iframe -> blockquote swap (N18) added live's blockquote back.",
+  "fix": "parity-starter 2026-12-13: content.cjs drops every class-less leftover blockquote after the swap (N31).",
+  "check": "dist-forbid: a page holding two data-instgrm-permalink blockquotes for the same post.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "data-instgrm-permalink=\"([^\"?]+)[?\"][\\s\\S]*?data-instgrm-permalink=\"\\1[?\"]",
+   "flags": "i",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<blockquote class=\"instagram-media\" data-instgrm-permalink=\"https://www.instagram.com/reel/AbC1/?utm_source=ig_embed\"></blockquote><p>x</p><blockquote data-instgrm-permalink=\"https://www.instagram.com/reel/AbC1/?utm_source=ig_embed\"></blockquote>",
+   "pass": "<blockquote class=\"instagram-media\" data-instgrm-permalink=\"https://www.instagram.com/reel/AbC1/?utm_source=ig_embed\"></blockquote><blockquote class=\"instagram-media\" data-instgrm-permalink=\"https://www.instagram.com/reel/AbC2/?utm_source=ig_embed\"></blockquote>"
+  }
+ },
+ {
+  "id": "PD-482",
+  "title": "Build rebuilt while a QA or registry pass is reading dist (the results describe no single build)",
+  "class": "process",
+  "severity": "medium",
+  "symptom": "NewEra rebuilt dist three times while the kit QA run read it (N20) and again while the registry pass read it (N33); Zare had done the same first (row 49).",
+  "cause": "Fixes found during a run were built at once instead of queued.",
+  "fix": "Queue fixes found during a browser or registry run; rebuild only between runs, then re-run on the final build.",
+  "check": "The QA/registry report's dist hash (predns report distHash, kit report) equals the hash of the dist that ships.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "NewEra",
+   "date": "2026-12-13"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Before signing: the predns report's distHash and the kit run's build are the current dist (re-run any pass during which dist was rebuilt).",
+   "evidence": "the distHash of the report and of the shipped dist"
   }
  }
 ]

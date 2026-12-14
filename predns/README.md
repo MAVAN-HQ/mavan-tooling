@@ -38,6 +38,11 @@ node predns/predns.cjs --site ../some-site-new [--url https://staging.example] [
 
 A sign-off without `by` and `date` does not count. A waiver without a note is flagged in the report as `NO REASON GIVEN`.
 
+**Never waive an umbrella gate (PD-GATE-1/2/3).** A waived gate is not run, so every entry it covers becomes ERROR (NewEra N28 and
+Glow G39, 2026-12-13: 28 entries). Let the gate run and put each decided item in its own allowlist, with the evidence:
+PD-GATE-2 `inventory/predns/qa-suppressions.json`; the kit's visualKnown / evidenceKnown / skipGates, each with its reason.
+A sign-off writer must also REMOVE the entries its list no longer holds (merging kept withdrawn waivers alive).
+
 ## Entry types
 
 - **auto**: a script check (`dist-forbid`, `dist-require`, `dist-file`, `repo-forbid`, `url-status`, `url-header`, `url-body`, `gate`). Every regex check carries a planted fail/pass example and `build-registry.cjs` refuses to build the registry if the check cannot fail.
@@ -71,4 +76,4 @@ other builds after one build's pass were never asked of it; one, old upload URLs
 
 - `registry.json`: the entries. `REGISTRY.md`: readable version by class.
 - `predns.cjs` runner, `add.cjs` logger, `build-registry.cjs` bulk merge + validation, `selftest.cjs`, `gates/launch-audit-high.cjs` (wrapper that makes the launch audit able to fail).
-- `gates/parity-dist.cjs`: static checks for parity-starter builds (`_source` capture, `_tools`, `dist`), one `--check` per entry; `--selftest` plants each defect. Every check, and every dist gate here, exits 2 on an empty input: a gate that passes on nothing is a failure (Dr. Chow C9). `selftest-gates.cjs` runs both proofs.
+- `gates/parity-dist.cjs`: static checks for parity-starter builds (2026-12-13: sticky, anim-devices, tab-titles, page-css, body-classes, defer-data-scripts, renamed-classes added) (`_source` capture, `_tools`, `dist`), one `--check` per entry; `--selftest` plants each defect. Every check, and every dist gate here, exits 2 on an empty input: a gate that passes on nothing is a failure (Dr. Chow C9). `selftest-gates.cjs` runs both proofs.

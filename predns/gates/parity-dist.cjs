@@ -33,10 +33,26 @@
  *                     as the input; C9), and the kit selftest (_qa/SELFTEST.md) has no MISSED plant (C12)
  *   coverage          runs the site's _tools/content-coverage.cjs; fails on its failure AND when it compared 0 pages
  *                     (it exits 0 on an empty comparison; C8, PD-413)
+ * Added 2026-12-13 (Glow G1-G40, NewEra N21-N33, Dr. Chow C46-C52):
+ *   sticky            every element live makes sticky (data-settings "sticky": top|bottom) carries data-sticky on the built page,
+ *                     or an entry in its #stkmap (a sticky WIDGET never stuck: only containers were ported; G30, PD-475)
+ *   anim-devices      an element whose live entrance animation is "none" on tablet or mobile has that "none" in its #rvmap entry
+ *                     (a desktop-only slide-in played on phones and widened the page; G28, PD-476)
+ *   tab-titles        nested-tab titles keep live's icon and inner markup (<h3> in the title text) (G34, N23, PD-477)
+ *   page-css          every Elementor post-<id>.css a captured page links is in the capture (_source/css): a page added after
+ *                     the CSS fetch built unstyled with no warning (G37, PD-478)
+ *   body-classes      every <body> class live's captured CSS references (page-<slug>, wp-embed-responsive...) is on the built
+ *                     page's <body>: an allow-list dropped them and every rule keyed on them was inert (C50, PD-479)
+ *   defer-data-scripts no deferred html-widget script holder holds DATA (JSON-LD and other JSON): the loader ran it as
+ *                     JavaScript ("Unexpected token ':'"; N29, PD-480)
+ *   renamed-classes   a served script selects a class the build renamed or never prints (.elementor-button, -heading-title,
+ *                     -icon, .elementor-element-<id>) on a page where no element carries it; and CSS that styles "svg/i inside
+ *                     .ico" where every .ico IS the svg (G36, N26, C48; PD-424)
+ *   (empty-ids also fails on a glued compound "body:not(.rtl):is([data-id=fe0...])": the descendant space was lost; N24)
  */
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const CHECKS = ['capture-trackers', 'empty-ids', 'jquery', 'js-links', 'image-links', 'zero-byte', 'local-assets', 'wp-assets', 'fragments', 'mega-stretch', 'gate-inputs', 'coverage'];
+const CHECKS = ['capture-trackers', 'empty-ids', 'jquery', 'js-links', 'image-links', 'zero-byte', 'local-assets', 'wp-assets', 'fragments', 'mega-stretch', 'gate-inputs', 'coverage', 'sticky', 'anim-devices', 'tab-titles', 'page-css', 'body-classes', 'defer-data-scripts', 'renamed-classes'];
 class NoInput extends Error {}
 const need = (c, m) => { if (!c) throw new NoInput(m); };
 
@@ -76,6 +92,20 @@ const htmlRefs = (h) => {
   return out.filter((u) => u && !/^data:/i.test(u));
 };
 
+// Elementor elements in live's raw HTML with their data-settings: [{ id, s }]
+const rawSettings = (h) => { const out = []; for (const m of h.matchAll(/<[a-z][^>]*\sdata-settings=[^>]*>/gi)) { const id = attrOf(m[0], 'data-id'); if (!id) continue; try { out.push({ id, s: JSON.parse(attrOf(m[0], 'data-settings') || '{}') }); } catch { /* not JSON */ } } return out; };
+const jsonScript = (h, id) => { const m = h.match(new RegExp('<script[^>]*\\sid="' + id + '"[^>]*>([\\s\\S]*?)<\\/script>', 'i')); if (!m) return null; try { return JSON.parse(m[1]); } catch { return null; } };
+const tagWithId = (h, id) => (h.match(new RegExp('<[a-z][^>]*\\sdata-id="' + id + '"[^>]*>', 'i')) || [])[0] || '';
+const tabHeadings = (h) => [...h.matchAll(/class="e-n-tabs-heading"[\s\S]*?(?=class="e-n-tabs-content"|$)/g)].map((m) => m[0]);
+const bodyClasses = (h) => new Set(((h.match(/<body\b[^>]*\sclass="([^"]*)"/i) || [])[1] || '').split(/\s+/).filter(Boolean));
+const noScripts = (h) => h.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, ' ');
+const classTokens = (h) => { const s = new Set(); for (const m of noScripts(h).matchAll(/\sclass="([^"]*)"/gi)) for (const c of m[1].split(/\s+/)) if (c) s.add(c); return s; };
+// code a page runs: inline scripts (not data types), and the deferred html-widget holders (a JSON list of { src, code } or code in place)
+const pageCode = (h) => { const out = []; for (const m of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) { const a = m[1]; if (/\ssrc=/i.test(a)) continue;
+  if (/data-defer-js/i.test(a)) { let list = null; try { const j = JSON.parse(m[2]); if (Array.isArray(j) && j.every((x) => x && typeof x === 'object' && 'code' in x)) list = j; } catch { /* code in place */ } if (list) { for (const x of list) if (!x.src) out.push({ code: String(x.code || ''), holder: true }); } else if (!/data-js-src/i.test(a)) out.push({ code: m[2], holder: true }); continue; }
+  const ty = (a.match(/\stype=["']([^"']*)["']/i) || [])[1]; if (ty && !/^(text\/javascript|application\/javascript|module)$/i.test(ty)) continue; out.push({ code: m[2], holder: false, module: /^module$/i.test(ty || '') }); } return out; };
+const isData = (c) => { const x = String(c).trim(); if (!/^[[{]/.test(x)) return false; try { JSON.parse(x); return true; } catch { return false; } };
+
 function run(name, site, distName = 'dist') {
   const dist = path.join(site, distName), bad = [];
   const pagesNeeded = () => { const ps = distPages(dist); need(ps.length, 'no built pages in ' + dist + ': build first'); return ps; };
@@ -98,6 +128,9 @@ function run(name, site, distName = 'dist') {
     const bare = walk(path.join(site, '_source', 'css'), (p) => p.endsWith('.css')).filter((f) => /\.elementor-element-(?![\w-])/.test(read(f)));
     if (pagesWith && bare.length && !walk(dist, (p) => /\.(css|html)$/.test(p)).some((f) => /\[data-id="fe0[0-9a-f]{3,}"\]/.test(read(f))))
       bad.push(`live CSS styles the bare class .elementor-element- (${bare.length} file(s), e.g. ${path.basename(bare[0])}) but no built CSS targets a synthetic id ([data-id="fe0..."]): those rules were dropped`);
+    // a descendant-position empty id glued onto the compound before it ("body:not(.rtl) .x-" -> "body:not(.rtl):is([data-id=fe0..])"):
+    // the rule then never matches (NewEra N24: blog pagination margins lost). The generator must write "*:is(...)" there
+    for (const f of walk(dist, (p) => /\.(css|html)$/.test(p))) { const m = read(f).match(/\b(?:body|html)\b[^\s{},>+~]*:is\(\[data-id="fe0[0-9a-f]{3,}"/); if (m) { bad.push(`${path.relative(dist, f)}: "${m[0].slice(0, 80)}": a synthetic-id selector glued onto the compound before it (descendant space lost): it never matches`); break; } }
   } else if (name === 'jquery') {
     const JQ = /\bjQuery\s*[(.]|\$\(\s*(?:document|window)\s*\)|\$\.(?:getScript|ajax|each|fn)\b/;
     // a script that DEFINES jQuery: jQuery itself, or a bundle that embeds a copy (Mailchimp's mc-validate.js ships its
@@ -181,6 +214,49 @@ function run(name, site, distName = 'dist') {
     const n = out.match(/(\d+) pages compared/); if (!n) bad.push('content-coverage printed no "N pages compared" line: ' + out.trim().split('\n').slice(-2).join(' | '));
     else if (+n[1] === 0) bad.push('content-coverage compared 0 pages (no capture matched a built page): a pass on nothing');
     if (r.status !== 0) bad.push('content-coverage failed: ' + out.trim().split('\n').filter((l) => /SHORT|FAIL|Error/.test(l)).slice(0, 5).join(' | '));
+  } else if (name === 'sticky') {
+    const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); pagesNeeded();
+    for (const f of raw) { const st = rawSettings(read(f)).filter((x) => /^(top|bottom)$/.test(x.s.sticky || '')); if (!st.length) continue; const d = distFor(dist, f); if (!d) continue; const h = read(d); const sm = jsonScript(h, 'stkmap') || {};
+      for (const x of st) { const tag = tagWithId(h, x.id); if (!tag) continue; /* element not built (dropped or merged): coverage gates own that */ if (!/\sdata-sticky=/.test(tag) && !sm[x.id]) bad.push(`${path.basename(f)}: live makes element ${x.id} sticky (${x.s.sticky}); the built element has no data-sticky and no #stkmap entry: it scrolls away`); } }
+  } else if (name === 'anim-devices') {
+    const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); pagesNeeded();
+    for (const f of raw) { const list = rawSettings(read(f)).filter((x) => { const s = x.s; const a = s._animation || s.animation; return a && a !== 'none' && [s._animation_tablet, s.animation_tablet, s._animation_mobile, s.animation_mobile].includes('none'); }); if (!list.length) continue;
+      const d = distFor(dist, f); if (!d) continue; const rv = jsonScript(read(d), 'rvmap') || {};
+      for (const { id, s } of list) { const v = rv[id]; if (!v) continue; const tNone = (s._animation_tablet || s.animation_tablet) === 'none', mNone = (s._animation_mobile || s.animation_mobile) === 'none';
+        if ((tNone && v[3] !== 'none') || (mNone && v[4] !== 'none' && !(tNone && !v[4] && v[3] === 'none'))) bad.push(`${path.basename(f)}: element ${id} animates on desktop only on live (${tNone ? 'tablet' : ''}${tNone && mNone ? '+' : ''}${mNone ? 'mobile' : ''}: none); its #rvmap entry ${JSON.stringify(v)} plays the animation there too`); } }
+  } else if (name === 'tab-titles') {
+    const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); pagesNeeded();
+    const count = (h) => { let icons = 0, markup = 0; for (const b of tabHeadings(h)) { icons += (b.match(/class="e-n-tab-icon"[^>]*>\s*<(?:svg|i)\b/g) || []).length; markup += (b.match(/class="e-n-tab-title-text"[^>]*>\s*<(?:h[1-6]|strong|b|em|p)\b/g) || []).length; } return { icons, markup }; };
+    for (const f of raw) { const r = count(read(f)); if (!r.icons && !r.markup) continue; const d = distFor(dist, f); if (!d) continue; const o = count(read(d));
+      if (o.icons < r.icons) bad.push(`${path.basename(f)}: live's nested-tab titles carry ${r.icons} icon(s), the built titles ${o.icons}`);
+      if (o.markup < r.markup) bad.push(`${path.basename(f)}: live's nested-tab title text holds markup (${r.markup} title(s), e.g. <h3>) the built titles lost (${o.markup}): the page CSS that styles it has nothing to hit`); }
+  } else if (name === 'page-css') {
+    const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); const css = walk(path.join(site, '_source', 'css'), (p) => p.endsWith('.css')).map((p) => path.basename(p)); need(css.length, 'no _source/css capture in ' + site);
+    const miss = new Map(); for (const f of raw) for (const m of read(f).matchAll(/\/elementor\/css\/(post-\d+)\.css/g)) if (!css.some((c) => c.endsWith(m[1] + '.css'))) (miss.get(m[1]) || miss.set(m[1], new Set()).get(m[1])).add(path.basename(f));
+    for (const [p, s] of miss) bad.push(`${p}.css is linked by ${s.size} captured page(s) (e.g. ${[...s].slice(0, 2).join(', ')}) but not in _source/css: those pages build unstyled (re-run the CSS fetch)`);
+  } else if (name === 'body-classes') {
+    const raw = capture(site, 'raw'); need(raw.length, 'no _source/raw capture in ' + site); pagesNeeded();
+    const refs = new Set(); for (const f of [...walk(path.join(site, '_source', 'css'), (p) => p.endsWith('.css')), path.join(site, '_source', 'custom.css')]) { if (!fs.existsSync(f)) continue; for (const m of read(f).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.(-?[_a-zA-Z][-\w]*)/g)) refs.add(m[1]); }
+    need(refs.size, 'no captured CSS in ' + site + '/_source');
+    const lost = new Map(); for (const f of raw) { const want = [...bodyClasses(read(f))].filter((c) => refs.has(c)); if (!want.length) continue; const d = distFor(dist, f); if (!d) continue; const have = bodyClasses(read(d)); for (const c of want) if (!have.has(c)) (lost.get(c) || lost.set(c, []).get(c)).push(path.basename(f)); }
+    for (const [c, fs_] of lost) bad.push(`body class "${c}" (live's CSS keys rules on it) missing on ${fs_.length} built page(s), e.g. ${fs_.slice(0, 2).join(', ')}: every rule scoped to it is inert`);
+  } else if (name === 'defer-data-scripts') {
+    for (const p of pagesNeeded()) { const hit = pageCode(p.html).find((x) => x.holder && isData(x.code)); if (hit) bad.push(`${p.route}: a deferred html-widget script holds data, not code ("${hit.code.trim().slice(0, 50)}..."): the loader runs it as JavaScript and it throws`); }
+  } else if (name === 'renamed-classes') {
+    // a script that names OUR class beside live's (".elementor-button, .eb"; [data-id="x"] for .elementor-element-x) works: not flagged
+    const OURS = { 'elementor-button': /\.eb(?![-\w])/, 'elementor-button-content-wrapper': /\.eb(?![-\w])/, 'elementor-button-text': /\.ebt(?![-\w])/, 'elementor-button-icon': /\.ico(?![-\w])/, 'elementor-heading-title': /\.ht(?![-\w])/, 'elementor-icon': /\.z?icn(?![-\w])/ };
+    const oursToo = (c, code) => { const id = (c.match(/^elementor-element-([0-9a-f]+)$/) || [])[1]; return id ? new RegExp('data-id=\\\\?["\']?' + id).test(code) : !!(OURS[c] && OURS[c].test(code)); };
+    const SEL = /\.(elementor-button(?:-text|-icon|-content-wrapper)?|elementor-heading-title|elementor-icon|elementor-element-[0-9a-f]{7,8})(?![-\w])/g;
+    const cssFiles = walk(dist, (x) => x.endsWith('.css')).map(read).join('\n'); let icoCss = false;
+    for (const p of pagesNeeded()) {
+      const have = classTokens(p.html); const miss = new Set();
+      // the build's own component scripts (Astro inlines them as type=module) select live's markup inside their own widget and stop
+      // when it is absent; the ported ones (site liveScripts, html-widget holders) are classic scripts
+      for (const { code } of pageCode(p.html).filter((x) => !x.module)) for (const m of code.matchAll(SEL)) if (!have.has(m[1]) && !oursToo(m[1], code)) miss.add(m[1]);
+      if (miss.size) bad.push(`${p.route}: a served script selects .${[...miss].slice(0, 3).join(', .')} but no element on the page carries ${miss.size > 1 ? 'those classes' : 'that class'} (renamed by the build or never printed): it finds nothing or throws`);
+      if (!icoCss) { const icos = [...noScripts(p.html).matchAll(/<([a-z]+)\b[^>]*\sclass="(?:[^"]*\s)?ico(?:\s[^"]*)?"/gi)].map((m) => m[1].toLowerCase()); const styles = [...p.html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n') + cssFiles;
+        if (icos.length && icos.every((x) => x === 'svg') && /\.ico\s*>?\s*(?:svg|i)(?![-\w])/.test(styles)) { icoCss = true; bad.push(`${p.route}: CSS styles "svg/i inside .ico", but every .ico on the page IS the svg: the rule (live's ".elementor-button-icon svg") matches nothing`); } }
+    }
   } else throw new Error('unknown --check ' + name + ' (one of ' + CHECKS.join(', ') + ')');
   return bad;
 }
@@ -188,6 +264,9 @@ function run(name, site, distName = 'dist') {
 if (process.argv.includes('--selftest')) {
   // each defect planted alone into an otherwise clean parity site, as it appeared on NewEra / Dr. Chow 2026-12-12
   const PH = '(703) 555-0142', TRK = '(571) 234-6677';
+  const TABS = (icon, title) => `<div class="e-n-tabs"><div class="e-n-tabs-heading" role="tablist"><button class="e-n-tab-title">${icon}<span class="e-n-tab-title-text">${title}</span></button></div><div class="e-n-tabs-content"></div></div>`;
+  const SVC_RAW = '<div class="elementor-element" data-id="5a1b2c3" data-settings="{&quot;sticky&quot;:&quot;top&quot;,&quot;sticky_offset&quot;:150}"></div><div class="elementor-element" data-id="5a1b2c4" data-settings="{&quot;_animation&quot;:&quot;fadeInRight&quot;,&quot;_animation_mobile&quot;:&quot;none&quot;}"></div>' + TABS('<span class="e-n-tab-icon"><svg viewBox="0 0 1 1"></svg></span>', '<h3>One</h3>');
+  const svc = (o = {}) => `<!DOCTYPE html><html><head><link rel="canonical" href="https://client.com/services/"></head><body class="${o.body ?? 'page-template-default page-services'}"><h1>S</h1>${o.sticky ?? '<div data-id="5a1b2c3" data-sticky="top"></div>'}<div data-id="5a1b2c4"></div>${o.tabs ?? TABS('<span class="e-n-tab-icon"><svg viewBox="0 0 1 1"></svg></span>', '<h3>One</h3>')}<span class="eb"><svg class="ico"></svg><span class="ebt">Go</span></span>${o.rv ?? '<script type="application/json" id="rvmap">{"5a1b2c4":["fadeInRight",1.25,0,"","none"]}</script>'}<script>document.querySelectorAll('.eb').forEach((b) => b.blur());</script>${o.defer ?? '<script type="text/plain" data-defer-js>[{"src":"","code":"console.log(1)","attrs":""}]</script>'}${o.extra ?? ''}</body></html>`;
   const page = (body = '', head = '') => `<!DOCTYPE html><html><head><link rel="canonical" href="https://client.com/x/">${head}</head><body><h1>Hi</h1>${body}<a href="tel:7035550142">${PH}</a></body></html>`;
   const base = () => ({
     '_source/raw/home.html': '<html><head><link rel="canonical" href="https://client.com/"></head><body><div class="elementor-element elementor-element-" data-id=""><h1>Blog</h1></div><a href="tel:7035550142">' + PH + '</a><div data-premium-element-link="{&quot;link&quot;:{&quot;url&quot;:&quot;https:\\/\\/mavan.agency\\/&quot;}}"><img alt="MAVAN"></div></body></html>',
@@ -197,11 +276,16 @@ if (process.argv.includes('--selftest')) {
     'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">Team</a><a href="https://mavan.agency/">MAVAN</a><a href="/img/a.jpg" data-glb="g">A</a><link rel="stylesheet" href="/vendor/x.css"><style>[data-id="fe00001"] h1{margin:0}.m{mask-image:url(/vendor/elementor/circle.svg)}</style><nav style="--stretch-width:1440px;--stretch-left:-388px"></nav><script>w.style.setProperty(\'--stretch-left\', 0)</script></div>'),
     'dist/about/index.html': page('<section id="team"></section>'), 'dist/vendor/x.css': 'a{background:url(../img/a.jpg)}', 'dist/img/a.jpg': 'JPEG', 'dist/vendor/elementor/circle.svg': '<svg/>',
     'public/img/a.jpg': 'JPEG',
+    // a second page for the 2026-12-13 checks: a sticky widget, a desktop-only animation, a nested-tabs title with an icon and <h3>,
+    // a body class live's Additional CSS keys on, a deferred html-widget script, a script that selects our own button class
+    '_source/raw/services.html': '<html><head><link rel="stylesheet" href="https://client.com/wp-content/uploads/elementor/css/post-1.css?ver=3"></head><body class="page-template-default page-services wp-embed-responsive">' + SVC_RAW + '</body></html>',
+    '_source/custom.css': '/* Additional CSS */ .page-services .card{border:1px solid}',
+    'dist/services/index.html': svc(),
   });
   const mk = (over = {}) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'parity-dist-')); for (const [p, c] of Object.entries({ ...base(), ...over })) { if (c === null) continue; const f = path.join(d, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, c); } return d; };
   const plants = {
     'capture-trackers': [{ '_source/html/home.html': page(`<a href="tel:5712346677">${TRK}</a>`) }, { '_tools/crawl-404.cjs': "await page.goto(u + '/404'); fs.writeFileSync('_source/html/404.html', await page.content());" }],
-    'empty-ids': [{ 'dist/index.html': page('<h1>Blog</h1><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a>') }, { 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a></div>') }],
+    'empty-ids': [{ 'dist/about/index.html': page('<section id="team"></section><style>body:not(.rtl):is([data-id="fe00001"], [data-id="fe00002"]) .page-numbers{margin:5px}</style>') }, { 'dist/index.html': page('<h1>Blog</h1><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a>') }, { 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a></div>') }],
     jquery: [{ 'dist/about/index.html': page('<section id="team"></section><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') }, { 'dist/about/index.html': page('<section id="team"></section><div data-defer-js="$(document).ready(function(){})"></div>') }, { 'dist/js/other.js': 'jQuery(".x").hide();', 'dist/about/index.html': page('<section id="team"></section><script src="/js/other.js"></script><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') }],
     'js-links': [{ 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><img alt="MAVAN"></div>') }],
     'image-links': [{ 'dist/about/index.html': page('<section id="team"></section><div class="swiper-slide"><a href="/img/a.jpg"><img src="/img/a.jpg" alt="a"></a></div>') }],
@@ -211,10 +295,25 @@ if (process.argv.includes('--selftest')) {
     fragments: [{ 'dist/about/index.html': page('<section id="faq"></section>') }],
     'mega-stretch': [{ 'dist/index.html': page('<div data-id="fe00001"><a href="/about/#team">x</a><a href="https://mavan.agency/">M</a><nav style="--stretch-width:1440px;--stretch-left:-388.29px"></nav></div>') }],
     'gate-inputs': [{ '_tools/inline-scripts.cjs': "const get = (u) => new Promise((res) => https.get(u, (r) => { let d = ''; r.on('data', (c) => (d += c)); r.on('end', () => res(d)); }));" }, { '_qa/SELFTEST.md': '| Plant | Result |\n|---|---|\n| heading-left | **MISSED** |\n| hero | CAUGHT |' }, { '_qa/REPORT.md': '# kit report' }],
+    sticky: [{ 'dist/services/index.html': svc({ sticky: '<div data-id="5a1b2c3"></div>' }) }],
+    'anim-devices': [{ 'dist/services/index.html': svc({ rv: '<script type="application/json" id="rvmap">{"5a1b2c4":["fadeInRight",1.25,0]}</script>' }) }],
+    'tab-titles': [{ 'dist/services/index.html': svc({ tabs: TABS('', '<h3>One</h3>') }) }, { 'dist/services/index.html': svc({ tabs: TABS('<span class="e-n-tab-icon"><svg viewBox="0 0 1 1"></svg></span>', 'One') }) }],
+    'page-css': [{ '_source/css/post-1.css': null, '_source/css/post-9.css': '.x{}' }],
+    'body-classes': [{ 'dist/services/index.html': svc({ body: 'page-template-default' }) }],
+    'defer-data-scripts': [{ 'dist/services/index.html': svc({ defer: '<script type="text/plain" data-defer-js>[{"src":"","code":"{\\"@context\\":\\"https://schema.org\\",\\"@type\\":\\"FAQPage\\"}","attrs":""}]</script>' }) }, { 'dist/services/index.html': svc({ defer: '<script type="text/plain" data-defer-js>{"@context":"https://schema.org","@type":"FAQPage"}</script>' }) }],
+    'renamed-classes': [{ 'dist/services/index.html': svc({ extra: '<script>document.querySelector(".elementor-button").setAttribute("aria-expanded", "false");</script>' }) }, { 'dist/services/index.html': svc({ extra: '<script>const g = document.querySelector(".elementor-element-c1107e6 .gallery"); if (!g) return;</script>' }) }, { 'dist/services/index.html': svc({ extra: '<style>.btn .eb .ico svg{transform:rotate(180deg)}</style>' }) }],
     coverage: [{ '_tools/content-coverage.cjs': "console.log('content-coverage: 0 pages compared, 0 with under 80% of live main text')" }, { '_tools/content-coverage.cjs': "console.log('SHORT /blog/x/  ours 900 chars, live 8000 (11%)'); console.log('content-coverage: 3 pages compared, 1 with under 80%'); process.exit(1)" }],
   };
   // pass plants: a correct site that a too-strict check would flag (each must report 0 problems)
   const passes = {
+    sticky: [{ 'dist/services/index.html': svc({ sticky: '<div data-id="5a1b2c3"></div><script type="application/json" id="stkmap">{"5a1b2c3":{"sticky":"top"}}</script>' }) }],
+    'anim-devices': [{ 'dist/services/index.html': svc({ rv: '' }) }, { '_source/raw/services.html': '<html><head></head><body>' + SVC_RAW.replace('_animation_mobile', '_animation_tablet') + '</body></html>', 'dist/services/index.html': svc({ rv: '<script type="application/json" id="rvmap">{"5a1b2c4":["fadeInRight",1.25,0,"none",""]}</script>' }) }],
+    'page-css': [{ '_source/raw/services.html': '<html><head><link rel="stylesheet" href="/wp-content/uploads/elementor/css/post-1.css?ver=4"></head><body class="page-services">' + SVC_RAW + '</body></html>' }],
+    'body-classes': [{ 'dist/services/index.html': svc({ body: 'page-services' }) }],
+    'defer-data-scripts': [{ 'dist/services/index.html': svc({ defer: '<script type="text/plain" data-defer-js>[{"src":"https://x.example/embed.js","code":"","attrs":""},{"src":"","code":"window.cfg = {\\"a\\": 1}; init();","attrs":""}]</script><script type="application/ld+json">{"@context":"https://schema.org"}</script>' }) }],
+    'renamed-classes': [{ 'dist/services/index.html': svc({ extra: '<script type="module">document.querySelectorAll(".ew-archive-posts").forEach((w) => { const b = w.querySelector(".elementor-button-wrapper .elementor-button"); if (!b) return; });</script>' }) },
+      { 'dist/services/index.html': svc({ extra: '<a class="elementor-button" href="/x/">X</a><script>document.querySelector(".elementor-button").focus();</script><style>.zicn > svg{display:block}</style>' }) },
+      { 'dist/services/index.html': svc({ extra: '<script>var b = document.querySelector(".elementor-button, .eb"); var l = b.querySelector(".elementor-button-text, .ebt"); var g = document.querySelector(\'[data-id="c1107e6"], .elementor-element-c1107e6\');</script>' }) }],
     jquery: [
       // a served bundle that embeds jQuery (no jQuery file name): read by its contents
       { 'dist/js/vendor-bundle.js': '!function(e,t){e.jQuery=e.$=t()}(window,function(){return function(){}});', 'dist/about/index.html': page('<section id="team"></section><script src="/js/vendor-bundle.js"></script><script>jQuery(function($){ $(".chat").css("bottom", 90); });</script>') },
@@ -223,7 +322,9 @@ if (process.argv.includes('--selftest')) {
     ],
   };
   // the empty-input rule: each check must refuse (exit 2) when its input is missing, never pass on nothing
-  const empty = { 'capture-trackers': { '_source/html/home.html': null }, 'empty-ids': { '_source/raw/home.html': null }, jquery: { 'dist/index.html': null, 'dist/about/index.html': null }, 'js-links': { '_source/raw/home.html': null }, 'image-links': { 'dist/index.html': null, 'dist/about/index.html': null }, 'local-assets': { 'dist/index.html': null, 'dist/about/index.html': null }, 'wp-assets': { 'dist/index.html': null, 'dist/about/index.html': null }, fragments: { 'dist/index.html': null, 'dist/about/index.html': null }, 'mega-stretch': { 'dist/index.html': null, 'dist/about/index.html': null }, 'gate-inputs': { '_tools/crawl.cjs': null, '_tools/fetch.cjs': null, '_tools/content-coverage.cjs': null }, coverage: { '_tools/content-coverage.cjs': null } };
+  const noRaw = { '_source/raw/home.html': null, '_source/raw/services.html': null }, noPages = { 'dist/index.html': null, 'dist/about/index.html': null, 'dist/services/index.html': null };
+  const empty = { 'capture-trackers': { '_source/html/home.html': null }, 'empty-ids': noRaw, jquery: noPages, 'js-links': noRaw, 'image-links': noPages, 'local-assets': noPages, 'wp-assets': noPages, fragments: noPages, 'mega-stretch': noPages,
+    sticky: noRaw, 'anim-devices': noRaw, 'tab-titles': noRaw, 'page-css': noRaw, 'body-classes': noRaw, 'defer-data-scripts': noPages, 'renamed-classes': noPages, 'gate-inputs': { '_tools/crawl.cjs': null, '_tools/fetch.cjs': null, '_tools/content-coverage.cjs': null }, coverage: { '_tools/content-coverage.cjs': null } };
   const tmp = []; const site = (o) => { const d = mk(o); tmp.push(d); return d; };
   const res = (name, d) => { try { return run(name, d); } catch (e) { if (e instanceof NoInput) return 'NOINPUT'; throw e; } };
   let ok = true; const clean = site({});
