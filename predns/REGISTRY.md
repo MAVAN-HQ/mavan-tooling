@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-14. 479 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-19. 481 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -161,7 +161,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-379 | medium | Internal links point at URLs that vercel.json redirects (retired pages linked sitewide) | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
 | PD-447 | medium | Old URL with search impressions 404s because live 404ed it too (parity kept the dead end) | manual | post-build | MyDental 2026-12-11 | 0 |
 
-## forms (21)
+## forms (23)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -176,12 +176,14 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-126 | blocker | Hook accepted is not delivered: Zap off, wrong field mapping, env var in wrong Vercel project, redeploy of old build | manual | live | Enlightened Medical 2026-10-11 | 1 |
 | PD-432 | blocker | Form reports success (thank-you page, analytics lead) even when the lead was not delivered | auto dist-forbid | post-build | Artistry 2026-12-09 | 1 |
 | PD-460 | blocker | One Turnstile token verified by two endpoints (every form submit errors) | auto gate | post-build | MyWellness 2026-12-11 | 1 |
+| PD-483 | blocker | Email sender display name with a comma not quoted (mail relay refuses every form email) | auto gate | post-build | Dr. Chow 2026-12-19 | 0 |
 | PD-120 | high | Form API endpoint path versus trailingSlash config unverified on Vercel | manual | live | Enlightened Medical 2026-10-11 | 1 |
 | PD-129 | high | Select placeholder option has no empty value, so the placeholder text is submitted | auto dist-forbid | post-build | Marylebone 2026-10-30 | 0 |
 | PD-130 | high | Spam controls refuse autofill or hide the honeypot with display:none | manual | live | MyDentalTouch 2026-09-14 | 1 |
 | PD-384 | high | Form email sender domain not verified in the new mail relay (live forced the From via WP Mail SMTP) | manual | post-build | MyWellness 2026-12-07 | 0 |
 | PD-402 | high | A form's promised deliverable (ebook, guide, PDF, coupon) is hosted on the old site and dies at DNS | manual | post-build | Zare 2026-12-08 | 0 |
 | PD-436 | high | Same-named forms wired as one | manual | post-build | Artistry 2026-12-10 | 0 |
+| PD-484 | high | Typed text in a form field unreadable (kit input colour faint on a dark form) | auto gate | post-build | Dr. Chow 2026-12-19 | 0 |
 | PD-127 | medium | Phone input uses type=number | auto dist-forbid | post-build | NovaGen Skin & Wellness 2026-09-19 | 0 |
 | PD-128 | medium | Select dropdown stays placeholder-gray after a real option is chosen | manual | post-build | Unison Pro-Youth 2026-09-30 | 0 |
 | PD-131 | medium | Webhook URL hardcoded in client-side source | auto repo-forbid | post-build | MyDentalTouch 2026-09-14 | 0 |

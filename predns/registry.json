@@ -17219,5 +17219,51 @@
    "step": "Before signing: the predns report's distHash and the kit run's build are the current dist (re-run any pass during which dist was rebuilt).",
    "evidence": "the distHash of the report and of the shipped dist"
   }
+ },
+ {
+  "id": "PD-483",
+  "title": "Email sender display name with a comma not quoted (mail relay refuses every form email)",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "Live Dr. Chow right after DNS (2026-12-18): the Membership Form showed \"Sorry, something went wrong\" on every submit; the footer form (Zapier) worked. Nothing failed before DNS: staging never sends email.",
+  "cause": "site.cjs forms sender was 'Amy Chow, MD Rejuvenation Practice <no-reply@drchowrejuvenation.com>'. In an email address header a comma separates addresses, so a display name holding a comma (or ; : ( ) [ ] @ \\ < > \") must be in double quotes; unquoted, SMTP2GO reads two broken addresses and refuses the send (502). The site title is the usual source of the name, and medical titles carry commas (\"Name, MD\").",
+  "fix": "Quote the display name: '\"Amy Chow, MD Rejuvenation Practice\" <no-reply@drchowrejuvenation.com>' in site.cjs (emailSender and every confirm.from), re-emit api/_lib/site.js (Dr. Chow d4d459e, LESSONS C75). Re-test with one real submit on the live domain.",
+  "check": "gates/sender-quoted.cjs: static scan of api/**, _tools/site.cjs and src/data/*.json for every 'Name <user@host>' string; FAIL when the name has an RFC 5322 special and is not in double quotes. Selftest: node predns/gates/sender-quoted.cjs --selftest (planted comma and parentheses fail, quoted and plain names pass). Proven on Dr. Chow 32460e0 (FAIL, 2 senders) and d4d459e (PASS).",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/sender-quoted.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 60
+  }
+ },
+ {
+  "id": "PD-484",
+  "title": "Typed text in a form field unreadable (kit input colour faint on a dark form)",
+  "class": "forms",
+  "severity": "high",
+  "symptom": "Live Dr. Chow 2026-12-18 (Eli: \"still fucking grey text\"): text typed into the Membership Form on a dark panel was nearly invisible (cream at 18% opacity, 1.7:1). The footer form on the same page was fine.",
+  "cause": "The Elementor kit set every input to #F5F2EC2E (made for one dark form) and live's footer form carried a custom .white-text-form class to override it; the Membership Form never had the class, so live typed grey too (inherited), and parity checks passed it. Screenshot diffs never type into a field, and empty fields only show placeholders.",
+  "fix": "Give the form the same typed-text colour as the readable form on the site (Dr. Chow: improvements.css rule for widget ddf1aac, white text + 40% white placeholders, 052db9f; INHERITED-FROM-LIVE L38). Log it as inherited-and-fixed; it is a look change, so show it first.",
+  "check": "gates/form-text-contrast.cjs: serves dist, one page per distinct form (form name + widget id), composites each text field's computed colour (alpha included) over the backgrounds painted under it and FAILS below 4.5:1 (WCAG 1.4.3); honeypots skipped, a background image under the field is WARN. Selftest: node predns/gates/form-text-contrast.cjs --selftest. Proven on Dr. Chow: the page without the fix rule FAILS 5 Membership fields at 1.73:1, the fixed build PASSES.",
+  "appliesTo": "forms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Dr. Chow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/form-text-contrast.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 300
+  }
  }
 ]
