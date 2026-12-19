@@ -10,7 +10,9 @@ const fs = require('fs'), path = require('path'), dns = require('dns');
 const argv = process.argv.slice(2); const opt = (k, d) => { const i = argv.indexOf('--' + k); return i < 0 ? d : argv[i + 1]; };
 const site = path.resolve(argv[0] && !argv[0].startsWith('--') ? argv[0] : '.');
 let host = opt('host'); if (!host) { const f = ['astro.config.mjs', 'astro.config.js', 'astro.config.ts'].map((x) => path.join(site, x)).find(fs.existsSync); const m = f && fs.readFileSync(f, 'utf8').match(/site:\s*['"]https?:\/\/([^'"/]+)/); host = m && m[1].replace(/^www\./, ''); }
-if (!host && !opt('ip')) { console.log('dns-firewall: no production host (astro.config site: or --host)'); process.exit(2); }
+// parity builds set `site: SITE.orig` (a variable): read the production origin from _tools/site.cjs (NewEra 2026-12-19)
+if (!host) { const sc = path.join(site, '_tools', 'site.cjs'); if (fs.existsSync(sc)) { try { const o = require(sc).orig; const mm = typeof o === 'string' && o.match(/^https?:\/\/([^/]+)/); host = mm && mm[1].replace(/^www\./, ''); } catch {} } }
+if (!host && !opt('ip')) { console.log('dns-firewall: no production host (astro.config site:, _tools/site.cjs orig, or --host)'); process.exit(2); }
 // Sucuri / GoDaddy Website Security edge ranges (published by Sucuri), as [network, prefix]
 const RANGES = [['192.124.249.0', 24], ['192.161.0.0', 24], ['192.88.134.0', 23], ['185.93.228.0', 22], ['66.248.200.0', 22], ['208.109.0.0', 22], ['2a02:fe80::', 29]].filter(([n]) => !n.includes(':'));
 const n32 = (ip) => ip.split('.').reduce((a, b) => (a << 8) + +b, 0) >>> 0;
