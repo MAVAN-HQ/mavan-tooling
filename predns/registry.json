@@ -17572,18 +17572,31 @@
   "symptom": "Semrush \"structured data items invalid\": LocalBusiness name and address required, on the 5 area pages.",
   "cause": "Live (Rank Math/Yoast custom schema) adds a #business node that only carries areaServed; the full business is another node with the same @id. Validators check each node on its own. Inherited.",
   "fix": "Cleanup rule type jsonldBusinessNap (Glow _tools/cleanup.cjs): any LocalBusiness/MedicalBusiness/... node with an @id and no name/address gets both from src/data/nap.json (42 nodes on Glow, all the practice's own @id).",
-  "check": "Every business-typed JSON-LD node has name and address.",
+  "check": "Every business-typed JSON-LD node with an @id and properties of its own has name and address (gates/jsonld-business-nap.cjs; bare {@id} references skipped).",
   "appliesTo": "all",
   "stage": "post-build",
   "firstSeen": {
    "client": "Glow",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-19",
+    "note": "NewEra 2026-12-19: Fairfax + Great Falls area pages, #physician (type Physician) node with areaServed only, inherited from live; jsonldBusinessNap ported with a name option (the full node's own name, not nap.json's). Check is manual only: a dist gate (every business-typed JSON-LD node with >2 keys has name+address) would have caught it on both sites"
+   }
+  ],
   "manual": {
    "step": "Run Google Rich Results Test (or Semrush Site Audit) on one area/location page and one service page; no LocalBusiness/MedicalBusiness item reports a missing name or address.",
    "evidence": "note what was verified"
-  }
+  },
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/jsonld-business-nap.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 120
+  },
+  "selftest": "node predns/gates/jsonld-business-nap.cjs --selftest"
  },
  {
   "id": "PD-488",

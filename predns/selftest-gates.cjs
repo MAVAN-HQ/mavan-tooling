@@ -40,6 +40,7 @@ for (const [label, args] of [['dead-anchors', [G('dead-anchors.cjs'), path.join(
   r = cp.spawnSync('node', args, { encoding: 'utf8' }); ok(r.status !== 0, `${label} fails on a dist with no pages (exit ${r.status})`);
 }
 r = cp.spawnSync('node', [G('parity-dist.cjs'), '--selftest'], { encoding: 'utf8' }); ok(r.status === 0, 'parity-dist.cjs --selftest: every plant caught, clean passes, empty input refused');
+r = cp.spawnSync('node', [G('jsonld-business-nap.cjs'), '--selftest'], { encoding: 'utf8' }); ok(r.status === 0, 'jsonld-business-nap.cjs --selftest (PD-487): planted node fails, references skipped, fixed passes, empty refused');
 
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(fails ? `\n${fails} gate self-test failure(s)` : '\nall gate self-tests passed'); process.exit(fails ? 1 : 0);
