@@ -17819,7 +17819,13 @@
    "client": "Enlightened",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-19",
+    "note": "sitewide widget CSS 1.3 MB render-blocking (Lighthouse est. 890 ms). Fixed by a post-build purge (pittsburgh-parity _tools/css-purge.cjs): drop a selector only if a class OUTSIDE :not/:is/:where/:has is in no page HTML or JS. A first version that also judged classes inside :not() drew the menu-cart overlay open on every page; the kit visual gate passed it (it force-hides overlays). Prove CSS purges with a pixel compare against the unpurged build"
+   }
+  ],
   "manual": {
    "step": "For each widgetCss file, count the live raw pages whose <link> list includes it; any file on fewer than all pages must carry a widgetCss.when scope (grep src/styles/widgets-port.css for its bare rules).",
    "evidence": "note what was verified"

@@ -373,7 +373,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-490 | medium | Ported YouTube iframe stand-in ignores a fixed numeric height (Shorts boxes shorter than live) | manual | post-build | Glow 2026-12-19 | 0 |
 | PD-491 | medium | Instagram embeds wider than live (embed max-width lost) | manual | post-build | Glow 2026-12-19 | 1 |
 | PD-492 | medium | Icon-list extractor turns nested list items into extra empty link items (list taller than live) | manual | post-build | Glow 2026-12-19 | 0 |
-| PD-495 | medium | Widget stylesheet that live loads only on some pages ported onto every page | manual | post-build | Enlightened 2026-12-19 | 0 |
+| PD-495 | medium | Widget stylesheet that live loads only on some pages ported onto every page | manual | post-build | Enlightened 2026-12-19 | 1 |
 | PD-504 | medium | Open accordion panel border drawn in the wrong colour (starter :where() rule loses to the container rule) | manual | post-build | Pittsburgh 2026-12-19 2026-12-19 | 0 |
 
 ## interaction (43)
