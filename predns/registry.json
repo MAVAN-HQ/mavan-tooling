@@ -1084,6 +1084,11 @@
     "client": "Enlightened",
     "date": "2026-12-19",
     "note": "/cart/ and /my-account/ (noindex) listed by @astrojs/sitemap; PD-019 had passed via its coveredBy gate (Glow tooling gap 1); Glow sitemap-canonical.cjs in the build; lesson E44"
+   },
+   {
+    "client": "Pittsburgh 2026-12-16",
+    "date": "2026-12-19",
+    "note": "sitemap listed 6 noindex pages (cart, my-account, thank-you); filter by the page's robots meta"
    }
   ],
   "check": "No URL in the sitemap belongs to a page whose built HTML is noindex.",
@@ -14876,7 +14881,13 @@
    "client": "Zare Cosmetic Surgery",
    "date": "2026-12-06"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-19",
+    "note": "a click-to-load facade that keeps live's iframe tag keeps live's missing title too: add one when absent"
+   }
+  ],
   "auto": {
    "kind": "dist-forbid",
    "regex": "<iframe(?![^>]*\\stitle=)[^>]*>",
@@ -17604,6 +17615,11 @@
     "client": "Enlightened",
     "date": "2026-12-19",
     "note": "about-us #physician (Dr. Kutner, no address) + town page #physician areaServed node; cleanup jsonldBusinessNap ported; lesson E38"
+   },
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-19",
+    "note": "about-page Physician node with name but no address (inherited); Glow jsonldBusinessNap fixed it"
    }
   ],
   "manual": {
@@ -17699,7 +17715,13 @@
    "client": "Glow",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-19",
+    "note": "our own Julia-R1 post-content rule ([style*=width]{max-width:100%!important;height:auto}) hit the Instagram blockquote/iframe: 856x152 vs live 540x746 on 32 posts; a CSS fix for one audit row needs an embed-size re-measure"
+   }
+  ],
   "manual": {
    "step": "Measure every Instagram embed width on live vs build at 1440 and 320 (each scrolled into view).",
    "evidence": "note what was verified"
@@ -17770,6 +17792,11 @@
     "client": "Enlightened",
     "date": "2026-12-19",
     "note": "Broader than the logo: header MENU button 'Open menu', an icon-only lightbox link 'Play video', and icon-box icon links (dropped entirely: the Instagram icons were not links). enlightened-parity _tools/aria-label-parity.cjs compares every live <a aria-label> per page (selftest); lesson E39"
+   },
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-19",
+    "note": "icon widget links (header Call / Search) lost aria-label: extractor kept href only; the accessible name fell back to another link's text"
    }
   ],
   "manual": {
@@ -17859,6 +17886,131 @@
   "manual": {
    "step": "grep live raw for schedule_end_date; for each, confirm data-gp-until on the built popup and that open() checks it (set the clock past it in DevTools: no popup).",
    "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-499",
+  "title": "Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows)",
+  "class": "redirects",
+  "severity": "blocker",
+  "symptom": "Julia R1: 255 of 723 old URLs 404 on staging while live 301s them; the redirect gate said 557/557",
+  "cause": "old-URL inventory built from the crawl + internal links only: no Search Console export, Wayback dump or SEO/Dev Handoff sheet; archive families assumed from another site",
+  "fix": "feed every source into the inventory (GSC pages export, Wayback CDX, the auditor's/SEO redirect sheets), record each on live, and probe each WordPress archive family (category, tag, author, dates, product-category, product-tag, /to/) on live with made-up paths before writing wildcards",
+  "check": "inventory sources listed; at least one of GSC export / Wayback / SEO sheet present",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-16",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "List the sources of the old-URL inventory (redirects.cjs --inventory output). Fail if it has none of: a GSC pages export, a Wayback CDX dump, the auditor's or SEO team's redirect sheet. Probe each archive family on live with a made-up path and confirm the build answers the same.",
+   "evidence": "source counts + the family probes"
+  }
+ },
+ {
+  "id": "PD-500",
+  "title": "Mega-menu panel narrower than live or category hover dead (translator dropped container rules; ported script looks for renamed classes)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Services/Conditions mega menus opened 400-490px at the item (live full width); hovering a category never switched the treatment list",
+  "cause": "CSS translator dropped selectors with .e-con-full / .e-child (its .e-con drop check matched them); live's header script queried .elementor-icon-list-item, which the build renames",
+  "fix": "map container type classes before dropping (.e-con-full -> full-width container, .e-child -> nested container); swap renamed classes inside ported live scripts",
+  "check": "per mega menu, live vs build",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-16",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "At 1440 open each mega menu on live and on the build: panel left/width/height equal within 2px; hover each category and confirm the visible list switches as on live.",
+   "evidence": "panel boxes + the hovered list per category"
+  }
+ },
+ {
+  "id": "PD-501",
+  "title": "Ported live script queries a class the build renames (script runs, finds nothing, feature silently dead)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "mega-menu category hover did nothing on every page; no error in the console",
+  "cause": "live's HTML-widget script uses Elementor class names (.elementor-icon-list-item) that the generated markup prints differently (.ili)",
+  "fix": "for every ported live script, list each class/id it queries and confirm dist has it; swap to the build's class where renamed",
+  "check": "every selector in a ported script matches an element on its page",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-16",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "For each ported live script (inline-scripts inventory), run each querySelector/querySelectorAll selector it uses on a page where it runs; every selector must match at least one element, as on live.",
+   "evidence": "script id, selectors, matches"
+  }
+ },
+ {
+  "id": "PD-502",
+  "title": "Element carries the same attribute twice (the captured one, first, wins over the build's own)",
+  "class": "build-hygiene",
+  "severity": "high",
+  "symptom": "4 blog posts had no desktop menu: the nav carried data-layout=\"dropdown\" (captured phone state) then data-layout=\"horizontal\"",
+  "cause": "a renderer spread captured attributes before its own; in HTML the first of two duplicate attributes wins",
+  "fix": "renderers drop captured attributes they set themselves, or spread them after",
+  "check": "no tag in dist has the same attribute twice",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-16",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "<[a-zA-Z][^<>]*?\\s(data-[a-z-]+|aria-[a-z]+|role|href|target|class|id)=\"[^\"]*\"[^<>]*?\\s\\1=\"",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<nav class=\"e-n-menu\" data-layout=\"dropdown\" data-layout=\"horizontal\">",
+   "pass": "<nav class=\"e-n-menu\" data-layout=\"horizontal\" data-touch-mode=\"false\">"
+  }
+ },
+ {
+  "id": "PD-503",
+  "title": "Live content changed after the capture (client edits live while the build waits for DNS)",
+  "class": "content",
+  "severity": "high",
+  "symptom": "live renamed a treatment (menus on 390 pages, 5 pages' copy, page URL with a 301) and removed a footer icon after the capture; the build still showed the old name",
+  "cause": "the capture is a snapshot; nothing re-checks live's text between audit rounds and DNS",
+  "fix": "run the live-drift text compare (header / main / footer per page) before each audit round and on DNS day; re-crawl the drifted pages, record new redirects, follow shared header/footer changes",
+  "check": "live-drift report dated within a day of DNS, every drifted page re-crawled or explained",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-19",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the text drift compare over every page (header/main/footer) within a day of DNS. Every changed page is re-crawled or explained (random product lists); every live 301 that is new since the capture is recorded and redirected.",
+   "evidence": "drift report date + the re-crawled pages"
+  }
+ },
+ {
+  "id": "PD-504",
+  "title": "Open accordion panel border drawn in the wrong colour (starter :where() rule loses to the container rule)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "open accordion panels on 113 pages had a black 1px line, live #D5D8DC",
+  "cause": "the accordion panel border rule sat inside :where() (0 weight); the generic container rule border-color: var(--border-color) (unset -> currentColor) won",
+  "fix": "accordion panel border rule at live's weight (.gacc .gacc__i>.gacc__a); per-widget rules still win",
+  "check": "open panel border colour/width live vs build",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "Pittsburgh 2026-12-19",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On one accordion page, open the first item on live and on the build: the open panel's border width, style and colour equal.",
+   "evidence": "computed border of the open panel, live vs build"
   }
  }
 ]

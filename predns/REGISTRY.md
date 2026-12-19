@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-19. 500 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-19. 506 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -36,7 +36,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-015 | high | Legacy robots.txt AI-crawler allow-list not carried over | manual | post-build | NovaGen 2026-09-20 | 2 |
 | PD-016 | high | Legacy Yoast robots meta and og:type/og:locale defaults not matched | manual | post-build | ReWind 2026-09-20 | 2 |
 | PD-018 | high | Multi-line headings built from spans run together in textContent | auto dist-forbid | post-build | Unison Pro-Youth 2026-09-27 | 0 |
-| PD-019 | high | noindex pages still listed in the sitemap | gate PD-GATE-3 | post-build | Unison Pro-Youth 2026-09-27 | 3 |
+| PD-019 | high | noindex pages still listed in the sitemap | gate PD-GATE-3 | post-build | Unison Pro-Youth 2026-09-27 | 4 |
 | PD-020 | high | og:image / twitter:image / JSON-LD image emitted as [object Object] or undefined | auto dist-forbid | post-build | template-1-demo 2026-08-19 | 0 |
 | PD-021 | high | og:image forced onto every page or not matching the live per-page image | manual | post-build | Balance Aesthetic & Wellness 2026-09-17 | 6 |
 | PD-026 | high | Relative or non-https canonical, og:url or og:image | auto dist-forbid | post-build | Balance Aesthetic & Wellness 2026-09-17 | 1 |
@@ -62,7 +62,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-442 | medium | H1 ends with the site-name tail of the title tag (" / Brand"): a title tag printed as the heading | auto gate | post-build | MyDental 2026-12-11 | 0 |
 | PD-488 | medium | Archive/blog list H1 prints the whole document title (H1 identical to <title>, brand tail included) | manual | post-build | Glow 2026-12-19 | 0 |
 
-## content (79)
+## content (80)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -116,6 +116,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-422 | high | Copy that the original site's own script moves into a widget is lost on the rebuild | manual | post-build | Iorio 2026-12-09 | 0 |
 | PD-446 | high | External CTA link ends somewhere else (retired booking vendor now shows its own sales site) | manual | post-build | MyDental 2026-12-11 | 0 |
 | PD-463 | high | Elements live serves with an empty Elementor id (data-id="") dropped by the generator, with live's CSS on the bare .elementor-element- class | auto gate | post-build | NewEra 2026-12-12 | 2 |
+| PD-503 | high | Live content changed after the capture (client edits live while the build waits for DNS) | manual | post-build | Pittsburgh 2026-12-19 2026-12-19 | 0 |
 | PD-041 | medium | Address text is not a map link in contact panel and footer | manual | live | NovaGen 2026-09-19 | 0 |
 | PD-042 | medium | Admin or session query strings in outbound links | auto dist-forbid | post-build | My Wellness Studio 2026-09-08 | 0 |
 | PD-054 | medium | Cost or financing information missing on highest-value service pages | manual | live | Beyond The Needle 2026-09-16 | 1 |
@@ -146,7 +147,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-454 | medium | Icon contradicts its link (phone icon on a gallery link) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-481 | medium | Same Instagram post embedded twice on a page (the capture kept the original blockquote beside the rebuilt one) | auto dist-forbid | post-build | NewEra 2026-12-13 | 0 |
 
-## redirects (13)
+## redirects (14)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -157,6 +158,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-112 | blocker | No branded custom 404 page | gate PD-GATE-1 | post-build | NewEra 2026-09-20 | 2 |
 | PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 13 |
 | PD-115 | blocker | Trailing-slash convention differs from the live site | auto dist-forbid + manual | post-build | MAVAN-website 2026-09-10 | 5 |
+| PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-116 | high | Weak redirect targets: temporary 302s, redirects to unbuilt pages, inconsistent www handling | manual | live | MyDentalTouch 2026-09-14 | 3 |
 | PD-418 | high | Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404 | manual | post-build | MyWellness 2026-12-09 | 0 |
 | PD-108 | medium | Case-variant legacy URLs 404 on Vercel | manual | live | Zare Cosmetic Surgery 2026-10-08 | 1 |
@@ -285,7 +287,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-457 | medium | Background/hero video too low in bitrate for its size (grainy) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-471 | medium | Zero-byte file in the build (an upload live serves as an empty 200 saved as an image) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
 
-## layout-visual (82)
+## layout-visual (84)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -341,6 +343,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-476 | high | Entrance animation plays on a device where live turns it off (per-device animation 'none' ignored) | auto gate | post-build | Glow 2026-12-13 | 0 |
 | PD-478 | high | Page links an Elementor post-<id>.css the capture lacks (a page added after the CSS fetch builds unstyled) | auto gate | post-build | Glow 2026-12-13 | 0 |
 | PD-479 | high | Body classes live's CSS keys rules on are dropped (page-<slug>, wp-embed-responsive): every rule scoped to them is inert | auto gate | post-build | Dr. Chow 2026-12-13 | 0 |
+| PD-500 | high | Mega-menu panel narrower than live or category hover dead (translator dropped container rules; ported script looks for renamed classes) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-201 | medium | Form inputs under 16px trigger iOS auto-zoom on focus | manual | post-build | Reddy 2026-10-31 | 0 |
@@ -368,11 +371,12 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-477 | medium | Nested-tab titles lose live's icon or inner markup (title read as plain text) | auto gate | post-build | Glow 2026-12-13 | 1 |
 | PD-489 | medium | Inline reCAPTCHA v3 row dropped from a ported form (everything below it sits higher than live) | manual | post-build | Glow 2026-12-19 | 0 |
 | PD-490 | medium | Ported YouTube iframe stand-in ignores a fixed numeric height (Shorts boxes shorter than live) | manual | post-build | Glow 2026-12-19 | 0 |
-| PD-491 | medium | Instagram embeds wider than live (embed max-width lost) | manual | post-build | Glow 2026-12-19 | 0 |
+| PD-491 | medium | Instagram embeds wider than live (embed max-width lost) | manual | post-build | Glow 2026-12-19 | 1 |
 | PD-492 | medium | Icon-list extractor turns nested list items into extra empty link items (list taller than live) | manual | post-build | Glow 2026-12-19 | 0 |
 | PD-495 | medium | Widget stylesheet that live loads only on some pages ported onto every page | manual | post-build | Enlightened 2026-12-19 | 0 |
+| PD-504 | medium | Open accordion panel border drawn in the wrong colour (starter :where() rule loses to the container rule) | manual | post-build | Pittsburgh 2026-12-19 2026-12-19 | 0 |
 
-## interaction (42)
+## interaction (43)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -404,6 +408,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-451 | high | Menu #links whose section is not on the page (hidden or visible) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-464 | high | Served html-widget script needs jQuery on a page that loads none (throws on the static site) | auto gate | post-build | NewEra 2026-12-12 | 1 |
 | PD-472 | high | Link to a #fragment whose target id is not on the built page (element ids dropped by the generator) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
+| PD-501 | high | Ported live script queries a class the build renames (script runs, finds nothing, feature silently dead) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-236 | medium | Background hero video via YouTube iframe (play icon flash, IFrame API loop, wrong source channel, CSP) | manual | live | My Wellness Studio 2026-09-09 | 0 |
 | PD-238 | medium | Carousel loop reset depends on transitionend and never fires in hidden tabs or reduced motion | manual | post-build | Zare Cosmetic Surgery 2026-09-30 | 0 |
 | PD-242 | medium | CSS grid align-items stretch grows a closed accordion neighbour when one item opens | manual | post-build | NewEra Medical Aesthetics 2026-09-22 | 0 |
@@ -432,13 +437,13 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-269 | high | Nested opacity multiplies and drops text contrast below WCAG | manual | post-build | FAB Face & Body 2026-09-30 | 1 |
 | PD-270 | high | Page has no main landmark | auto dist-require | post-build | MAVAN-website 2026-09-10 | 3 |
 | PD-271 | high | Skip link missing or its target id does not exist | auto dist-require | post-build | Emsculpt Neo San Diego 2026-09-15 | 5 |
-| PD-378 | high | iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets) | auto dist-forbid | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
+| PD-378 | high | iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets) | auto dist-forbid | post-build | Zare Cosmetic Surgery 2026-12-06 | 1 |
 | PD-414 | high | Desktop nav dropdown reopens right after Esc (focus-to-open handler) | manual | post-build | MyWellness 2026-12-09 | 2 |
 | PD-453 | high | Popup close X invisible against its panel | auto gate | post-build | MyWellness 2026-12-11 | 1 |
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 | PD-466 | medium | Attribute value carries raw < or > (entities decoded by the HTML parser, never re-escaped) | auto dist-forbid | post-build | NewEra 2026-12-12 | 1 |
-| PD-494 | medium | Site-logo link loses its aria-label (accessible name changes from live) | manual | post-build | Glow 2026-12-19 | 1 |
+| PD-494 | medium | Site-logo link loses its aria-label (accessible name changes from live) | manual | post-build | Glow 2026-12-19 | 2 |
 
 ## performance (19)
 
@@ -464,7 +469,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-389 | medium | Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages) | manual | post-build | MyDental 2026-12-07 | 1 |
 | PD-486 | medium | Mailchimp embed stylesheet render-blocking on every page (for a popup hidden at load) | auto dist-forbid | post-build | Glow 2026-12-19 | 0 |
 
-## build-hygiene (29)
+## build-hygiene (30)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -491,6 +496,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-308 | high | Vulnerable dependencies inherited from the template | auto gate | post-build | My Wellness Studio 2026-09-08 | 1 |
 | PD-395 | high | Build pipeline hides a failed step (pipe without pipefail) and ships partially regenerated content | auto repo-forbid | post-build | MyWellness 2026-12-07 | 0 |
 | PD-455 | high | Build cache keyed on file times or never pruned (deploys slow and inconsistent) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
+| PD-502 | high | Element carries the same attribute twice (the captured one, first, wins over the build's own) | auto dist-forbid | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-286 | medium | Animation names a @keyframes that does not exist | manual | post-build | Marylebone 2026-10-30 | 1 |
 | PD-290 | medium | CSS minifier silently drops or rewrites design CSS | manual | post-build | mavan-new 2026-11-02 | 0 |
 | PD-296 | medium | Importer "Needs design" placeholders or debug routes shipped | auto dist-forbid | post-build | MyDentalTouch 2026-09-11 | 0 |
@@ -541,7 +547,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-335 | high | Structured data absent or malformed on pages | gate PD-GATE-3 | post-build | MAVAN-website 2026-09-10 | 5 |
 | PD-401 | high | Schema hasMap/sameAs Google Maps CID opens an empty map, not the practice's Google Business Profile | manual | post-build | Artistry 2026-12-08 | 0 |
 | PD-377 | medium | BreadcrumbList schema differs from the visible breadcrumb trail | manual | post-build | Marylebone 2026-11-29 | 0 |
-| PD-487 | medium | Business JSON-LD node with an @id but no name or address (validators flag LocalBusiness invalid) | auto gate + manual | post-build | Glow 2026-12-19 | 2 |
+| PD-487 | medium | Business JSON-LD node with an @id but no name or address (validators flag LocalBusiness invalid) | auto gate + manual | post-build | Glow 2026-12-19 | 3 |
 
 ## process (41)
 
