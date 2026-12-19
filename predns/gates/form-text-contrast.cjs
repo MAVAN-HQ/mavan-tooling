@@ -9,6 +9,10 @@
  * under it (the field's own, then each ancestor's, down to the first opaque one; white if none). Background images are not
  * modelled: a field over a photo is reported as WARN, not judged. Placeholders are not judged (WCAG does not require them).
  * Serves the built dist itself (never a production host).
+ * Owner-approved exceptions (Glow 2026-12-18: white on brand pink, kept as live): <site>/inventory/predns/form-contrast-known.json
+ *   { "known": [{ "form": "<form key substring, e.g. Blog Form>", "field"?: "<field name substring>", "reason": "...", "by": "Eli", "date": "YYYY-MM-DD" }] }
+ *   A matching failure is reported as KNOWN (passes); an entry without reason/by/date does not count; an entry that no
+ *   longer matches anything is reported as STALE (remove it).
  *   node form-text-contrast.cjs <site> [--base http://staging] [--min 4.5]    exit 1 on any unreadable typed text
  *   node form-text-contrast.cjs --selftest                                    proves it fails on a planted faint field
  */
@@ -80,6 +84,14 @@ async function selftest() {
     const dist = page(dir, css); const s = await serve(dist);
     try { const r = await check(s.base, formPages(dist), 4.5); ok((r.bad.length > 0) === expectBad, label); } finally { await s.close(); }
   }
+  { // a known-list entry turns the planted failure into a pass; one without by/date does not
+    const dist = page('known', 'color:#F5F2EC2E;background:rgba(255,255,255,.04)'); const site = path.dirname(dist); fs.mkdirSync(path.join(site, 'inventory', 'predns'), { recursive: true });
+    const kf = path.join(site, 'inventory', 'predns', 'form-contrast-known.json'); const me = __filename; const cp = require('child_process');
+    fs.writeFileSync(kf, JSON.stringify({ known: [{ form: 'Test Form', reason: 'kept as live', by: 'Eli', date: '2026-12-18' }] }));
+    ok(cp.spawnSync(process.execPath, [me, site], { encoding: 'utf8' }).status === 0, 'a signed known-list entry passes the planted failure as KNOWN');
+    fs.writeFileSync(kf, JSON.stringify({ known: [{ form: 'Test Form', reason: 'kept as live' }] }));
+    ok(cp.spawnSync(process.execPath, [me, site], { encoding: 'utf8' }).status === 1, 'an entry without by/date does not count');
+  }
   fs.rmSync(t, { recursive: true, force: true });
   console.log(fails ? `${fails} selftest failure(s)` : 'selftest: all ok'); process.exit(fails ? 1 : 0);
 }
@@ -92,6 +104,12 @@ async function selftest() {
   if (!list.size) { console.log('form-text-contrast: no forms in dist (PASS)'); return; }
   const srv = opt('base') ? { base: opt('base').replace(/\/$/, ''), close: async () => {} } : await serve(dist);
   let r; try { r = await check(srv.base, list, Number(opt('min', 4.5))); } finally { await srv.close(); }
+  const kf = path.join(site, 'inventory', 'predns', 'form-contrast-known.json');
+  const known = fs.existsSync(kf) ? (JSON.parse(fs.readFileSync(kf, 'utf8')).known || []) : [];
+  const used = new Set(); const kept = [];
+  r.bad = r.bad.filter((line) => { const k = known.findIndex((e) => e.form && e.reason && e.by && e.date && line.includes(e.form) && (!e.field || line.includes('field ' ) && line.includes(e.field))); if (k < 0) return true; used.add(k); kept.push(line + `  [${known[k].reason}; ${known[k].by} ${known[k].date}]`); return false; });
+  for (const x of kept) console.log('  KNOWN ' + x);
+  known.forEach((e, i) => { if (!(e.reason && e.by && e.date)) console.log(`  IGNORED known entry ${i} (needs reason, by and date): ${JSON.stringify(e)}`); else if (!used.has(i)) console.log(`  STALE known entry ${i} matches nothing now, remove it: ${e.form}${e.field ? ' / ' + e.field : ''}`); });
   for (const w of r.warn) console.log('  WARN ' + w);
   if (r.bad.length) { console.log(`form-text-contrast: FAIL, ${r.bad.length} field(s) where typed text is unreadable (< ${opt('min', 4.5)}:1):`); for (const x of r.bad) console.log('  ' + x); process.exit(1); }
   console.log(`form-text-contrast: PASS (${list.size} distinct form(s), ${r.okList.length} field(s) readable)`);
