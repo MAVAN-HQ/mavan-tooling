@@ -347,6 +347,11 @@
    {
     "client": "Amy Chow",
     "date": "2026-11-05"
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow 2026-12-18: 23 empty /blog/service/<name>/ category archives, in live's sitemap, linked from nowhere (Semrush \"orphaned pages in sitemaps\"). Owner chose to retire them: removePage + 301 to the matching service page + redirectKnownDiff entry so the redirects gate accepts the deliberate change (G70). Ask the owner before DNS rather than after Semrush."
    }
   ],
   "check": "Every built route has at least one inbound internal link or a documented reason.",
@@ -1069,6 +1074,11 @@
     "client": "MyDental",
     "date": "2026-12-09",
     "note": "Paginated archive pages whose canonical points at page 1 were listed in the sitemap. The sitemap must list only self-canonical pages, not only non-noindex ones."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow 2026-12-18: 41 sitemap URLs (37 /before-and-after/N/ canonical to page 1, 2 archives canonical elsewhere, 2 noindex landing pages) went through the pre-DNS pass as PASS, because PD-019 is coveredBy PD-GATE-3 and launch-audit.mjs rates \"noindex pages listed in the sitemap\" MED (the gate fails on HIGH only) and never checks canonical-elsewhere. Found by Semrush after DNS. Tighten: a real gate (Glow _tools/sitemap-canonical.cjs --check: every sitemap URL built, indexable, self-canonical; selftest included) or raise those launch-audit findings to HIGH and add the canonical test."
    }
   ],
   "check": "No URL in the sitemap belongs to a page whose built HTML is noindex.",
@@ -5195,6 +5205,11 @@
     "client": "Dr. Chow",
     "date": "2026-12-13",
     "note": "C51: port-kit dropped every kit selector with .elementor, incl. .elementor-kit-N .elementor-field-textual (what styles a textarea): the textarea was transparent with dark text. starter keeps .elementor-field-* selectors."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow G53: every lead form's hidden utm_* and first/last page fields went out EMPTY: live's inline UTM script reads fields by a selector the port no longer matched; fixed by querying form [name=\"form_fields[<name>]\"]. Probe: fill the page with ?utm_source=x and read the hidden inputs before submit."
    }
   ],
   "check": "Each form's field names, types, required flags, hidden fields, consent checkboxes, labels and button label match the live form per page type.",
@@ -7454,6 +7469,11 @@
     "client": "Glow",
     "date": "2026-12-13",
     "note": "G33: portrait (Shorts) facade covers showed YouTube's 120x90 grey placeholder (oardefault.jpg answers 404 WITH an image, so onerror never fired). starter: portrait boxes use hq720.jpg cropped to cover."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow G58: landscape YouTube click-to-play covers used hqdefault (480px) drawn at 586-668px; use hq720 when the box is wider than 480 device px (all ids answered 200)."
    }
   ],
   "check": "At 375/768/1920 every image loads a file at least as wide as drawn width times DPR.",
@@ -11510,7 +11530,13 @@
    "client": "Dr. Chow Rejuvenation",
    "date": "2026-10-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow G57: /fonts/*.woff2 served max-age=0; only /_astro/ had the immutable header. vercel-base: add /fonts/(.*) public, max-age=31536000, immutable."
+   }
+  ],
   "check": "A hashed asset and a font on the staging URL return Cache-Control max-age of at least 31536000.",
   "auto": null,
   "coveredBy": null,
@@ -15377,7 +15403,13 @@
    "client": "Zare",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow G59: live's media library (wp-json/wp/v2/media?mime_type=application/pdf) held 2 PDFs linked from no page (likely in the opt-in Zaps' emails); fetch-docs only collects linked PDFs. Copied to /docs/ + 301 from the old upload URLs."
+   }
+  ],
   "manual": {
    "step": "List every form whose success message or popup promises a file/item. For each, record the URL the visitor actually receives (from the automation owner or a test email). Every URL on the client's own domain must resolve on the BUILD (dist or vercel.json redirect), not only on the old site",
    "evidence": "per form: promised item, who sends it, the exact URL, and the dist path or redirect that serves it after DNS"
@@ -16710,7 +16742,13 @@
    "client": "MyWellness",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow 2026-12-17: GoDaddy Website Security (Sucuri) owned the apex A (192.124.249.54, server Sucuri/Cloudproxy, X-Sucuri-ID 11002); recorded as FOR-ELI E16; Eli switched it off before the cutover (plan kept)."
+   }
+  ],
   "coveredBy": null
  },
  {
@@ -16758,7 +16796,13 @@
    "client": "MyWellness",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Glow",
+    "date": "2026-12-19",
+    "note": "Glow 2026-12-18: right after the switch the office router (192.168.50.1) still answered the old Sucuri IP with TTL 3209 s; lowering the record TTL to 600 then does not shorten what is already cached. Lower the TTL a day BEFORE cutover; test from mobile data or after the cache expires; post-DNS checks run through public DNS (node preload resolving the domain via 8.8.8.8, curl --resolve, Chromium --host-resolver-rules)."
+   }
+  ],
   "coveredBy": null
  },
  {
@@ -17466,6 +17510,232 @@
    "cmd": "node predns/gates/form-text-contrast.cjs \"{{site}}\"",
    "cwd": "tooling",
    "timeoutSec": 300
+  }
+ },
+ {
+  "id": "PD-485",
+  "title": "Bitmap inlined as base64 inside an inline SVG (logo files that are PNGs wrapped in <svg>)",
+  "class": "performance",
+  "severity": "high",
+  "symptom": "Home HTML 424 KiB over the wire; mobile PSI 85 with FCP = LCP 3.3 s on the real domain. 520 KB of base64 PNG sat in the document before the hero.",
+  "cause": "Elementor sites upload logos as .svg files that only wrap a PNG (<svg><image href=\"data:image/png;base64,...\">). Inlining the SVG (as live does, and svg-dedupe still writes once) puts the bitmap in the HTML, and base64 barely compresses.",
+  "fix": "Post-build: write each embedded bitmap >= 2 KB base64 to /_astro/svgimg-<sha>.<ext> (immutable cache) and point the <image> at it; same bytes, pixel-identical (Glow _tools/perf-postbuild.cjs, G67). Home 87 -> 99/100.",
+  "check": "No page has an <image> whose href is a base64 bitmap of 2 KB or more.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "<image\\b[^>]*\\bhref=\"data:image\\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+\\/=\\s]{2048}",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<svg><image width=\"10\" height=\"10\" xlink:href=\"data:image/png;base64,iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo iVBORw0KGgo \"/></svg>",
+   "pass": "<svg><image width=\"10\" height=\"10\" xlink:href=\"/_astro/svgimg-1.png\"/></svg>"
+  }
+ },
+ {
+  "id": "PD-486",
+  "title": "Mailchimp embed stylesheet render-blocking on every page (for a popup hidden at load)",
+  "class": "performance",
+  "severity": "medium",
+  "symptom": "PSI render-blocking requests: cdn-images.mailchimp.com/embedcode/classic-*.css (third party, about 290 ms on mobile) on every page.",
+  "cause": "The Mailchimp embed code pasted in an Elementor popup carries a plain <link rel=stylesheet>; ported as-is it blocks first paint site-wide though the subscribe popup only opens on a click.",
+  "fix": "Load it non-blocking: media=\"print\" onload=\"this.media='all'\" plus a <noscript> copy (Glow perf-postbuild.cjs). Popup opens styled.",
+  "check": "No Mailchimp embed stylesheet link without a media attribute outside <noscript>.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "(?<!<noscript>)<link\\b(?=[^>]*mailchimp\\.com\\/embedcode\\/[^\"]*\\.css)(?![^>]*\\bmedia=)[^>]*>",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<link href=\"//cdn-images.mailchimp.com/embedcode/classic-061523.css\" rel=\"stylesheet\" type=\"text/css\">",
+   "pass": "<link href=\"//cdn-images.mailchimp.com/embedcode/classic-061523.css\" rel=\"stylesheet\" type=\"text/css\" media=\"print\" onload=\"this.media='all'\"><noscript><link href=\"//cdn-images.mailchimp.com/embedcode/classic-061523.css\" rel=\"stylesheet\" type=\"text/css\"></noscript>"
+  }
+ },
+ {
+  "id": "PD-487",
+  "title": "Business JSON-LD node with an @id but no name or address (validators flag LocalBusiness invalid)",
+  "class": "schema-structured-data",
+  "severity": "medium",
+  "symptom": "Semrush \"structured data items invalid\": LocalBusiness name and address required, on the 5 area pages.",
+  "cause": "Live (Rank Math/Yoast custom schema) adds a #business node that only carries areaServed; the full business is another node with the same @id. Validators check each node on its own. Inherited.",
+  "fix": "Cleanup rule type jsonldBusinessNap (Glow _tools/cleanup.cjs): any LocalBusiness/MedicalBusiness/... node with an @id and no name/address gets both from src/data/nap.json (42 nodes on Glow, all the practice's own @id).",
+  "check": "Every business-typed JSON-LD node has name and address.",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run Google Rich Results Test (or Semrush Site Audit) on one area/location page and one service page; no LocalBusiness/MedicalBusiness item reports a missing name or address.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-488",
+  "title": "Archive/blog list H1 prints the whole document title (H1 identical to <title>, brand tail included)",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Semrush \"duplicate H1 and title tags\" on /blog/ and /blog/page/2..N/: H1 \"Blog - Page 2 of 11 - Glow Medical Aesthetics\".",
+  "cause": "Elementor's theme-archive-title widget renders the document title as the H1. Same on live (inherited).",
+  "fix": "Cleanup rule type archiveTitle {re, to} rewrites only that widget's text (Glow: \"Blog\" / \"Blog - Page N\", Eli 2026-12-18); <title> unchanged. Visible text: needs the owner's OK (headings stay as live by default).",
+  "check": "No list page has an H1 equal to its <title>.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On /blog/ and one /blog/page/N/ compare the H1 text with <title>; if equal, propose the archiveTitle rule to the owner.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-489",
+  "title": "Inline reCAPTCHA v3 row dropped from a ported form (everything below it sits higher than live)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "random-20 on staging: nearly every page 85-90px shorter than live (44px at 1440): the footer form's submit button and everything below it sat higher.",
+  "cause": "Live's v3 badge set to \"inline\" keeps a 60px row (+ the group gap) above the submit button; the form extractor dropped every recaptcha_v3 field.",
+  "fix": "Keep a v3 field whose group has recaptcha_v3-inline as an empty 60px row (nothing loads); Glow G48, starter-backport.patch 2026-12-16.",
+  "check": "Form heights equal live where live has an inline v3 row.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [
+   "forms"
+  ],
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On live, find .elementor-field-type-recaptcha_v3 with height > 0 inside a form; on the build the same form is the same height (random-20 page heights within 6px).",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-490",
+  "title": "Ported YouTube iframe stand-in ignores a fixed numeric height (Shorts boxes shorter than live)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "YouTube Shorts in HTML widgets 400x711 / 350x622 on the build vs 400x887 / 350x887 on live; the real iframe jumped to 887 on click.",
+  "cause": "The click-to-play stand-in turned width/height attributes into an aspect ratio; a numeric height attribute is a fixed height in the browser (the iframe narrows to its column but keeps the height). The <button> stand-in also took the kit's generic button padding/border.",
+  "fix": "Numeric height -> fixed px height with max-width:100%; aspect-ratio only for non-numeric heights; reset button padding/border on .gyt--embed (Glow G49, cleanup ytFacade).",
+  "check": "Every YouTube box has live's size at 1440 and 390.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Measure each YouTube embed box on live (YouTube allowed) vs the build at 1440 and 390; equal within 2px, and equal after a click.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-491",
+  "title": "Instagram embeds wider than live (embed max-width lost)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "Instagram embeds in 2 blog posts 856px wide at 1440 where live's are 540.",
+  "cause": "Instagram's embed.js sizes the blockquote/iframe to max 540px; the ported markup lost the max-width when the iframe was carried already rendered.",
+  "fix": "Cap the Instagram iframe at 540px (max-width:100% for phones); Glow G51.",
+  "check": "Instagram embed width equals live at 1440 and stays within the screen at 320.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Measure every Instagram embed width on live vs build at 1440 and 320 (each scrolled into view).",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-492",
+  "title": "Icon-list extractor turns nested list items into extra empty link items (list taller than live)",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "/medical-spa-laser-treatment-in-tulsa-ok/ list 130px taller than live: 4 empty link-only items.",
+  "cause": "The icon-list extractor walked nested <li> items as top-level items.",
+  "fix": "Skip nested items in the icon-list extractor (Glow G52, ef0cd88).",
+  "check": "Icon-list item counts equal live.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "For each icon list on a sample page, count visible items with text on live vs build; no empty items on the build.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-493",
+  "title": "Same-site forms email different inboxes (per-form To/From/Reply-To not carried)",
+  "class": "forms",
+  "severity": "high",
+  "symptom": "Glow: footer and landing-page forms email the clinic's Gmail, the other forms info@; From and Reply-To differ per form (one landing form sends no Reply-To).",
+  "cause": "The build had one site-wide emailTo/emailFrom; Elementor sets the Email action per form widget.",
+  "fix": "forms.perForm { [form name]: { to, from, replyTo } } read in api/_lib/email.js; Reply-To falls back to the form's input[type=email] when no field is named \"email\" (Glow G54, G55).",
+  "check": "Each form's To/From/Reply-To equals its Elementor Email action.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "requires": [
+   "forms"
+  ],
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "In wp-admin open every form widget (popups and templates too) > Actions After Submit > Email: record To, From, Reply-To, subject per form; compare with the build's forms config, then one test lead per distinct route after DNS.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-494",
+  "title": "Site-logo link loses its aria-label (accessible name changes from live)",
+  "class": "a11y",
+  "severity": "medium",
+  "symptom": "Header/footer link lists equal live on 15 templates except the logo link: live aria-label \"<Site> - Home\", build none (name falls back to the img alt).",
+  "cause": "Elementor's theme-site-logo widget puts aria-label on the <a>; the extractor keeps the img alt only.",
+  "fix": "Carry the link's aria-label in the site-logo widget (Glow G64, deferred to the next build).",
+  "check": "The logo link's accessible name equals live's.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Glow",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Compare header/footer link lists (text or aria-label + href) live vs build on one page per template.",
+   "evidence": "note what was verified"
   }
  }
 ]
