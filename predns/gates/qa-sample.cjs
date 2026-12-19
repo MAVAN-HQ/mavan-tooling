@@ -22,5 +22,7 @@ const out = path.join(site, 'inventory', 'predns', 'qa'); fs.mkdirSync(out, { re
 fs.writeFileSync(path.join(out, 'sample.txt'), `# ${list.length} of ${pages.length} pages scanned (${groups.size} structural groups). Unscanned pages are NOT verified by this gate.\n` + list.join('\n') + '\n');
 console.log(`QA sample: ${list.length} of ${pages.length} pages in ${groups.size} groups`);
 const qa = path.resolve(__dirname, '..', '..', 'qa', 'run.cjs');
-const r = cp.spawnSync('node', [qa, '--dist', dist, '--paths', list.join(','), '--out', out, ...(opt('viewports') ? ['--viewports', opt('viewports')] : [])], { stdio: 'inherit' });
+// approved exceptions: <site>/inventory/predns/qa-suppressions.json  { "suppress": [{ "rule", "component"?, "selector"?, "reason" }] }; every one needs a reason (the engine refuses a suppression without one)
+const supp = path.join(site, 'inventory', 'predns', 'qa-suppressions.json');
+const r = cp.spawnSync('node', [qa, '--dist', dist, '--paths', list.join(','), '--out', out, ...(opt('viewports') ? ['--viewports', opt('viewports')] : []), ...(fs.existsSync(supp) ? ['--config', supp] : [])], { stdio: 'inherit' });
 process.exit(r.status === null ? 2 : r.status);

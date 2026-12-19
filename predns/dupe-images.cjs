@@ -4,7 +4,7 @@
 // Reports each page with a repeated photo, the two places it appears (section ids/headings) and how far apart they are, nearest pairs first. Exit 1 if any are found.
 const fs = require('fs'), path = require('path'); const { createRequire } = require('module');
 const repo = path.resolve(process.argv[2]); const chrome = process.argv.includes('--include-chrome');
-const rq = (m) => { for (const base of [repo + '/', 'D:/Claude Code Projects/Artis/']) { try { return createRequire(base)(m); } catch { /* next */ } } throw new Error('cannot resolve ' + m); };
+const rq = (m) => { for (const base of [repo + '/', 'D:/Claude Code Projects/Artis/', 'D:/Claude Code Projects/migration-tools/']) { try { return createRequire(base)(m); } catch { /* next */ } } throw new Error('cannot resolve ' + m); };
 const sharp = rq('sharp'), { load } = rq('cheerio'); const dist = path.join(repo, 'dist');
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p, o) : o.push(p); } return o; };
 const cache = new Map();

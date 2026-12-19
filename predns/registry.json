@@ -2886,6 +2886,11 @@
    {
     "client": "Beyond The Needle",
     "date": "2026-09-19"
+   },
+   {
+    "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 56 recurrence (MyWellness 12/8)"
    }
   ],
   "check": "A sister-brand term list finds nothing in text, image alt or filename, schema, mailto or tel links, og:site_name, review widgets or video embeds.",
@@ -4796,9 +4801,9 @@
     "date": "2026-11-05"
    },
    {
-    "client": "Artistry",
+    "client": "MyWellness",
     "date": "2026-12-09",
-    "note": "Paginated archives (/blog/<YYYY|author|category>/.../page/2/, /category/x/page/2/) 404'd: the map held only the 56 archive URLs the inventory had, live 301s the whole family to /blog/. Fixed with 2 wildcards limited to the families live redirects (bare /author/ and /YYYY/ are 404 on live: left 404). redirect-variants.cjs 56 -> 0; --simulate 334/334."
+    "note": "Julia 12/8: approved archive rule (/(blog/)?(tag|category|author|20xx)/...) existed only as per-URL rules from our inventory; 6 paginated archives from GSC 404'd. Write approved plan rules as wildcards (site.redirectWild)."
    },
    {
     "client": "MyDental",
@@ -4806,9 +4811,24 @@
     "note": "Live 301s for URLs not in the sitemap or crawl (old slugs, template pages) were missing, and planned rows from the redirect sheet were never wired. Check every URL ever known (Search Console/analytics export, old sitemaps, the sheet) against live and staging."
    },
    {
+    "client": "Artistry",
+    "date": "2026-12-09",
+    "note": "Paginated archives (/blog/<YYYY|author|category>/.../page/2/, /category/x/page/2/) 404'd: the map held only the 56 archive URLs the inventory had, live 301s the whole family to /blog/. Fixed with 2 wildcards limited to the families live redirects (bare /author/ and /YYYY/ are 404 on live: left 404). redirect-variants.cjs 56 -> 0; --simulate 334/334."
+   },
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "93 paginated archive URLs (author, category, day/month/year /page/2/) that live 301s to the blog hub 404'd: redirects written per inventory URL only. Fixed with site.redirectWild archive wildcards (tags excluded: live 404s them). Caught by MyWellness redirect-variants.cjs, not by the build's own redirect simulate (which only replays the inventory)."
+   },
+   {
     "client": "MyDental",
     "date": "2026-12-09",
     "note": "Archive families (category, tag, date) that live sends to the blog index were mapped one URL at a time, so paginated and never-recorded members 404'd (67). Probe invented members of each family on live, map the family with one pattern, and run the paginated/spelling variant check before audits."
+   },
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Capitalised forms of 3 redirect-loop URLs (live loops on them) were never given a rule; Vercel matches source paths case-sensitively, so they 404. Redirect simulation only replayed URLs live answers 200. Fix: simulate also requires every in-transit upgrade and every live-loop URL to land on a built page in one hop."
    },
    {
     "client": "Artistry",
@@ -8493,6 +8513,11 @@
     "date": "2026-09-19"
    },
    {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Elementor Gallery 'multiple' (filter bar) built with no filter bar, all galleries' tiles shown at once, settings dropped (4 cols 3:2 vs live 2 cols 1:1), and a gallery with link_to none built EMPTY (extractor read only a.e-gallery-item; tiles are div). Caught only by content-coverage (main text vs live). Check should compare per-gallery tile count, filter titles and visible count with live's rendered capture."
+   },
+   {
     "client": "NewEra",
     "date": "2026-12-13",
     "note": "N21: the Premium gallery showed 12 tiles + Load More; live shows all 82 (renderer defaulted load_more on when live's settings do not name it). N27: tiles in rows where live packs masonry (img_size masonry). starter fixes both."
@@ -9964,6 +9989,11 @@
    },
    {
     "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 65: same-page #links ignored sticky_anchor_link_offset; anchors now land at live's offset (predns-browser-evidence PD-213)"
+   },
+   {
+    "client": "MyWellness",
     "date": "2026-12-11",
     "note": "scroll-spy menu clicks landed off their sections; automatic click-and-measure now PD-450"
    }
@@ -11176,6 +11206,11 @@
     "client": "Artistry",
     "date": "2026-12-09",
     "note": "Owner name + date in a forms is:inline script comment (from parity-starter FormScript) served on every page. Tightened: gate _tools/served-names.cjs (site.cjs internalNames, selftested) in starter b4a9fcc gates.sh."
+   },
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Same starter FormScript comment, on all 324 served pages; trimmed as starter b4a9fcc, served-names gate added, 0 after rebuild."
    }
   ],
   "check": "No built page has a CSS or HTML comment naming team members.",
@@ -12869,6 +12904,11 @@
    {
     "client": "Balance Aesthetic & Wellness",
     "date": "2026-10-28"
+   },
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Yoast WebSite SearchAction (/?s=) copied verbatim into home JSON-LD; static host has no search. Removed in transit (seo.cjs, MyDental's step)."
    }
   ],
   "check": "Every aggregateRating reviewCount matches the real GBP count and no SearchAction exists without a working search.",
@@ -14685,7 +14725,13 @@
    "client": "NewEra",
    "date": "2026-11-22"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 66: scroll-spy was missing; ported Elementor Pro follow-anchors, spy-compare.cjs checks it"
+   }
+  ],
   "manual": {
    "step": "Run predns/spy-check.cjs on one page per template with a jump bar or on-this-page list, at 1440 and 390, and confirm wrong=0 and clicks=[].",
    "evidence": "The spy-check output lines for each page and width."
@@ -15002,6 +15048,11 @@
     "client": "Artistry",
     "date": "2026-12-08",
     "note": "Raw crawl at PK_PAUSE 2500 was fine; a RENDERED probe tripped 429 on page 6: each render pulls ~30 own-host assets, so pace renders by host requests (>=20s apart or <=4/min), stop at first 429"
+   },
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "The starter's image fetcher sends up to 3 requests at once with no pacing helper (pace.cjs is not in the starter, though live-drift.cjs requires it). Syncing a build's paced fetcher to the starter copy dropped its pacing without notice. Check: every tool that requests the original goes through pace()."
    }
   ],
   "manual": {
@@ -15346,7 +15397,13 @@
    "client": "parity build",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 67: Typeform embeds had no reserved height (CLS); typeform-reserve.cjs reserves each embed's own height"
+   }
+  ],
   "manual": {
    "step": "parity-kit launch gate 'visual' reports no FAULT cls (narrowest and widest width, threshold 0.1); PageSpeed on the deployed page shows CLS <= 0.1",
    "evidence": "the gate's cls result and the deployed PageSpeed CLS for each page with a vendor embed"
@@ -15407,6 +15464,11 @@
    "date": "2026-12-08"
   },
   "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 64: dropdown caret, icon classes and icon-list margin differed from live; icon-sizes.cjs now measures every icon vs live"
+   },
    {
     "client": "MyWellness",
     "date": "2026-12-11",
@@ -15512,10 +15574,37 @@
    "client": "MyWellness",
    "date": "2026-12-08"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "MyWellness",
+    "date": "2026-12-08",
+    "note": "LESSONS 69: alignleft/alignright stripped from post HTML (3 posts lost floats; broken images collapsed); clean() keeps align*"
+   }
+  ],
   "manual": {
    "step": "Run the overflow sweep at 320; for each table compare width and table-layout with live",
    "evidence": "sweep @320, table widths"
+  }
+ },
+ {
+  "id": "PD-412",
+  "title": "Live site edited after the capture: the clone ships an old version of a page (stale hero, headings, schema)",
+  "class": "content",
+  "severity": "high",
+  "symptom": "Staging home showed a grey box over the hero: live had swapped its YouTube background for a hosted mp4 the same day; headings and schema had also changed on live",
+  "cause": "captures are a snapshot; nothing compared them with live again before the audits/DNS",
+  "fix": "re-capture each changed page (raw + rendered + page CSS), regen, build; renderers fail loudly on an unknown media kind",
+  "check": "drift check against live",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-08"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the drift check (MyWellness: node _tools/drift.cjs): fetch every live URL politely, compare its Elementor document (data-id, settings, tags, text, media src) and article:modified_time with the capture; re-capture every CHANGED page. Do it right before each audit, before each staging push during audits, and before DNS",
+   "evidence": "drift.json tally with 0 CHANGED, and the date it ran"
   }
  },
  {
@@ -15549,6 +15638,59 @@
    "cmd": "node predns/gates/parity-dist.cjs \"{{site}}\" --check coverage",
    "cwd": "tooling",
    "timeoutSec": 900
+  }
+ },
+ {
+  "id": "PD-414",
+  "title": "Desktop nav dropdown reopens right after Esc (focus-to-open handler)",
+  "class": "a11y",
+  "severity": "high",
+  "symptom": "Keyboard user presses Esc in an open desktop dropdown: it stays open (or flickers closed and reopens); outer menus may close too",
+  "cause": "The Esc handler closes the panel then calls parentLink.focus(); focus() fires focusin synchronously and the focusin->open() handler reopens it; keydown also bubbles to the outer li",
+  "fix": "Skip open() while refocusing after Esc (flag), act only when this panel is open, stopPropagation",
+  "check": "Interactive pass: Tab into a dropdown, press Esc: panel hidden, aria-expanded=false, focus on the parent link; Tab back in reopens",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [
+   {
+    "client": "MyDental",
+    "date": "2026-12-09",
+    "note": "Recurred on a sister build from the same generator: Tab into an open panel then Esc reopened it on every menu. The site gates pressed Esc only with focus on the parent link; test from inside the panel and once per nested level."
+   },
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "Mega menu opened its panel on keyboard focus (title or dropdown button), unlike live: Tab walked every submenu link, and Enter, which opens on live, toggled the panel closed. The kit Escape check required Tab to open the menu, so it encoded the wrong behaviour and passed. Fix: no open-on-focus, Enter on the dropdown button opens; the kit check opens via the item's own aria-expanded control when focus alone doesn't. Found by tracing the Tab order on ours and live."
+   }
+  ],
+  "manual": {
+   "step": "At 1440 Tab into each top-level dropdown, press Esc, confirm it stays closed with focus on its parent link",
+   "evidence": "per dropdown: afterEsc display/aria-expanded + activeElement"
+  }
+ },
+ {
+  "id": "PD-415",
+  "title": "In-transit cleanup writes an external URL that does not exist (social handle 404)",
+  "class": "content",
+  "severity": "high",
+  "symptom": "A footer/header social icon and schema sameAs link to a 404 profile on every page, while live linked a working one",
+  "cause": "A cleanup mapping (old combined account -> new brand handle) was approved from a guessed handle; nobody fetched the new URL",
+  "fix": "Fetch every URL a cleanup introduces (200 and the right owner) before approval; until the owner confirms, keep live's working URL",
+  "check": "List every external URL introduced by cleanup mappings and fetch each (status 200, title names the business)",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Fetch each cleanup-introduced external URL; record status and page title",
+   "evidence": "url, status, og:title"
   }
  },
  {
@@ -15594,6 +15736,133 @@
   }
  },
  {
+  "id": "PD-418",
+  "title": "Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404",
+  "class": "redirects",
+  "severity": "high",
+  "symptom": "An old post URL with an emoji or accented character 404s when opened from a browser bar, chat app or backlink, although the redirect map lists it and the simulator passes",
+  "cause": "The map holds each old URL in one encoding (e.g. upper-case percent escapes); the same URL arrives raw, lower-case escaped or double-encoded and the host matches sources byte-for-byte",
+  "fix": "Prefix/regex rules on the ASCII part of the slug (or one rule per spelling); test every spelling",
+  "check": "For each non-ASCII old URL, request raw, lower-escaped, upper-escaped and double-encoded forms; all must end on the target page",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run the spelling-variant redirect check (redirect-variants) on the build and record the result",
+   "evidence": "variants tried / failed"
+  }
+ },
+ {
+  "id": "PD-419",
+  "title": "Images referenced by relative upload URLs in custom CSS are never fetched (icons/backgrounds silently blank)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "Icons or backgrounds set in the original site's custom CSS are missing on the rebuild; no 404 and no build error, the element just draws nothing",
+  "cause": "The image harvester only collects absolute https://host/wp-content/uploads/ URLs; custom CSS often writes url('/wp-content/uploads/...'), so those files are never downloaded and the generator's image placeholder stays unresolved in the output",
+  "fix": "Harvest relative /wp-content/uploads/ URLs too (raw HTML and every captured stylesheet), re-run the fetch, rebuild",
+  "check": "No unresolved image placeholder token and no url() still pointing at /wp-content/uploads/ in any built page",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "__IMG__[^)\"'\\s]+?__|url\\(\\s*[\"']?/wp-content/uploads/",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<style>.x:before{background-image:url(__IMG__2025_11_icon.svg__)}</style>",
+   "pass": "<style>.x:before{background-image:url(/_astro/icon.a1b2.svg)}</style>"
+  }
+ },
+ {
+  "id": "PD-420",
+  "title": "Page builder's lazy-load background rule not ported: every section background downloads at page open (slow mobile LCP)",
+  "class": "performance",
+  "severity": "high",
+  "symptom": "Mobile LCP and page weight at open much worse than the original, with no visible difference; every section background image is requested at load",
+  "cause": "Elementor prints its lazy-load-background rule as an inline <style> in each page head (sections from the 4th, 3rd/2nd on short screens, get background-image:none until a script adds e-lazyloaded near the viewport). Converters that translate only CSS files never see it",
+  "fix": "Port the rule onto the rebuilt top-level sections plus a small IntersectionObserver (rootMargin 200px) that adds the class; confirm pixel-identical screenshots and measure page weight before/after",
+  "check": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Same Elementor inline head style (e-lazyloaded, sections n+4 / n+3 / n+2) on all 324 live pages, not ported. Found by cross-checking sister LESSONS, not by a gate. MyDental's port taken. A check: diff live's inline head <style> blocks against ours."
+   }
+  ],
+  "manual": {
+   "step": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
+   "evidence": "requests at open ours vs live, PageSpeed mobile LCP ours vs live, screenshot diff result"
+  }
+ },
+ {
+  "id": "PD-421",
+  "title": "RSS feed URLs the original serves are missing, redirected or served with the wrong content type",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "The site feed (/feed/) or a section feed (/blog/feed/) returns 404 or redirects on the rebuild while the original answers 200 with RSS; or the feed is served as application/xml instead of application/rss+xml",
+  "cause": "Feeds get treated as WordPress leftovers to redirect, instead of live URLs to reproduce. Redirect and dead-target gates that only look for files in the output folder also call a rewrite-served feed 'unbuilt', which pushes toward the wrong fix",
+  "fix": "Build the feed (same newest-N items, titles, links and dates as the original), serve every feed path the original answers with 200 via rewrites, set application/rss+xml on each path; make gates apply hosting rewrites before calling a path unbuilt",
+  "check": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
+  "appliesTo": "cms-sites",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "MyDental",
+   "date": "2026-12-09"
+  },
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "Live serves its WordPress RSS feed at /feed/ and /blog/feed/; the build redirected both to /blog/. Fix: feed.xml.ts served by vercel.json rewrites with the RSS content type, the post count read from live's feed (6), items equal to live's."
+   },
+   {
+    "client": "Glow",
+    "date": "2026-12-13",
+    "note": "G11: feeds live answers with an empty channel (/comments/feed/, taxonomy term feeds) 404'd on ours. starter rssEmptyFeeds rewrites to an empty feed."
+   }
+  ],
+  "manual": {
+   "step": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
+   "evidence": "paths checked, status/type on both, item diff count"
+  }
+ },
+ {
+  "id": "PD-422",
+  "title": "Copy that the original site's own script moves into a widget is lost on the rebuild",
+  "class": "content",
+  "severity": "high",
+  "symptom": "A text block (or other element) shown on the original is missing on the rebuild, with no build error; the page's other content is fine",
+  "cause": "The generator reads the rendered capture, where a site script (an HTML widget) has already moved the element INSIDE another widget (e.g. under a gallery's filter bar). Widgets render from their data, not their DOM children, so the moved element is dropped",
+  "fix": "Build each container's children from the server HTML order when an authored child was moved inside a sibling widget; the carried site script moves it again in the browser, as on the original",
+  "check": "Every built page carries at least 80% of the original's main text (content-coverage), and no data-id authored in the server HTML is missing from the generated tree",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Iorio",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run _tools/content-coverage.cjs against the rendered capture: 0 short pages, or each short page listed with a reason (vendor widget drawing text at run time)",
+   "evidence": "content-coverage output line"
+  }
+ },
+ {
   "id": "PD-423",
   "title": "Images served from Elementor's custom-size crop folder (uploads/elementor/thumbs) are dropped: widgets render with no image",
   "class": "images-media",
@@ -15608,7 +15877,13 @@
    "client": "Artistry",
    "date": "2026-12-09"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Iorio",
+    "date": "2026-12-09",
+    "note": "Starter fix maps a crop to the original upload, but the image fetcher never downloaded crops (only /uploads/YYYY/MM/), so there was nothing to map to: an image widget printed empty. Fetcher now saves the crop itself (thumbs_<name>) when no original exists; content step falls back to it. Check: every elementor/thumbs URL in images.txt has a file in the image folder."
+   }
+  ],
   "manual": {
    "step": "grep the capture for uploads/elementor/thumbs URLs; for each, confirm the built page shows an img in that widget",
    "evidence": "count found / count rendered"
@@ -15800,156 +16075,32 @@
   }
  },
  {
-  "id": "PD-419",
-  "title": "Images referenced by relative upload URLs in custom CSS are never fetched (icons/backgrounds silently blank)",
-  "class": "images-media",
-  "severity": "high",
-  "symptom": "Icons or backgrounds set in the original site's custom CSS are missing on the rebuild; no 404 and no build error, the element just draws nothing",
-  "cause": "The image harvester only collects absolute https://host/wp-content/uploads/ URLs; custom CSS often writes url('/wp-content/uploads/...'), so those files are never downloaded and the generator's image placeholder stays unresolved in the output",
-  "fix": "Harvest relative /wp-content/uploads/ URLs too (raw HTML and every captured stylesheet), re-run the fetch, rebuild",
-  "check": "No unresolved image placeholder token and no url() still pointing at /wp-content/uploads/ in any built page",
-  "appliesTo": "migration",
+  "id": "PD-431",
+  "title": "Shared spam guard never ported to a build that started before it: forms show a captcha nobody verifies",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "A live site's forms showed reCAPTCHA copied from the old site, but the form functions never checked it: test leads went through without touching it. The Turnstile + server check the other builds got was never back-ported.",
+  "cause": "The Turnstile piece landed in the starter after this build began; back-porting covered registry entries, not shared code pieces.",
+  "fix": "Port the starter's api/_lib/guard.js, FormScript Turnstile block and data-ts-key + [data-ts-slot] on every lead form; drop the reCAPTCHA loader; set PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET in Vercel; prove a POST without a token is rejected 403.",
+  "check": "Built pages carry no reCAPTCHA loader (Turnstile is the standard)",
+  "appliesTo": "forms-sites",
   "stage": "post-build",
+  "requires": [
+   "forms"
+  ],
   "firstSeen": {
-   "client": "MyDental",
+   "client": "Zare",
    "date": "2026-12-09"
   },
   "recurrences": [],
   "auto": {
    "kind": "dist-forbid",
-   "regex": "__IMG__[^)\"'\\s]+?__|url\\(\\s*[\"']?/wp-content/uploads/",
+   "regex": "google\\.com/recaptcha/api\\.js",
    "scope": "html"
   },
   "selftest": {
-   "fail": "<style>.x:before{background-image:url(__IMG__2025_11_icon.svg__)}</style>",
-   "pass": "<style>.x:before{background-image:url(/_astro/icon.a1b2.svg)}</style>"
-  }
- },
- {
-  "id": "PD-420",
-  "title": "Page builder's lazy-load background rule not ported: every section background downloads at page open (slow mobile LCP)",
-  "class": "performance",
-  "severity": "high",
-  "symptom": "Mobile LCP and page weight at open much worse than the original, with no visible difference; every section background image is requested at load",
-  "cause": "Elementor prints its lazy-load-background rule as an inline <style> in each page head (sections from the 4th, 3rd/2nd on short screens, get background-image:none until a script adds e-lazyloaded near the viewport). Converters that translate only CSS files never see it",
-  "fix": "Port the rule onto the rebuilt top-level sections plus a small IntersectionObserver (rootMargin 200px) that adds the class; confirm pixel-identical screenshots and measure page weight before/after",
-  "check": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
-  "appliesTo": "migration",
-  "stage": "post-build",
-  "firstSeen": {
-   "client": "MyDental",
-   "date": "2026-12-09"
-  },
-  "recurrences": [],
-  "manual": {
-   "step": "Compare the original's inline head <style> blocks with the rebuild's (lazy-load backgrounds, other runtime rules); on the home page and one inner page, count background-image requests at open on both and run PageSpeed mobile on staging vs live",
-   "evidence": "requests at open ours vs live, PageSpeed mobile LCP ours vs live, screenshot diff result"
-  }
- },
- {
-  "id": "PD-421",
-  "title": "RSS feed URLs the original serves are missing, redirected or served with the wrong content type",
-  "class": "seo",
-  "severity": "medium",
-  "symptom": "The site feed (/feed/) or a section feed (/blog/feed/) returns 404 or redirects on the rebuild while the original answers 200 with RSS; or the feed is served as application/xml instead of application/rss+xml",
-  "cause": "Feeds get treated as WordPress leftovers to redirect, instead of live URLs to reproduce. Redirect and dead-target gates that only look for files in the output folder also call a rewrite-served feed 'unbuilt', which pushes toward the wrong fix",
-  "fix": "Build the feed (same newest-N items, titles, links and dates as the original), serve every feed path the original answers with 200 via rewrites, set application/rss+xml on each path; make gates apply hosting rewrites before calling a path unbuilt",
-  "check": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
-  "appliesTo": "cms-sites",
-  "stage": "post-build",
-  "firstSeen": {
-   "client": "MyDental",
-   "date": "2026-12-09"
-  },
-  "recurrences": [
-   {
-    "client": "Artistry",
-    "date": "2026-12-10",
-    "note": "Live serves its WordPress RSS feed at /feed/ and /blog/feed/; the build redirected both to /blog/. Fix: feed.xml.ts served by vercel.json rewrites with the RSS content type, the post count read from live's feed (6), items equal to live's."
-   },
-   {
-    "client": "Glow",
-    "date": "2026-12-13",
-    "note": "G11: feeds live answers with an empty channel (/comments/feed/, taxonomy term feeds) 404'd on ours. starter rssEmptyFeeds rewrites to an empty feed."
-   }
-  ],
-  "manual": {
-   "step": "For every feed path the original answers with 200 (site feed, section feeds), request it on staging: 200, application/rss+xml, well-formed, and the same items (title, link, date) as the original's feed",
-   "evidence": "paths checked, status/type on both, item diff count"
-  }
- },
- {
-  "id": "PD-414",
-  "title": "Desktop nav dropdown reopens right after Esc (focus-to-open handler)",
-  "class": "a11y",
-  "severity": "high",
-  "symptom": "Keyboard user presses Esc in an open desktop dropdown: it stays open (or flickers closed and reopens); outer menus may close too",
-  "cause": "The Esc handler closes the panel then calls parentLink.focus(); focus() fires focusin synchronously and the focusin->open() handler reopens it; keydown also bubbles to the outer li",
-  "fix": "Skip open() while refocusing after Esc (flag), act only when this panel is open, stopPropagation",
-  "check": "Interactive pass: Tab into a dropdown, press Esc: panel hidden, aria-expanded=false, focus on the parent link; Tab back in reopens",
-  "appliesTo": "all",
-  "stage": "post-build",
-  "firstSeen": {
-   "client": "MyWellness",
-   "date": "2026-12-09"
-  },
-  "recurrences": [
-   {
-    "client": "MyDental",
-    "date": "2026-12-09",
-    "note": "Recurred on a sister build from the same generator: Tab into an open panel then Esc reopened it on every menu. The site gates pressed Esc only with focus on the parent link; test from inside the panel and once per nested level."
-   },
-   {
-    "client": "Artistry",
-    "date": "2026-12-10",
-    "note": "Mega menu opened its panel on keyboard focus (title or dropdown button), unlike live: Tab walked every submenu link, and Enter, which opens on live, toggled the panel closed. The kit Escape check required Tab to open the menu, so it encoded the wrong behaviour and passed. Fix: no open-on-focus, Enter on the dropdown button opens; the kit check opens via the item's own aria-expanded control when focus alone doesn't. Found by tracing the Tab order on ours and live."
-   }
-  ],
-  "manual": {
-   "step": "At 1440 Tab into each top-level dropdown, press Esc, confirm it stays closed with focus on its parent link",
-   "evidence": "per dropdown: afterEsc display/aria-expanded + activeElement"
-  }
- },
- {
-  "id": "PD-415",
-  "title": "In-transit cleanup writes an external URL that does not exist (social handle 404)",
-  "class": "content",
-  "severity": "high",
-  "symptom": "A footer/header social icon and schema sameAs link to a 404 profile on every page, while live linked a working one",
-  "cause": "A cleanup mapping (old combined account -> new brand handle) was approved from a guessed handle; nobody fetched the new URL",
-  "fix": "Fetch every URL a cleanup introduces (200 and the right owner) before approval; until the owner confirms, keep live's working URL",
-  "check": "List every external URL introduced by cleanup mappings and fetch each (status 200, title names the business)",
-  "appliesTo": "migration",
-  "stage": "post-build",
-  "firstSeen": {
-   "client": "MyWellness",
-   "date": "2026-12-09"
-  },
-  "recurrences": [],
-  "manual": {
-   "step": "Fetch each cleanup-introduced external URL; record status and page title",
-   "evidence": "url, status, og:title"
-  }
- },
- {
-  "id": "PD-418",
-  "title": "Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404",
-  "class": "redirects",
-  "severity": "high",
-  "symptom": "An old post URL with an emoji or accented character 404s when opened from a browser bar, chat app or backlink, although the redirect map lists it and the simulator passes",
-  "cause": "The map holds each old URL in one encoding (e.g. upper-case percent escapes); the same URL arrives raw, lower-case escaped or double-encoded and the host matches sources byte-for-byte",
-  "fix": "Prefix/regex rules on the ASCII part of the slug (or one rule per spelling); test every spelling",
-  "check": "For each non-ASCII old URL, request raw, lower-escaped, upper-escaped and double-encoded forms; all must end on the target page",
-  "appliesTo": "migration",
-  "stage": "post-build",
-  "firstSeen": {
-   "client": "MyWellness",
-   "date": "2026-12-09"
-  },
-  "recurrences": [],
-  "manual": {
-   "step": "Run the spelling-variant redirect check (redirect-variants) on the build and record the result",
-   "evidence": "variants tried / failed"
+   "fail": "<script>add(\"https://www.google.com/recaptcha/api.js?onload=x\")</script>",
+   "pass": "<script src=\"https://challenges.cloudflare.com/turnstile/v0/api.js\"></script>"
   }
  },
  {
@@ -15969,6 +16120,11 @@
   },
   "recurrences": [
    {
+    "client": "MyWellness",
+    "date": "2026-12-09",
+    "note": "Same starter-shaped FormScript: always redirected/showed success after the sends. Fixed before launch; _tools/form-delivery-test.cjs proves 502/403/abort stay on the page, 200/202 succeed (7/7)."
+   },
+   {
     "client": "Artistry",
     "date": "2026-12-10",
     "note": "Zero send jobs (unwired form) still redirected to thank-you + set the lead marker; now the failure path; formsend-test FAILs a silent no-send"
@@ -15982,6 +16138,52 @@
   "selftest": {
    "fail": "<script>const jobs=[];\n      await Promise.all(jobs);\n      location.href = thanks;</script>",
    "pass": "<script>const results = await Promise.all(jobs);\n if (results.some((ok) => !ok)) return;</script>"
+  }
+ },
+ {
+  "id": "PD-433",
+  "title": "Source CSS with an unfilled control placeholder ({{VALUE}}) loses the whole rule in the clone (widget renders unstyled)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "A widget styled on the original (e.g. counter numbers white, 80px, bold) renders with defaults on the clone: near-black on a dark band",
+  "cause": "The page builder writes unfilled placeholders such as 'text-align:{{VALUE}};' into its generated CSS. A browser drops only that declaration; a brace-matching CSS reader splits the rule at '{{' and drops all of it, silently",
+  "fix": "Strip 'prop:{{...}}' declarations before parsing the original's CSS (parse it the way a browser does)",
+  "check": "grep the captured CSS for '{{' and confirm every rule holding one is present, minus that declaration, in the build's CSS",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep -l '{{' on the captured page CSS; for each hit, the same selector's other declarations exist in the generated CSS",
+   "evidence": "count of placeholder rules and count restored"
+  }
+ },
+ {
+  "id": "PD-434",
+  "title": "Selector rename widens a rule from one widget type to every widget (type class -> generic widget class)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "On one page every widget sits behind its section (z-index -1): tiles show photos only, a form shows as an empty card",
+  "cause": "The original's custom CSS targets a widget type that does not exist on the site (.elementor-widget-menu-anchor). The translator maps any standalone widget-type class to the generic widget class, so the rule that matched nothing now matches everything",
+  "fix": "Before renaming, drop rules on widget-type classes that no original element carries; otherwise keep the type (rename to the build's per-type class)",
+  "check": "list generated rules whose selector became a bare generic widget class with no scope; each must trace to a widget type present on the original",
+  "appliesTo": "all",
+  "firstSeen": {
+   "client": "MyWellness",
+   "date": "2026-12-09"
+  },
+  "recurrences": [
+   {
+    "client": "Artistry",
+    "date": "2026-12-10",
+    "note": "3 widened rules: flyout .elementor-widget-html -> .ew (every page), image-carousel overflow, image links (attached type class dropped). Tightened: type classes map to the per-type class; dead types dropped and logged (starter 27974d2)."
+   }
+  ],
+  "manual": {
+   "step": "grep the generated page CSS for rules whose subject is the bare generic widget class; confirm each source selector names a widget class present on the original",
+   "evidence": "rules found and their source selectors"
   }
  },
  {
