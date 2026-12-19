@@ -1079,6 +1079,11 @@
     "client": "Glow",
     "date": "2026-12-19",
     "note": "Glow 2026-12-18: 41 sitemap URLs (37 /before-and-after/N/ canonical to page 1, 2 archives canonical elsewhere, 2 noindex landing pages) went through the pre-DNS pass as PASS, because PD-019 is coveredBy PD-GATE-3 and launch-audit.mjs rates \"noindex pages listed in the sitemap\" MED (the gate fails on HIGH only) and never checks canonical-elsewhere. Found by Semrush after DNS. Tighten: a real gate (Glow _tools/sitemap-canonical.cjs --check: every sitemap URL built, indexable, self-canonical; selftest included) or raise those launch-audit findings to HIGH and add the canonical test."
+   },
+   {
+    "client": "Enlightened",
+    "date": "2026-12-19",
+    "note": "/cart/ and /my-account/ (noindex) listed by @astrojs/sitemap; PD-019 had passed via its coveredBy gate (Glow tooling gap 1); Glow sitemap-canonical.cjs in the build; lesson E44"
    }
   ],
   "check": "No URL in the sitemap belongs to a page whose built HTML is noindex.",
@@ -11535,6 +11540,11 @@
     "client": "Glow",
     "date": "2026-12-19",
     "note": "Glow G57: /fonts/*.woff2 served max-age=0; only /_astro/ had the immutable header. vercel-base: add /fonts/(.*) public, max-age=31536000, immutable."
+   },
+   {
+    "client": "Enlightened",
+    "date": "2026-12-19",
+    "note": "/fonts max-age=0; vercel-base /fonts immutable; lesson E41"
    }
   ],
   "check": "A hashed asset and a font on the staging URL return Cache-Control max-age of at least 31536000.",
@@ -12935,6 +12945,11 @@
     "client": "Iorio",
     "date": "2026-12-09",
     "note": "Yoast WebSite SearchAction (/?s=) copied verbatim into home JSON-LD; static host has no search. Removed in transit (seo.cjs, MyDental's step)."
+   },
+   {
+    "client": "Enlightened",
+    "date": "2026-12-19",
+    "note": "home WebSite SearchAction /?s=; jsonldDropWpSearch was not switched on; lesson E44"
    }
   ],
   "check": "Every aggregateRating reviewCount matches the real GBP count and no SearchAction exists without a working search.",
@@ -17584,6 +17599,11 @@
     "client": "NewEra",
     "date": "2026-12-19",
     "note": "NewEra 2026-12-19: Fairfax + Great Falls area pages, #physician (type Physician) node with areaServed only, inherited from live; jsonldBusinessNap ported with a name option (the full node's own name, not nap.json's). Check is manual only: a dist gate (every business-typed JSON-LD node with >2 keys has name+address) would have caught it on both sites"
+   },
+   {
+    "client": "Enlightened",
+    "date": "2026-12-19",
+    "note": "about-us #physician (Dr. Kutner, no address) + town page #physician areaServed node; cleanup jsonldBusinessNap ported; lesson E38"
    }
   ],
   "manual": {
@@ -17745,9 +17765,99 @@
    "client": "Glow",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Enlightened",
+    "date": "2026-12-19",
+    "note": "Broader than the logo: header MENU button 'Open menu', an icon-only lightbox link 'Play video', and icon-box icon links (dropped entirely: the Instagram icons were not links). enlightened-parity _tools/aria-label-parity.cjs compares every live <a aria-label> per page (selftest); lesson E39"
+   }
+  ],
   "manual": {
    "step": "Compare header/footer link lists (text or aria-label + href) live vs build on one page per template.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-495",
+  "title": "Widget stylesheet that live loads only on some pages ported onto every page",
+  "class": "layout-visual",
+  "severity": "medium",
+  "symptom": "Nested-carousel cards lost their 1px bottom border on every page (random-20, dermal fillers).",
+  "cause": "port-widgets ported Elementor Pro widget-carousel-module-base.min.css sitewide; live enqueues it only on the 5 pages with a testimonial carousel. Its bare .swiper-slide{overflow:hidden;will-change:transform} clipped borders at fractional edges.",
+  "fix": "Scope the file to pages carrying the widget: site.cjs widgetCss.when { file: selector } prefixes its rules with :where(body:has(selector)) (enlightened-parity port-widgets, lesson E37).",
+  "check": "Every widgetCss file live loads on only some pages is scoped to those pages.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "For each widgetCss file, count the live raw pages whose <link> list includes it; any file on fewer than all pages must carry a widgetCss.when scope (grep src/styles/widgets-port.css for its bare rules).",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-496",
+  "title": "Carousel stand-in never locks: all slides fit yet arrows stay active (live faded and inert)",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "A 4-card carousel showing all 4 cards kept two working arrows that slid the cards; live shows them at opacity .3, inert.",
+  "cause": "The Swiper stand-in (_carousel.ts) had no watchOverflow: no swiper-button-lock / swiper-button-disabled, no end-disabled arrows without loop.",
+  "fix": "Lock when slides <= per view (lock + disabled classes, aria-disabled, no moves, swiper-pagination-lock); disable arrows at the ends without loop (enlightened-parity _carousel.ts, lesson E37).",
+  "check": "Arrow classes and opacity equal live on every carousel whose slides all fit, and at the ends of non-loop carousels.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On one page per carousel type, compare the arrow classes and computed opacity, live vs build, at 1440 and 390.",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-497",
+  "title": "Button's own open-in-new-tab dropped on internal links",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "6 internal buttons (/before-after/, /about-us/ on service pages) open a new tab on live, in the same tab on the build.",
+  "cause": "The generator derived target only from off-site hrefs; the widget's own target=_blank on an internal href was not carried (Dr. Chow R26 saw it first).",
+  "fix": "Carry live's target=_blank on button links (not tel:/mailto:), rel=noopener (enlightened-parity content.cjs + Node.astro, lesson E40).",
+  "check": "Every live button with target=_blank has it on the build.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Static compare: live raw a.elementor-button[target=_blank] with an internal href vs the build's button with the same href (enlightened-parity scratch check, lesson E40).",
+   "evidence": "note what was verified"
+  }
+ },
+ {
+  "id": "PD-498",
+  "title": "Scheduled popup keeps showing after its live end date (static build not rebuilt that day)",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "Live's page-load promo popup is scheduled to end 2027-01-01 00:00; the static build would show it forever.",
+  "cause": "popups.cjs dropped popups already expired at BUILD time only; nothing ended a running schedule at runtime.",
+  "fix": "Store the end as epoch ms in the site timezone (settings.__until), print data-gp-until, open() refuses after it (NewEra N49; enlightened-parity lesson E42).",
+  "check": "Every popup with timing.schedule_end_date carries data-gp-until and does not open after it.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened",
+   "date": "2026-12-19"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "grep live raw for schedule_end_date; for each, confirm data-gp-until on the built popup and that open() checks it (set the clock past it in DevTools: no popup).",
    "evidence": "note what was verified"
   }
  }
