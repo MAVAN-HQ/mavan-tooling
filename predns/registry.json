@@ -5300,6 +5300,11 @@
    {
     "client": "Marylebone",
     "date": "2026-10-30"
+   },
+   {
+    "client": "Pittsburgh 2026-12-19",
+    "date": "2026-12-20",
+    "note": "unwiring shop forms (cart, sort, search, account login) removed action AND method; with the script failing, the login form would GET username + password into the URL. Disconnecting a form must keep method=post"
    }
   ],
   "check": "No built page contains a <form> that lacks both an action and a method attribute.",
