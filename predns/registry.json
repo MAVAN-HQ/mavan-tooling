@@ -5305,6 +5305,11 @@
     "client": "Pittsburgh 2026-12-19",
     "date": "2026-12-20",
     "note": "unwiring shop forms (cart, sort, search, account login) removed action AND method; with the script failing, the login form would GET username + password into the URL. Disconnecting a form must keep method=post"
+   },
+   {
+    "client": "Enlightened 2026-12-19",
+    "date": "2026-12-20",
+    "note": "_woo.cjs (Enlightened's own extractor, 7dd226d; also in the pending starter back-port patch, fixed there) removed action AND method from inert shop forms: 42 pages incl. my-account login would GET typed text with no JS. Fix: keep method=post. Caught only in the full run (stage live, --url); the earlier post-build quick runs did not flag it"
    }
   ],
   "check": "No built page contains a <form> that lacks both an action and a method attribute.",
@@ -16697,6 +16702,11 @@
     "client": "MyWellness",
     "date": "2026-12-11",
     "note": "post-launch audit: X 18x18 (one 15x15) tap target; check now requires a 44x44 tap area"
+   },
+   {
+    "client": "Enlightened 2026-12-19",
+    "date": "2026-12-20",
+    "note": "close X tap area under 44x44 on 3 popups (15-18px, live the same). NewEra's ::after inset -13px fixed the 18px X but not the 15px one (7.5 + 13 = 20.5 < the gate's 21px tap): size the inset from the smallest icon, -15px here"
    }
   ],
   "coveredBy": null

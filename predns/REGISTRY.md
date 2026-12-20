@@ -176,7 +176,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-121 | blocker | Form endpoints still point at preview Zaps and test contacts left in the CRM at cutover | manual | cutover | Artistry Skin & Hormone 2026-10-11 | 1 |
 | PD-122 | blocker | Form fields, consent checkboxes, labels and hidden fields differ from the live site | manual | live | Emface NY 2026-09-15 | 10 |
 | PD-123 | blocker | Form success and thank-you states and destination pages deferred or unbuilt | manual | live | Unison Pro-Youth 2026-09-27 | 1 |
-| PD-124 | blocker | Form with neither action nor method submits as GET and puts PII in the URL | auto dist-forbid | post-build | MAVAN-website 2026-09-08 | 6 |
+| PD-124 | blocker | Form with neither action nor method submits as GET and puts PII in the URL | auto dist-forbid | post-build | MAVAN-website 2026-09-08 | 7 |
 | PD-125 | blocker | Forms submit nowhere or were never test-submitted (no action or handler, type=button, inputs without name, webhook unset) | manual | live | Template-1 2026-08-19 | 37 |
 | PD-126 | blocker | Hook accepted is not delivered: Zap off, wrong field mapping, env var in wrong Vercel project, redeploy of old build | manual | live | Enlightened Medical 2026-10-11 | 1 |
 | PD-431 | blocker | Shared spam guard never ported to a build that started before it: forms show a captcha nobody verifies | auto dist-forbid | post-build | Zare 2026-12-09 | 0 |
@@ -439,7 +439,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-271 | high | Skip link missing or its target id does not exist | auto dist-require | post-build | Emsculpt Neo San Diego 2026-09-15 | 5 |
 | PD-378 | high | iframe with no title attribute (maps, video, embeds copied from page-builder HTML widgets) | auto dist-forbid | post-build | Zare Cosmetic Surgery 2026-12-06 | 1 |
 | PD-414 | high | Desktop nav dropdown reopens right after Esc (focus-to-open handler) | manual | post-build | MyWellness 2026-12-09 | 2 |
-| PD-453 | high | Popup close X invisible against its panel | auto gate | post-build | MyWellness 2026-12-11 | 1 |
+| PD-453 | high | Popup close X invisible against its panel | auto gate | post-build | MyWellness 2026-12-11 | 2 |
 | PD-266 | medium | Form fields without an associated label | manual | post-build | MAVAN-website 2026-09-10 | 0 |
 | PD-267 | medium | Heading levels skip (shared component hard-codes the tag) | gate PD-GATE-2 | post-build | NewEra Medical Aesthetics 2026-09-21 | 0 |
 | PD-466 | medium | Attribute value carries raw < or > (entities decoded by the HTML parser, never re-escaped) | auto dist-forbid | post-build | NewEra 2026-12-12 | 1 |
