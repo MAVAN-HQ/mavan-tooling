@@ -17923,7 +17923,13 @@
    "client": "Pittsburgh 2026-12-16",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Enlightened 2026-12-19",
+    "date": "2026-12-20",
+    "note": "old-URL inventory = live sitemaps + crawl + live HTML links (554); made-up-path probes found 3 families live 301s that the inventory only listed one by one or not at all: /ba-photo/*, /ba-category/* -> /before-after/, /YYYY/MM/(slug/) -> /blog/; added as wildcards. Wayback CDX was offline that day"
+   }
+  ],
   "manual": {
    "step": "List the sources of the old-URL inventory (redirects.cjs --inventory output). Fail if it has none of: a GSC pages export, a Wayback CDX dump, the auditor's or SEO team's redirect sheet. Probe each archive family on live with a made-up path and confirm the build answers the same.",
    "evidence": "source counts + the family probes"
