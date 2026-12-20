@@ -18039,5 +18039,26 @@
    "step": "On one accordion page, open the first item on live and on the build: the open panel's border width, style and colour equal.",
    "evidence": "computed border of the open panel, live vs build"
   }
+ },
+ {
+  "id": "PD-505",
+  "title": "Sticky container inside a closed popup pinned at width 0 (popup opens with a collapsed bar)",
+  "class": "interaction",
+  "severity": "high",
+  "symptom": "A menu popup's sticky top bar (phone, logo, MENU x) opens collapsed to a 0px column, its text vertical and the close control over the menu items; page itself fine",
+  "cause": "The build's sticky script measures every data-sticky element at page load; one inside a hidden popup reads 0x0 at the top, so it is pinned fixed with width 0, and nothing re-measures when the popup opens (parity-starter GenPage, since 2026-12-07)",
+  "fix": "Skip elements with no client rects; re-run the sticky measure on popup open and after the popup box entrance animation",
+  "check": "Open every popup at 390 and 1440 on the build and live; the open popup screenshot matches live",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened 2026-12-19",
+   "date": "2026-12-20"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open each popup at 390 and 1440 on staging and on live; compare screenshots; on the build no fixed element inside the open popup has width 0",
+   "evidence": "popup ids, widths, screenshot pair"
+  }
  }
 ]

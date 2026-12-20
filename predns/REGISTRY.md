@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-20. 506 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-20. 507 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -376,7 +376,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-495 | medium | Widget stylesheet that live loads only on some pages ported onto every page | manual | post-build | Enlightened 2026-12-19 | 1 |
 | PD-504 | medium | Open accordion panel border drawn in the wrong colour (starter :where() rule loses to the container rule) | manual | post-build | Pittsburgh 2026-12-19 2026-12-19 | 0 |
 
-## interaction (43)
+## interaction (44)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -409,6 +409,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-464 | high | Served html-widget script needs jQuery on a page that loads none (throws on the static site) | auto gate | post-build | NewEra 2026-12-12 | 1 |
 | PD-472 | high | Link to a #fragment whose target id is not on the built page (element ids dropped by the generator) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
 | PD-501 | high | Ported live script queries a class the build renames (script runs, finds nothing, feature silently dead) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
+| PD-505 | high | Sticky container inside a closed popup pinned at width 0 (popup opens with a collapsed bar) | manual | post-build | Enlightened 2026-12-19 2026-12-20 | 0 |
 | PD-236 | medium | Background hero video via YouTube iframe (play icon flash, IFrame API loop, wrong source channel, CSP) | manual | live | My Wellness Studio 2026-09-09 | 0 |
 | PD-238 | medium | Carousel loop reset depends on transitionend and never fires in hidden tabs or reduced motion | manual | post-build | Zare Cosmetic Surgery 2026-09-30 | 0 |
 | PD-242 | medium | CSS grid align-items stretch grows a closed accordion neighbour when one item opens | manual | post-build | NewEra Medical Aesthetics 2026-09-22 | 0 |
