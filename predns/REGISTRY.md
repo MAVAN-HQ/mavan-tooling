@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-20. 507 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-21. 507 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -455,7 +455,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-277 | blocker | Image service quality left at q=100 on optimized images | auto dist-forbid | post-build | Template-1 2026-08-19 | 3 |
 | PD-279 | blocker | LCP hero image has fetchpriority high together with loading lazy (Astro Image defaults to lazy) | auto dist-forbid + manual | post-build | Template-1 2026-08-19 | 4 |
 | PD-281 | blocker | PageSpeed not measured on the deployed URL per template (single run, homepage only, CLS and third-party regressions unseen) | manual | live | NewEra 2026-09-16 | 10 |
-| PD-272 | high | Above-the-fold font not preloaded, or preload commented out or pointing at a stale filename (font-swap CLS) | auto dist-require + manual | post-build | MAVAN-website 2026-09-01 | 4 |
+| PD-272 | high | Above-the-fold font not preloaded, or preload commented out or pointing at a stale filename (font-swap CLS) | auto gate + manual | post-build | MAVAN-website 2026-09-01 | 5 |
 | PD-274 | high | Fonts loaded from Google Fonts CDN instead of self-hosted woff2 | auto dist-forbid | post-build | Balance 2026-09-30 | 2 |
 | PD-280 | high | Oversized image files shipped (originals over 350KB, raw logo/badge PNGs at source resolution) | gate PD-GATE-3 | post-build | MyDentalTouch 2026-09-10 | 5 |
 | PD-282 | high | Performance config change (inlineStylesheets, fetchpriority) shipped without deployed before/after measurement | manual | live | Template-1 2026-08-20 | 3 |

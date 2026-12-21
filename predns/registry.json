@@ -10983,7 +10983,7 @@
   "severity": "high",
   "symptom": "Large CLS when the accent clause of the H1 reflows after the web-font swap and moves an absolutely positioned glow; desktop CLS from a preload left commented with a placeholder name; self-hosted fonts never preloaded (font-display race).",
   "cause": "LCP heading font not preloaded, or the display font was later self-hosted and the preload never updated to the hashed filename.",
-  "fix": "Preload only the 1-2 woff2 weights used above the fold (?url import) with rel=preload as=font crossorigin, hrefs matching the hashed files in dist.",
+  "fix": "Preload EVERY woff2 face that draws first-screen text (headings, header bar, menu, tab labels, buttons), not just the H1 face: rel=preload as=font type=font/woff2 crossorigin, hrefs matching the files in dist. The gate lists the faces.",
   "appliesTo": "all",
   "stage": "post-build",
   "requires": [],
@@ -11008,24 +11008,24 @@
     "client": "NewEra",
     "date": "2026-12-12",
     "note": "N15: a font WAS preloaded but not the H1 face (Agatho arrived after first paint, ours swap vs live auto): heading re-wrapped, CLS 0.21. The dist-require passed; manual step now asks for the H1's computed face."
+   },
+   {
+    "client": "Dr. Chow",
+    "date": "2026-12-21",
+    "note": "Julia post-launch QA 12-20: /services/ CLS 0.33 desktop. Romie Medium + Outfit Regular were preloaded (the dist-require passed) but the tab buttons are Outfit LIGHT: fallback text wrapped the 7 tabs to two rows, then snapped back, grid jumped 51px. Header top bar is Outfit MEDIUM, also unpreloaded. Check is now a browser gate: every face drawing first-screen text must be preloaded."
    }
   ],
-  "check": "dist/index.html has a rel=preload as=font link.",
+  "check": "gates/font-preload-coverage.cjs: serves dist, loads home + one page per top-level section at 1440 and 390, maps every element with first-screen text to the @font-face the browser picks (family, style, exact or nearest weight) and FAILS when that face file has no <link rel=preload as=font>. Selftest: node predns/gates/font-preload-coverage.cjs --selftest (Light used, only Regular preloaded = FAIL; both = PASS). Proven on Dr. Chow: FAILED on Outfit Light (/services/ tabs, CLS 0.33) and Outfit Medium (header), PASSES after both were preloaded (throttled CLS 0.332 -> 0.000).",
   "auto": {
-   "kind": "dist-require",
-   "regex": "<link\\b(?=[^>]*\\srel=[\"']?preload)(?=[^>]*\\sas=[\"']?font)[^>]*>",
-   "flags": "i",
-   "scope": "html",
-   "pathRegex": "^dist/index\\.html$"
+   "kind": "gate",
+   "cmd": "node predns/gates/font-preload-coverage.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 300
   },
   "coveredBy": null,
   "manual": {
    "step": "Find the face the home H1 (and the first visible heading of a post) actually computes (DevTools computed font-family, or the kit/page CSS for that heading) and confirm a rel=preload as=font in dist/index.html points at THAT face's woff2 (exists in dist, 200, the file the page requests). A preload of some other font does not count (NewEra N15). Confirm no preload is commented out.",
    "evidence": "The H1 face, its preload href and ls/200 result; layout shift on a post at 1440 vs live."
-  },
-  "selftest": {
-   "fail": "<link rel=\"stylesheet\" href=\"/a.css\">",
-   "pass": "<link rel=\"preload\" href=\"/_astro/x.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>"
   }
  },
  {
