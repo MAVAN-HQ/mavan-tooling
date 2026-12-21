@@ -18094,5 +18094,47 @@
    "cwd": "tooling",
    "timeoutSec": 60
   }
+ },
+ {
+  "id": "PD-507",
+  "title": "Shop subdomain .htaccess leak guard bounces every shop page (WordPress second pass)",
+  "class": "redirects",
+  "severity": "blocker",
+  "symptom": "After Modify Master Domain every shop.<domain> page 301s to https://<domain>/index.php; the shop is unreachable",
+  "cause": "The guard's allowlist matched %{REQUEST_URI}; WordPress rewrites to /index.php and Apache runs .htaccess again, where REQUEST_URI is /index.php, not in the allowlist",
+  "fix": "Match the original request line: RewriteCond %{THE_REQUEST} !^[A-Z]+\\s/+(shop|product|...|robots\\.txt)(/|\\?|\\s) [NC]. Generate it with <build>/_tools/shop-htaccess.cjs (its selftest simulates the second pass)",
+  "check": "On the shop host: /shop/ and /product/<x>/ answer 200, /about/ 301s to the main domain, /?wc-ajax=get_refreshed_fragments answers 200",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-21"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On the shop host: /shop/ and /product/<x>/ answer 200, /about/ 301s to the main domain, /?wc-ajax=get_refreshed_fragments answers 200",
+   "evidence": "curl status lines for those four URLs"
+  }
+ },
+ {
+  "id": "PD-508",
+  "title": "Nexcess Modify Master Domain rewrites the whole database (emails, doubled site URL)",
+  "class": "content",
+  "severity": "blocker",
+  "symptom": "After Modify Master Domain to shop.<domain>: home/siteurl = https://shop.shop.<domain> (assets and wp-admin dead) and every @<domain> email became @shop.<domain> (8074 rows: form notifications, Woo sender, a user login, orders)",
+  "cause": "Nexcess runs a blind search-replace of the old domain over every table, and it ran twice (a stuck rename job in the portal banner)",
+  "fix": "SSH (Windows: ssh -o MACs=hmac-sha2-256 ...), wp db export, then wp search-replace 'shop.shop.<domain>' 'shop.<domain>' and '@shop.<domain>' '@<domain>' --all-tables --precise (dry-run first), wp cache flush, wp elementor flush-css",
+  "check": "After the rename: wp option get home = https://shop.<domain>; wp search-replace '@shop.<domain>' '@<domain>' --all-tables --dry-run reports 0; wp option get admin_email and woocommerce_email_from_address end in @<domain>",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-21"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After the rename: wp option get home = https://shop.<domain>; wp search-replace '@shop.<domain>' '@<domain>' --all-tables --dry-run reports 0; wp option get admin_email and woocommerce_email_from_address end in @<domain>",
+   "evidence": "the WP-CLI output of those commands"
+  }
  }
 ]

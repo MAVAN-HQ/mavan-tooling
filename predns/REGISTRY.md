@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-21. 508 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-21. 510 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -63,7 +63,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-442 | medium | H1 ends with the site-name tail of the title tag (" / Brand"): a title tag printed as the heading | auto gate | post-build | MyDental 2026-12-11 | 0 |
 | PD-488 | medium | Archive/blog list H1 prints the whole document title (H1 identical to <title>, brand tail included) | manual | post-build | Glow 2026-12-19 | 0 |
 
-## content (80)
+## content (81)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -84,6 +84,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-105 | blocker | Visible bracket tokens, undefined, NaN or [object Object] in page text | gate PD-GATE-3 | post-build | Ivory 2026-09-08 | 8 |
 | PD-413 | blocker | Post or page built with no body or a fraction of live's body (Elementor document detection); every structural gate passes | auto gate | post-build | Artistry 2026-12-09 | 2 |
 | PD-462 | blocker | Rendered capture taken with page-rewriting third-party scripts running (call-tracking numbers, SEO rewrites saved as live content) | auto gate | post-build | NewEra 2026-12-12 | 2 |
+| PD-508 | blocker | Nexcess Modify Master Domain rewrites the whole database (emails, doubled site URL) | manual | cutover | Pittsburgh 2026-12-21 | 0 |
 | PD-040 | high | Accordion, tab or carousel built with only the first item content | auto dist-forbid + manual | post-build | Zare 2026-09-26 | 0 |
 | PD-044 | high | AI-generation leak phrases and editorial notes in copy | auto dist-forbid | post-build | Beyond The Needle 2026-09-18 | 3 |
 | PD-045 | high | Automatic inline linking mislinks or over-links phrases | manual | live | ReWind 2026-09-20 | 1 |
@@ -148,7 +149,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-454 | medium | Icon contradicts its link (phone icon on a gallery link) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-481 | medium | Same Instagram post embedded twice on a page (the capture kept the original blockquote beside the rebuilt one) | auto dist-forbid | post-build | NewEra 2026-12-13 | 0 |
 
-## redirects (14)
+## redirects (15)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -160,6 +161,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 13 |
 | PD-115 | blocker | Trailing-slash convention differs from the live site | auto dist-forbid + manual | post-build | MAVAN-website 2026-09-10 | 5 |
 | PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 2 |
+| PD-507 | blocker | Shop subdomain .htaccess leak guard bounces every shop page (WordPress second pass) | manual | cutover | Pittsburgh 2026-12-21 | 0 |
 | PD-116 | high | Weak redirect targets: temporary 302s, redirects to unbuilt pages, inconsistent www handling | manual | live | MyDentalTouch 2026-09-14 | 3 |
 | PD-418 | high | Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404 | manual | post-build | MyWellness 2026-12-09 | 0 |
 | PD-108 | medium | Case-variant legacy URLs 404 on Vercel | manual | live | Zare Cosmetic Surgery 2026-10-08 | 1 |
