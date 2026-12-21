@@ -1,10 +1,10 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-21. 507 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-21. 508 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
-## seo (53)
+## seo (54)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -29,6 +29,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-034 | blocker | Staging preview is indexable (no host-conditioned noindex) | auto url-header | live | MyDentalTouch 2026-09-11 | 13 |
 | PD-035 | blocker | Title or meta description describes a different page | manual | post-build | MyDentalTouch 2026-09-10 | 8 |
 | PD-037 | blocker | Titles and meta descriptions fabricated, derived from body copy or reordered versus live | manual | post-build | ReWind 2026-09-19 | 9 |
+| PD-506 | blocker | SearchAtlas OTTO edits on live not copied into the build (crawl blocks the script, so the rebuild holds the page before OTTO) | auto gate | post-build | Enlightened 2026-12-21 | 0 |
 | PD-GATE-3 | blocker | Launch audit has no HIGH findings (scripts/diff/launch-audit.mjs) | auto gate | post-build | NewEra 2026-10 | 0 |
 | PD-002 | high | Blog listing and article pages swapped at the wrong routes | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-011 | high | Heading levels skipped or headings out of order | gate PD-GATE-2 | post-build | MAVAN agency site 2026-09-01 | 13 |

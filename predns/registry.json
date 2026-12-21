@@ -18065,5 +18065,28 @@
    "step": "Open each popup at 390 and 1440 on staging and on live; compare screenshots; on the build no fixed element inside the open popup has width 0",
    "evidence": "popup ids, widths, screenshot pair"
   }
+ },
+ {
+  "id": "PD-506",
+  "title": "SearchAtlas OTTO edits on live not copied into the build (crawl blocks the script, so the rebuild holds the page before OTTO)",
+  "class": "seo",
+  "severity": "blocker",
+  "symptom": "Enlightened 2026-12-20: live loads SearchAtlas OTTO (sa-dynamic-optimization loader -> dynamic_optimization.js), which fetches per-URL SEO edits and rewrites title, meta, headings, alt, links and schema in the browser. Our crawl blocks searchatlas.com (PD-462), so the build holds every page before OTTO; any OTTO edit Google sees on live would be lost at DNS. Nothing flagged it: the scrape and every parity gate compare against the pre-OTTO page.",
+  "cause": "PD-030 keeps the OTTO script out of the build and PD-462 blocks page-rewriting third parties during the crawl (both right), but OTTO's edits are SEO the client paid for, not noise. Nobody captured what OTTO does before dropping the script. Pairs with PD-030: script out, its edits in.",
+  "fix": "Eli 2026-12-20: keep the SearchAtlas script out, copy every OTTO change into the build as-is, edit SEO by hand from then on. _tools/otto-capture.cjs renders each live page with SearchAtlas allowed (other rewriters blocked), diffs the SEO fields before/after (server HTML vs rendered; --verify re-renders blocked to isolate OTTO), writes inventory/otto/otto-record.json; bake each change, mark it baked: true.",
+  "check": "gates/otto-baked.cjs <site>: FAIL when live loads OTTO (scrape or live home) and inventory/otto/otto-record.json is missing, covers < 90% of built routes, is > 14 days old, or has an OTTO change not marked baked. Selftest: node predns/gates/otto-baked.cjs --selftest (7 planted cases). Proven on Enlightened: FAIL with a 3-page record (3 of 187), PASS on Glow (no OTTO).",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Enlightened",
+   "date": "2026-12-21"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/otto-baked.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 60
+  }
  }
 ]
