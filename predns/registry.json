@@ -17928,6 +17928,11 @@
     "client": "Enlightened 2026-12-19",
     "date": "2026-12-20",
     "note": "old-URL inventory = live sitemaps + crawl + live HTML links (554); made-up-path probes found 3 families live 301s that the inventory only listed one by one or not at all: /ba-photo/*, /ba-category/* -> /before-after/, /YYYY/MM/(slug/) -> /blog/; added as wildcards. Wayback CDX was offline that day"
+   },
+   {
+    "client": "Enlightened",
+    "date": "2026-12-21",
+    "note": "Julia R1 2026-12-20: 17 old URLs live 301s (WordPress redirect-plugin rules: old post slugs, /request-an-appointment/, /treatments/, /medical-weight-loss/) were in no sitemap, link or crawl, so staging 404ed them and every redirect gate passed. Fix: before the redirect build, export the plugin's rule list (Redirection / Rank Math / Yoast redirects) from wp-admin and add it to extra-urls.txt; also take the SEO team's Dev Handoff / GSC page lists"
    }
   ],
   "manual": {

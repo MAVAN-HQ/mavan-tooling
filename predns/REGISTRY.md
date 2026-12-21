@@ -158,7 +158,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-112 | blocker | No branded custom 404 page | gate PD-GATE-1 | post-build | NewEra 2026-09-20 | 2 |
 | PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 13 |
 | PD-115 | blocker | Trailing-slash convention differs from the live site | auto dist-forbid + manual | post-build | MAVAN-website 2026-09-10 | 5 |
-| PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 1 |
+| PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 2 |
 | PD-116 | high | Weak redirect targets: temporary 302s, redirects to unbuilt pages, inconsistent www handling | manual | live | MyDentalTouch 2026-09-14 | 3 |
 | PD-418 | high | Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404 | manual | post-build | MyWellness 2026-12-09 | 0 |
 | PD-108 | medium | Case-variant legacy URLs 404 on Vercel | manual | live | Zare Cosmetic Surgery 2026-10-08 | 1 |
