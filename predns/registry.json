@@ -18081,7 +18081,13 @@
    "client": "Enlightened",
    "date": "2026-12-21"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "NewEra",
+    "date": "2026-12-21",
+    "note": "NewEra shipped 2026-12-18 before the gate existed; caught post-DNS 2026-12-21 (95 titles, 65 descriptions, 13 alts, 70 ImageObject on 115 built pages; 20 redirected; OTTO's hidden partner backlink NOT carried). After DNS live no longer loads OTTO, so render-live capture is impossible: replay instead (each saved raw page served at its real URL, only OTTO's script + its read-only otto-url-details GET allowed; newera-parity inventory/otto/otto-pull/replay/diff.cjs). Raw otto-url-details payload alone over-counts: OTTO matches alts by URL+extension, e.g. its logo .png alt never hit live's .webp"
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/otto-baked.cjs \"{{site}}\"",
