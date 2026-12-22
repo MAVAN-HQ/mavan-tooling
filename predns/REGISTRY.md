@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-22. 520 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-22. 523 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -22,7 +22,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-024 | blocker | Placeholder, coming-soon or unreviewed pages are indexable | manual | post-build | Emface NY 2026-09-15 | 7 |
 | PD-025 | blocker | Production still serves X-Robots-Tag noindex after cutover | auto url-header | cutover | Reddy 2026-10-19 | 4 |
 | PD-027 | blocker | robots.txt carries a wrong sitemap name or WordPress disallow | auto url-body | live | NovaGen 2026-09-20 | 2 |
-| PD-028 | blocker | robots.txt, sitemap, 404 page or favicon missing (default Vercel 404) | gate PD-GATE-1 | post-build | Template-1 2026-08-24 | 14 |
+| PD-028 | blocker | robots.txt, sitemap, 404 page or favicon missing (default Vercel 404) | gate PD-GATE-1 | post-build | Template-1 2026-08-24 | 15 |
 | PD-030 | blocker | SearchAtlas OTTO script rewrites titles and meta in the browser | auto dist-forbid | post-build | Peace Love Tox 2026-09-16 | 1 |
 | PD-032 | blocker | Sheet H1, slug, canonical overrides and per-project source authority not applied | manual | post-build | Unison Pro-Youth 2026-09-27 | 6 |
 | PD-033 | blocker | Sitewide noindex meta or launch-blocker constant not flipped at cutover | auto url-body | cutover | Unison Pro-Youth 2026-09-27 | 7 |
@@ -295,7 +295,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-457 | medium | Background/hero video too low in bitrate for its size (grainy) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-471 | medium | Zero-byte file in the build (an upload live serves as an empty 200 saved as an image) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
 
-## layout-visual (85)
+## layout-visual (86)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -353,6 +353,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-479 | high | Body classes live's CSS keys rules on are dropped (page-<slug>, wp-embed-responsive): every rule scoped to them is inert | auto gate | post-build | Dr. Chow 2026-12-13 | 0 |
 | PD-500 | high | Mega-menu panel narrower than live or category hover dead (translator dropped container rules; ported script looks for renamed classes) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-515 | high | Demoting a duplicate H1 to H2 restyles it (global h2 type style) | manual | post-build | Pittsburgh 2026-12-22 | 0 |
+| PD-519 | high | Top-level section wider than the screen at tablet (Elementor's top-level max-width cap not ported) | manual | post-build | PeaceLoveTox 2026-12-22 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-201 | medium | Form inputs under 16px trigger iOS auto-zoom on focus | manual | post-build | Reddy 2026-10-31 | 0 |
@@ -385,7 +386,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-495 | medium | Widget stylesheet that live loads only on some pages ported onto every page | manual | post-build | Enlightened 2026-12-19 | 1 |
 | PD-504 | medium | Open accordion panel border drawn in the wrong colour (starter :where() rule loses to the container rule) | manual | post-build | Pittsburgh 2026-12-19 2026-12-19 | 0 |
 
-## interaction (44)
+## interaction (46)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -431,8 +432,10 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-470 | medium | Carousel or gallery slide links to the bare image file where live opens the lightbox | auto gate | post-build | NewEra 2026-12-12 | 0 |
 | PD-480 | medium | Html-widget JSON-LD (or another data script) executed as JavaScript by the deferred-script loader | auto gate | post-build | NewEra 2026-12-13 | 0 |
 | PD-496 | medium | Carousel stand-in never locks: all slides fit yet arrows stay active (live faded and inert) | manual | post-build | Enlightened 2026-12-19 | 0 |
-| PD-497 | medium | Button's own open-in-new-tab dropped on internal links | manual | post-build | Enlightened 2026-12-19 | 0 |
+| PD-497 | medium | Button's own open-in-new-tab dropped on internal links | manual | post-build | Enlightened 2026-12-19 | 1 |
 | PD-498 | medium | Scheduled popup keeps showing after its live end date (static build not rebuilt that day) | manual | post-build | Enlightened 2026-12-19 | 0 |
+| PD-520 | medium | Desktop flyout closes on a diagonal pointer path (no SmartMenus show delay on sibling switch) | manual | post-build | PeaceLoveTox 2026-12-22 | 0 |
+| PD-521 | medium | Phone menu height cap taken from the toggle, once, at open (runs past the screen or cuts items) | manual | post-build | PeaceLoveTox 2026-12-22 | 0 |
 
 ## a11y (16)
 
@@ -464,7 +467,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-277 | blocker | Image service quality left at q=100 on optimized images | auto dist-forbid | post-build | Template-1 2026-08-19 | 3 |
 | PD-279 | blocker | LCP hero image has fetchpriority high together with loading lazy (Astro Image defaults to lazy) | auto dist-forbid + manual | post-build | Template-1 2026-08-19 | 4 |
 | PD-281 | blocker | PageSpeed not measured on the deployed URL per template (single run, homepage only, CLS and third-party regressions unseen) | manual | live | NewEra 2026-09-16 | 10 |
-| PD-272 | high | Above-the-fold font not preloaded, or preload commented out or pointing at a stale filename (font-swap CLS) | auto gate + manual | post-build | MAVAN-website 2026-09-01 | 5 |
+| PD-272 | high | Above-the-fold font not preloaded, or preload commented out or pointing at a stale filename (font-swap CLS) | auto gate + manual | post-build | MAVAN-website 2026-09-01 | 6 |
 | PD-274 | high | Fonts loaded from Google Fonts CDN instead of self-hosted woff2 | auto dist-forbid | post-build | Balance 2026-09-30 | 2 |
 | PD-280 | high | Oversized image files shipped (originals over 350KB, raw logo/badge PNGs at source resolution) | gate PD-GATE-3 | post-build | MyDentalTouch 2026-09-10 | 5 |
 | PD-282 | high | Performance config change (inlineStylesheets, fetchpriority) shipped without deployed before/after measurement | manual | live | Template-1 2026-08-20 | 3 |

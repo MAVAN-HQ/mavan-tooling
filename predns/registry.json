@@ -1542,6 +1542,11 @@
     "client": "Glow",
     "date": "2026-12-13",
     "note": "G21: live's robots.txt not carried into public/; the launch audit (PD-GATE-1/3) caught it."
+   },
+   {
+    "client": "PeaceLoveTox",
+    "date": "2026-12-22",
+    "note": "robots.txt missing from dist: the starter ships none (kit evidence PD-015 caught it); LESSONS PL14"
    }
   ],
   "check": "dist has robots.txt (not Disallow all), sitemap-index.xml, 404.html and favicon.ico.",
@@ -11013,6 +11018,11 @@
     "client": "Dr. Chow",
     "date": "2026-12-21",
     "note": "Julia post-launch QA 12-20: /services/ CLS 0.33 desktop. Romie Medium + Outfit Regular were preloaded (the dist-require passed) but the tab buttons are Outfit LIGHT: fallback text wrapped the 7 tabs to two rows, then snapped back, grid jumped 51px. Header top bar is Outfit MEDIUM, also unpreloaded. Check is now a browser gate: every face drawing first-screen text must be preloaded."
+   },
+   {
+    "client": "PeaceLoveTox",
+    "date": "2026-12-22",
+    "note": "no font preloaded with the starter font-display:swap: cls 0.66 on a text page (kit visual); LESSONS PL25"
    }
   ],
   "check": "gates/font-preload-coverage.cjs: serves dist, loads home + one page per top-level section at 1440 and 390, maps every element with first-screen text to the @font-face the browser picks (family, style, exact or nearest weight) and FAILS when that face file has no <link rel=preload as=font>. Selftest: node predns/gates/font-preload-coverage.cjs --selftest (Light used, only Regular preloaded = FAIL; both = PASS). Proven on Dr. Chow: FAILED on Outfit Light (/services/ tabs, CLS 0.33) and Outfit Medium (header), PASSES after both were preloaded (throttled CLS 0.332 -> 0.000).",
@@ -17911,7 +17921,13 @@
    "client": "Enlightened",
    "date": "2026-12-19"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "PeaceLoveTox",
+    "date": "2026-12-22",
+    "note": "inverse: Node.astro gave off-site buttons a new tab live does not use (content.cjs wrote blank only when true); icon links lost target/aria-label; LESSONS PL18"
+   }
+  ],
   "manual": {
    "step": "Static compare: live raw a.elementor-button[target=_blank] with an internal href vs the build's button with the same href (enlightened-parity scratch check, lesson E40).",
    "evidence": "note what was verified"
@@ -18382,6 +18398,69 @@
   "manual": {
    "step": "Open the Vercel project > Firewall and confirm the 'Block CN + SG' rule (Country China OR Singapore, Deny) is published and active; then curl the staging URL from here and confirm 200.",
    "evidence": "Screenshot or note of the published rule, plus the 200 status."
+  }
+ },
+ {
+  "id": "PD-519",
+  "title": "Top-level section wider than the screen at tablet (Elementor's top-level max-width cap not ported)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "15 service pages 1008px wide at 768 (live 768): a section's tablet --width (1008px) ran past the screen; every height/width check at 1440 and 390 passed",
+  "cause": "live's custom-frontend.css caps a top-level container: :is(.elementor-section-wrap,[data-elementor-id])>.e-con{max-width:min(100%,var(--width));--margin-left:auto;--margin-right:auto}; the generator's own container CSS had no equivalent",
+  "fix": "gen.css: :is(main, header.ghd, footer.gft, div.elementor) > .ec gets the same cap and auto side margins (peacelovetox-parity LESSONS PL24)",
+  "check": "kit visual gate --compare-live at 768 (overflow): page scrollWidth vs live",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "PeaceLoveTox",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run parity-kit launch/visual.cjs --compare-live over every page; no 'overflow' fault of ours at 768/1024",
+   "evidence": "the visual-compare-live log: 0 overflow faults of ours"
+  }
+ },
+ {
+  "id": "PD-520",
+  "title": "Desktop flyout closes on a diagonal pointer path (no SmartMenus show delay on sibling switch)",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "Services > Injectables > Dermal Fillers never opened when the pointer moved diagonally into the flyout: crossing 'Skin' closed Injectables at once",
+  "cause": "the rebuilt menu opened a hovered item immediately and closed its open sibling; SmartMenus on live waits 250ms (showTimeout) before switching to a sibling",
+  "fix": "nav-menu.astro: while a sibling is open, a hovered item opens after 250ms, cancelled on leave (LESSONS PL23)",
+  "check": "parity-kit launch/nav.cjs desktop chains (every panel at every level vs live)",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "PeaceLoveTox",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run parity-kit launch/nav.cjs: every desktop panel at every level equal to live",
+   "evidence": "nav log: desktop N/N panels equal"
+  }
+ },
+ {
+  "id": "PD-521",
+  "title": "Phone menu height cap taken from the toggle, once, at open (runs past the screen or cuts items)",
+  "class": "interaction",
+  "severity": "medium",
+  "symptom": "phone menu with a sub-menu open 648px tall (live 638, 10px past the screen); after a tap that scrolls the page, its cap stayed at the first value",
+  "cause": "--menu-height set once from innerHeight - toggle bottom; Elementor uses the dropdown's own top (a 10px margin below the toggle) and the value follows the sticky header",
+  "fix": "nav-menu.astro: --menu-height = innerHeight - dropdown top, recomputed on scroll while open (LESSONS PL15)",
+  "check": "parity-kit launch/nav.cjs phone steps; peacelovetox-parity/_audit/phone-menu.cjs (reads --menu-height on both sites)",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "PeaceLoveTox",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run parity-kit launch/nav.cjs phone steps; each step's height equals live (allow live's .3s max-height transition)",
+   "evidence": "nav log + phone-menu probe"
   }
  }
 ]
