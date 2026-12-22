@@ -15274,7 +15274,13 @@
    "client": "MyWellness",
    "date": "2026-12-07"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Peace Love Tox",
+    "date": "2026-12-22",
+    "note": "parity-starter _tools/gates.sh: steps chained with && under set -e; a failing selftest that is not the last command in its chain (nap-normalize, test-nap) printed FAIL and the run exited 0. Fixed in peacelovetox-parity by one command per step (; instead of &&). Starter back-port proposed."
+   }
+  ],
   "auto": {
    "kind": "repo-forbid",
    "dir": "_tools",

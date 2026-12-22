@@ -504,7 +504,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-305 | high | Unreferenced donor components, assets and dead data left in repo | manual | post-build | Template-3 2026-09-08 | 8 |
 | PD-307 | high | vercel.json missing so CSP and security headers silently skipped | gate PD-GATE-3 | post-build | ReWind Medical Solutions 2026-09-20 | 0 |
 | PD-308 | high | Vulnerable dependencies inherited from the template | auto gate | post-build | My Wellness Studio 2026-09-08 | 1 |
-| PD-395 | high | Build pipeline hides a failed step (pipe without pipefail) and ships partially regenerated content | auto repo-forbid | post-build | MyWellness 2026-12-07 | 0 |
+| PD-395 | high | Build pipeline hides a failed step (pipe without pipefail) and ships partially regenerated content | auto repo-forbid | post-build | MyWellness 2026-12-07 | 1 |
 | PD-455 | high | Build cache keyed on file times or never pruned (deploys slow and inconsistent) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-502 | high | Element carries the same attribute twice (the captured one, first, wins over the build's own) | auto dist-forbid | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-512 | high | Elementor Pro licence shows 'Mismatch' after the WordPress site address changes | manual | cutover | Pittsburgh 2026-12-22 | 0 |
