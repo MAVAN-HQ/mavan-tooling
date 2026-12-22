@@ -18330,5 +18330,31 @@
    "step": "After the DNS save: nslookup <domain> ns1.nexcess.net returns the new value and the SOA serial went up, before running post-DNS checks",
    "evidence": "the nslookup output"
   }
+ },
+ {
+  "id": "PD-517",
+  "title": "Copy or widget settings link to the old host's temporary domain (GoDaddy myftpupload, WP Engine, Nexcess temp)",
+  "class": "images-media",
+  "severity": "high",
+  "symptom": "Live's gallery lightbox photos and an /about/ background slideshow load from http://im8.e82.myftpupload.com/wp-content/uploads/... (GoDaddy's temporary domain, 301 to another temp host). A faithful copy keeps them, and they break when the host retires the temp domain or the old site is shut down",
+  "cause": "the site was built on the host's temporary domain before launch; Elementor stores absolute image URLs in widget settings (gallery items, background slideshow), and search-replace at launch missed the JSON-escaped ones",
+  "fix": "rewrite every temp-domain upload URL to the site's own /wp-content path in transit (cleanup textSwap, same file name) and fetch the file; add the temp host to site.cjs foreign so it cannot return",
+  "check": "dist has no myftpupload.com / wpengine.com / wpenginepowered.com / nxcli.net / temp.domains URL",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Peace Love Tox",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "regex": "https?:(?:\\\\?/){2}[a-z0-9.-]+\\.(?:myftpupload\\.com|wpengine\\.com|wpenginepowered\\.com|nxcli\\.net|temp\\.domains)\\b",
+   "scope": "html"
+  },
+  "selftest": {
+   "fail": "<a href=\"http://im8.e82.myftpupload.com/wp-content/uploads/2025/01/x.jpeg\">",
+   "pass": "<a href=\"/wp-content/uploads/2025/01/x.jpeg\">"
+  }
  }
 ]
