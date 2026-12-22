@@ -18362,5 +18362,26 @@
    "fail": "<a href=\"http://im8.e82.myftpupload.com/wp-content/uploads/2025/01/x.jpeg\">",
    "pass": "<a href=\"/wp-content/uploads/2025/01/x.jpeg\">"
   }
+ },
+ {
+  "id": "PD-518",
+  "title": "No Vercel Firewall country block: China/Singapore bot sessions inflate GA",
+  "class": "dns-infra",
+  "severity": "blocker",
+  "symptom": "After migration, GA showed 30%+ of Dr. Chow sessions and ~50% of My Wellness sessions from Singapore and China (headless bots that run GA). Clients can see it in their reports.",
+  "cause": "The old WordPress sites sat behind Sucuri; a new Vercel project has no firewall rules by default, so the bot wave reaches the site and fires GA.",
+  "fix": "In the Vercel project: Firewall > Configure > New Rule 'Block CN + SG': If Country Equals China OR Country Equals Singapore, Then Deny. Save Rule > Review Changes > Publish. Do it as soon as the Vercel project exists (it covers staging too), before DNS. Eli added it to all 14 live projects on 2026-12-22.",
+  "check": "The Vercel project's Firewall shows the 'Block CN + SG' Deny rule as published, and the site still returns 200 to a US request.",
+  "appliesTo": "all",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Dr. Chow / My Wellness (Julia 2026-12-22)",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Open the Vercel project > Firewall and confirm the 'Block CN + SG' rule (Country China OR Singapore, Deny) is published and active; then curl the staging URL from here and confirm 200.",
+   "evidence": "Screenshot or note of the published rule, plus the 200 status."
+  }
  }
 ]

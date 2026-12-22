@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-22. 519 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-22. 520 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -529,7 +529,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-311 | medium | CMS-driven routes not derived from documents, so new items render href='#' or orphan pages | manual | post-build | Marylebone 2026-10-31 | 0 |
 | PD-314 | medium | Sanity page H1 and meta stored in two places with dead fallback copies | manual | post-build | Balance 2026-10-25 | 0 |
 
-## dns-infra (9)
+## dns-infra (10)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -539,6 +539,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-323 | blocker | Staging deployment behind Vercel Authentication blocks PageSpeed, Googlebot and QA | auto url-status | live | Unison Pro-Youth 2026-09-30 | 2 |
 | PD-324 | blocker | Vercel project not connected to the repo, deploy not triggered, or wrong owner | manual | live | Template-1 2026-08-17 | 3 |
 | PD-456 | blocker | Apex A owned by the registrar's website firewall (DNS editor refuses the change) | auto gate | live | MyWellness 2026-12-11 | 1 |
+| PD-518 | blocker | No Vercel Firewall country block: China/Singapore bot sessions inflate GA | manual | live | Dr. Chow / My Wellness (Julia 2026-12-22) 2026-12-22 | 0 |
 | PD-321 | high | HTTP-to-HTTPS redirect and www certificate not verified on the production domain | manual | cutover | Emsella NYC 2026-09-15 | 0 |
 | PD-322 | high | Old or duplicate host left public and indexable | manual | cutover | Balance 2026-10-20 | 1 |
 | PD-325 | high | WAF or host security layer blocks Googlebot | manual | cutover | Enlightened Medical 2026-09-16 | 1 |
