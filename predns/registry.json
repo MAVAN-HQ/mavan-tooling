@@ -15115,6 +15115,11 @@
     "client": "Iorio",
     "date": "2026-12-09",
     "note": "The starter's image fetcher sends up to 3 requests at once with no pacing helper (pace.cjs is not in the starter, though live-drift.cjs requires it). Syncing a build's paced fetcher to the starter copy dropped its pacing without notice. Check: every tool that requests the original goes through pace()."
+   },
+   {
+    "client": "Pittsburgh",
+    "date": "2026-12-22",
+    "note": "Nexcess answered 429 to our shop-host checkers (shop-cutover-check, shop-flow-check) on DNS day; fixed by pacing shop-host requests 2 s apart"
    }
   ],
   "manual": {
@@ -16365,7 +16370,13 @@
    "client": "MyDental",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh",
+    "date": "2026-12-22",
+    "note": "Gate fired pre-DNS but was WAIVED as 'copy untouched'; Semrush flagged the same pages the day of DNS and Eli had them fixed (68 descriptions from each page's own opening sentence, title tails). Titles and descriptions are not visible copy: propose the fix pre-DNS, do not waive"
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check missing-description",
@@ -16409,7 +16420,13 @@
    "client": "MyDental",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh",
+    "date": "2026-12-22",
+    "note": "Gate fired pre-DNS but was WAIVED as 'copy untouched'; Semrush flagged the same pages the day of DNS and Eli had them fixed (68 descriptions from each page's own opening sentence, title tails). Titles and descriptions are not visible copy: propose the fix pre-DNS, do not waive"
+   }
+  ],
   "auto": {
    "kind": "gate",
    "cmd": "node predns/gates/seo-dist.cjs \"{{site}}\" --check h1-equals-title",
@@ -16672,7 +16689,13 @@
    "client": "MyWellness",
    "date": "2026-12-11"
   },
-  "recurrences": [],
+  "recurrences": [
+   {
+    "client": "Pittsburgh",
+    "date": "2026-12-22",
+    "note": "Gate fired pre-DNS but was WAIVED as 'copy untouched'; Semrush flagged the same pages the day of DNS and Eli had them fixed (68 descriptions from each page's own opening sentence, title tails). Titles and descriptions are not visible copy: propose the fix pre-DNS, do not waive"
+   }
+  ],
   "coveredBy": null
  },
  {
@@ -18135,6 +18158,177 @@
   "manual": {
    "step": "After the rename: wp option get home = https://shop.<domain>; wp search-replace '@shop.<domain>' '@<domain>' --all-tables --dry-run reports 0; wp option get admin_email and woocommerce_email_from_address end in @<domain>",
    "evidence": "the WP-CLI output of those commands"
+  }
+ },
+ {
+  "id": "PD-509",
+  "title": "JSON-LD node with person properties (jobTitle, honorificPrefix, alumniOf, worksFor) typed only as a business (Physician)",
+  "class": "seo",
+  "severity": "blocker",
+  "symptom": "Semrush 'structured data invalid' on /about/ the day of DNS: Dr. Barad's node was @type Physician with jobTitle, honorificPrefix/Suffix, alumniOf, worksFor",
+  "cause": "Inherited from live's schema plugin; schema.org Physician is an organization, those properties belong to Person. No gate looked at person properties",
+  "fix": "Type the node ['Person', '<old type>'] (parity cleanup rule jsonldPersonType in _tools/cleanup.cjs)",
+  "check": "gates/jsonld-person-type.cjs <site>: FAIL when a node has a person property and no Person type. Selftest plants one. Proven: FAILs on live's own /about/ HTML (Pittsburgh _source/raw/about.html), PASSes on Pittsburgh, Glow, NewEra, Artistry, Enlightened dist",
+  "appliesTo": "all",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "gate",
+   "cmd": "node predns/gates/jsonld-person-type.cjs \"{{site}}\"",
+   "cwd": "tooling",
+   "timeoutSec": 60
+  },
+  "selftest": "node predns/gates/jsonld-person-type.cjs --selftest"
+ },
+ {
+  "id": "PD-510",
+  "title": "WooCommerce PayPal Payments webhook still points at the old site address after a domain change",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "After the shop moved to shop.<domain>, WooCommerce > Settings > Payments > PayPal > Webhooks still listed https://<domain>/wp-json/paypal/v1/incoming (now the Vercel site): PayPal order/refund events would not reach Woo",
+  "cause": "The plugin registers the webhook URL once; it is not re-registered when home/siteurl change. The page also shows the old URL until it is reloaded after Resubscribe",
+  "fix": "Webhooks tab: Resubscribe webhooks, reload the page, Notification URL = https://shop.<domain>/wp-json/paypal/v1/incoming; then Simulate (success)",
+  "check": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload, and Simulate succeeds",
+  "appliesTo": "all",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload, and Simulate succeeds",
+   "evidence": "screenshot of the Webhooks tab after reload"
+  }
+ },
+ {
+  "id": "PD-511",
+  "title": "Shop kept on a subdomain: the shop host's root (logo / Home link) keeps visitors in the shop",
+  "class": "redirects",
+  "severity": "high",
+  "symptom": "After the shop moved to shop.<domain>, its header logo and Home menu item link to the shop host root, which the leak guard sent to /shop/: visitors could not get back to the new site from the logo",
+  "cause": "The first .htaccess guard had a rule '^$ -> /shop/' (so the bare subdomain showed the shop); WordPress's own logo/Home links point at its site address (the shop host)",
+  "fix": "No root rule: shop.<domain>/ 301s to https://<domain>/ like every non-shop path (_tools/shop-htaccess.cjs, selftest expects it)",
+  "check": "On the shop host: curl -sI https://shop.<domain>/ answers 301 to https://<domain>/ (shop-cutover-check.cjs stage 3). Proven: it answered 302 /shop/ before the fix (Pittsburgh 2026-12-21)",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On the shop host: curl -sI https://shop.<domain>/ answers 301 to https://<domain>/ (shop-cutover-check.cjs stage 3). Proven: it answered 302 /shop/ before the fix (Pittsburgh 2026-12-21)",
+   "evidence": "the status line and Location"
+  }
+ },
+ {
+  "id": "PD-512",
+  "title": "Elementor Pro licence shows 'Mismatch' after the WordPress site address changes",
+  "class": "build-hygiene",
+  "severity": "high",
+  "symptom": "wp-admin > Elementor > License: status Mismatch right after Modify Master Domain to shop.<domain>; Pro widgets and updates at risk",
+  "cause": "The licence is bound to the site URL it was activated on",
+  "fix": "Elementor > License > Disconnect, then Connect & Activate with the agency Elementor account: status Active",
+  "check": "After any site-address change on a WordPress that stays up (shop subdomain): Elementor > License shows Active",
+  "appliesTo": "all",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After any site-address change on a WordPress that stays up (shop subdomain): Elementor > License shows Active",
+   "evidence": "screenshot of the License page"
+  }
+ },
+ {
+  "id": "PD-513",
+  "title": "Post-launch site audit (Semrush) crawls the shop subdomain and floods the report",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Semrush on aestheticpittsburgh.com after DNS: 380+ pages, 9,861 'redirect' links, duplicate meta and slow pages, all from shop.<domain> (WordPress menus link to main-site pages that the leak guard 301s)",
+  "cause": "The Semrush project crawls subdomains by default; the shop stays on WordPress, outside this build",
+  "fix": "Project settings > crawl scope: the main domain only (no subdomains). Shop SEO is WordPress-side work, logged separately",
+  "check": "Before the post-DNS Semrush run on a site whose shop moved to a subdomain: crawl scope excludes shop.<domain>",
+  "appliesTo": "migration",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Before the post-DNS Semrush run on a site whose shop moved to a subdomain: crawl scope excludes shop.<domain>",
+   "evidence": "the crawl-scope setting or the page count matching the sitemap"
+  }
+ },
+ {
+  "id": "PD-514",
+  "title": "Edited _tools/site.cjs but the build still uses the old values (site-emit not run)",
+  "class": "build-hygiene",
+  "severity": "high",
+  "symptom": "Removed WhatConverts from site.cjs, rebuilt and pushed: dist still carried the tracker on every page",
+  "cause": "npm run build reads the files that node _tools/site-emit.cjs writes (src/data/site.json, api/_lib/site.js, ...); the build does not run site-emit",
+  "fix": "Run site-emit after every site.cjs edit; starter hand-over: make the build run it first",
+  "check": "After any site.cjs edit: node _tools/site-emit.cjs, then confirm the change in dist (grep the removed/added value). Proven: Pittsburgh 2026-12-20, 0 pages had it only after site-emit",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After any site.cjs edit: node _tools/site-emit.cjs, then confirm the change in dist (grep the removed/added value). Proven: Pittsburgh 2026-12-20, 0 pages had it only after site-emit",
+   "evidence": "the grep count before and after"
+  }
+ },
+ {
+  "id": "PD-515",
+  "title": "Demoting a duplicate H1 to H2 restyles it (global h2 type style)",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Pink Intimate System page: the second H1 turned into an uppercase, letter-spaced (5.6px) heading after a headingTag h1->h2 rule",
+  "cause": "Elementor heading widgets take their look from the tag's global style; changing the tag changes the look",
+  "fix": "Keep the page as live (visible headings stay as live), or carry the widget's computed font on the new tag",
+  "check": "After any heading-tag cleanup rule: screenshot the section before/after at desktop and phone; computed font-size, transform and letter-spacing unchanged",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After any heading-tag cleanup rule: screenshot the section before/after at desktop and phone; computed font-size, transform and letter-spacing unchanged",
+   "evidence": "the two screenshots"
+  }
+ },
+ {
+  "id": "PD-516",
+  "title": "DNS edit saved in the Nexcess portal but not served for about 10 minutes",
+  "class": "process",
+  "severity": "medium",
+  "symptom": "DNS day: the new A/CNAME were saved, but ns1-4.nexcess.net kept answering the old values (same SOA serial) for ~10 min",
+  "cause": "Nexcess publishes zone edits on a delay",
+  "fix": "Wait for the authoritative answer before checking anything downstream",
+  "check": "After the DNS save: nslookup <domain> ns1.nexcess.net returns the new value and the SOA serial went up, before running post-DNS checks",
+  "appliesTo": "all",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "Pittsburgh",
+   "date": "2026-12-22"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "After the DNS save: nslookup <domain> ns1.nexcess.net returns the new value and the SOA serial went up, before running post-DNS checks",
+   "evidence": "the nslookup output"
   }
  }
 ]
