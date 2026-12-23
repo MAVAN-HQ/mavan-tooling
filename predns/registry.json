@@ -18577,5 +18577,26 @@
    "step": "Run node _tools/live-drift.cjs, then node _tools/live-drift-deep.cjs, plus live-css-drift-all.cjs, against live; confirm 0 changed pages, or re-capture and rebuild the changed ones and re-run until 0",
    "evidence": "date/time of the clean drift run and its page count, noted at the top of ROADMAP"
   }
+ },
+ {
+  "id": "PD-527",
+  "title": "Old file-like address with a trailing slash (/x.asp/) lands on our fallback, not live's target, on Vercel",
+  "class": "redirects",
+  "severity": "high",
+  "symptom": "On staging, old addresses like /page.asp/ end on our fallback page instead of the page live sends them to; the local redirect gate passes",
+  "cause": "Vercel strips the trailing slash after a file-like address (one with an extension) BEFORE vercel.json redirects run, so the rule for /page.asp wins over the rule for /page.asp/; the redirect simulation does not model that",
+  "fix": "Give both spellings (/x.asp and /x.asp/) live's target in the redirect map",
+  "check": "Every old file-like address, with and without the slash, followed to the end on staging reaches the same page as on live",
+  "appliesTo": "migration",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Serenity",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On staging, follow redirects to the END for every old address that has a file extension (.asp, .php, .html, .htm, .aspx), with and without a trailing slash; compare the final page with live's final page",
+   "evidence": "count of file-like addresses checked and 0 mismatches, from the staging run"
+  }
  }
 ]
