@@ -17978,6 +17978,11 @@
     "client": "Enlightened",
     "date": "2026-12-21",
     "note": "Julia R1 2026-12-20: 17 old URLs live 301s (WordPress redirect-plugin rules: old post slugs, /request-an-appointment/, /treatments/, /medical-weight-loss/) were in no sitemap, link or crawl, so staging 404ed them and every redirect gate passed. Fix: before the redirect build, export the plugin's rule list (Redirection / Rank Math / Yoast redirects) from wp-admin and add it to extra-urls.txt; also take the SEO team's Dev Handoff / GSC page lists"
+   },
+   {
+    "client": "Peace Love Tox",
+    "date": "2026-12-23",
+    "note": "Julia R1: 7 Search Console URLs + 2025/2026 date archives 301 on live, 404 on staging; inventory had no GSC export (FOR-ELI #3 open). Fixed by feeding Julia's 180-URL list into extra-urls.txt + redirectWild (PL33)."
    }
   ],
   "manual": {
@@ -18461,6 +18466,95 @@
   "manual": {
    "step": "Run parity-kit launch/nav.cjs phone steps; each step's height equals live (allow live's .3s max-height transition)",
    "evidence": "nav log + phone-menu probe"
+  }
+ },
+ {
+  "id": "PD-522",
+  "title": "Old .avif WordPress upload URLs not served at their old address (legacy-uploads and check-uploads skip avif)",
+  "class": "images-media",
+  "severity": "medium",
+  "symptom": "Julia R1: /wp-content/uploads/2025/08/4-1.avif (200 on live) answered 403/404 on staging; 18 avif uploads, their size variants not redirected; check-uploads PASSED.",
+  "cause": "The starter's legacy-uploads.mjs file list and re-encoder, the size-variant redirect in site.cjs vercelRedirectsFirst and check-uploads.cjs all listed jpe?g/png/webp/svg/gif and never avif, so neither the copy nor the gate saw avif files.",
+  "fix": "Add avif to all four: legacy-uploads job filter + sharp().avif() re-encode branch, the size-variant redirect regex, the check-uploads URL regex (peacelovetox PL32).",
+  "check": "No image-extension list in _tools ends in gif) without avif",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "Peace Love Tox",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "repo-forbid",
+   "dir": "_tools",
+   "exts": [
+    ".cjs",
+    ".mjs"
+   ],
+   "regex": "webp\\|(svg\\|)?gif\\)"
+  },
+  "selftest": {
+   "fail": "/(jpe?g|png|webp|svg|gif)$/",
+   "pass": "/(jpe?g|png|webp|svg|gif|avif)$/"
+  }
+ },
+ {
+  "id": "PD-523",
+  "title": "A third-party script live loads on every page is missing from the build although FOR-ELI says kept",
+  "class": "tracking",
+  "severity": "medium",
+  "symptom": "Julia R1: TrustedSite seal (cdn.trustedsite.com/js/1.js) on every live page, absent on staging; FOR-ELI #9 said 'kept as live (real domain only)'.",
+  "cause": "The FOR-ELI default was written but never wired into site.cjs trackers.scripts; no gate compares live's third-party script hosts with what Trackers.astro will load on the real domain.",
+  "fix": "Wire it in trackers.scripts (real domain only, after load). Before audit: list every external script src on live's home and one service page, and tick each as loaded by Trackers.astro, replaced (reCAPTCHA -> Turnstile) or dropped with a FOR-ELI line (peacelovetox PL34).",
+  "check": "Every external script host on live's home + one service page is either in trackers (gtm, contentsquare, scripts[]), replaced, or a FOR-ELI 'dropped' line; every FOR-ELI 'kept' tracker is present in src/data/site.json trackers",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "Peace Love Tox",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Every external script host on live's home + one service page is either in trackers (gtm, contentsquare, scripts[]), replaced, or a FOR-ELI 'dropped' line; every FOR-ELI 'kept' tracker is present in src/data/site.json trackers",
+   "evidence": "the host list with its disposition"
+  }
+ },
+ {
+  "id": "PD-524",
+  "title": "Background slideshow first slide is the phone LCP but is not preloaded (and ships 1920px to phones)",
+  "class": "performance",
+  "severity": "medium",
+  "symptom": "Julia R1: home phone LCP 4.1 s (other templates 2.3-2.7 s); LCP element the first slide of the hero background slideshow.",
+  "cause": "GenPage preloads first-section CSS backgrounds only; Slideshow.astro sets the first slide as an inline background-image (found only at layout) at 1920px on every screen.",
+  "fix": "GenPage: preload the first slide of a slideshow in the first section (phone 800px / desktop 1920px, media-split like the other first-screen preloads); Slideshow: 800px files at <=767px (peacelovetox PL35).",
+  "check": "Pages whose first section has a background slideshow carry a head preload for its first slide",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "Peace Love Tox",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On a page with a hero background slideshow: <link rel=preload as=image fetchpriority=high> for the first slide in the head, phone + desktop sources",
+   "evidence": "the two preload tags"
+  }
+ },
+ {
+  "id": "PD-525",
+  "title": "Live's Yoast sitemap addresses (/sitemap_index.xml, page-/post-sitemap.xml) 404 on the build",
+  "class": "seo",
+  "severity": "medium",
+  "symptom": "Julia R1: /sitemap_index.xml (in live's robots.txt and Search Console) 404 on staging; ours is /sitemap-index.xml.",
+  "cause": "redirects.cjs treats .xml paths as junk, so live's sitemap addresses never reach the redirect inventory.",
+  "fix": "vercelRedirectsFirst: /sitemap_index.xml, /page-sitemap.xml, /post-sitemap.xml (and any other sub-sitemap live's index lists) -> /sitemap-index.xml (peacelovetox PL33).",
+  "check": "/sitemap_index.xml 301s to the build's sitemap index",
+  "appliesTo": "migration",
+  "firstSeen": {
+   "client": "Peace Love Tox",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "curl -I staging /sitemap_index.xml and each sub-sitemap live's sitemap_index lists: 301 -> /sitemap-index.xml",
+   "evidence": "the curl lines"
   }
  }
 ]

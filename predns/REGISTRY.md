@@ -1,10 +1,10 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-22. 523 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-23. 527 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
-## seo (56)
+## seo (57)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -64,6 +64,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-442 | medium | H1 ends with the site-name tail of the title tag (" / Brand"): a title tag printed as the heading | auto gate | post-build | MyDental 2026-12-11 | 0 |
 | PD-488 | medium | Archive/blog list H1 prints the whole document title (H1 identical to <title>, brand tail included) | manual | post-build | Glow 2026-12-19 | 0 |
 | PD-513 | medium | Post-launch site audit (Semrush) crawls the shop subdomain and floods the report | manual | live | Pittsburgh 2026-12-22 | 0 |
+| PD-525 | medium | Live's Yoast sitemap addresses (/sitemap_index.xml, page-/post-sitemap.xml) 404 on the build | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
 
 ## content (81)
 
@@ -162,7 +163,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-112 | blocker | No branded custom 404 page | gate PD-GATE-1 | post-build | NewEra 2026-09-20 | 2 |
 | PD-113 | blocker | No legacy redirect map, or redirects never tested live with and without trailing slash | manual | live | NovaGen Skin & Wellness 2026-09-20 | 13 |
 | PD-115 | blocker | Trailing-slash convention differs from the live site | auto dist-forbid + manual | post-build | MAVAN-website 2026-09-10 | 5 |
-| PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 2 |
+| PD-499 | blocker | Redirect gate passes on a partial old-URL inventory (only URLs the crawl knows) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 3 |
 | PD-507 | blocker | Shop subdomain .htaccess leak guard bounces every shop page (WordPress second pass) | manual | cutover | Pittsburgh 2026-12-21 | 0 |
 | PD-116 | high | Weak redirect targets: temporary 302s, redirects to unbuilt pages, inconsistent www handling | manual | live | MyDentalTouch 2026-09-14 | 3 |
 | PD-418 | high | Non-ASCII (emoji) legacy URLs redirect in one spelling only; other encodings 404 | manual | post-build | MyWellness 2026-12-09 | 0 |
@@ -203,7 +204,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-131 | medium | Webhook URL hardcoded in client-side source | auto repo-forbid | post-build | MyDentalTouch 2026-09-14 | 0 |
 | PD-385 | medium | Form hidden on every device rebuilt and left submittable (bots double-submit leads) | manual | post-build | MyWellness 2026-12-07 | 0 |
 
-## tracking (10)
+## tracking (11)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -217,6 +218,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-139 | high | Tracking and consent decisions deferred (owner, lead actions, cookie banner) | manual | cutover | Zare Cosmetic Surgery 2026-10-09 | 2 |
 | PD-435 | high | An empty pattern in config matches everything: every in-place form fires the e-book/lead analytics event | auto dist-forbid | post-build | Artistry 2026-12-10 | 0 |
 | PD-445 | medium | Vercel Web Analytics not installed | auto dist-require | post-build | MyDental 2026-12-11 | 0 |
+| PD-523 | medium | A third-party script live loads on every page is missing from the build although FOR-ELI says kept | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
 
 ## legal-privacy (15)
 
@@ -259,7 +261,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-159 | medium | generate-csp hashes application/ld+json blocks, exploding the script-src hash list | manual | post-build | NovaGen 2026-09-19 | 1 |
 | PD-161 | medium | Malformed CSP token: host glued to a sha256 hash with no space | auto repo-forbid | post-build | FAB 2026-09-30 | 1 |
 
-## images-media (31)
+## images-media (32)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -294,6 +296,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-416 | medium | Image capture fetches JSON-escaped upload URLs literally (\u00ae in a file name) and reports real images as failed | manual | post-build | Artistry 2026-12-09 | 0 |
 | PD-457 | medium | Background/hero video too low in bitrate for its size (grainy) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-471 | medium | Zero-byte file in the build (an upload live serves as an empty 200 saved as an image) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
+| PD-522 | medium | Old .avif WordPress upload URLs not served at their old address (legacy-uploads and check-uploads skip avif) | auto repo-forbid | post-build | Peace Love Tox 2026-12-23 | 0 |
 
 ## layout-visual (86)
 
@@ -458,7 +461,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-466 | medium | Attribute value carries raw < or > (entities decoded by the HTML parser, never re-escaped) | auto dist-forbid | post-build | NewEra 2026-12-12 | 1 |
 | PD-494 | medium | Site-logo link loses its aria-label (accessible name changes from live) | manual | post-build | Glow 2026-12-19 | 2 |
 
-## performance (19)
+## performance (20)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -481,6 +484,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-285 | medium | Static assets lack long-lived cache headers | manual | live | Dr. Chow Rejuvenation 2026-10-09 | 2 |
 | PD-389 | medium | Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages) | manual | post-build | MyDental 2026-12-07 | 1 |
 | PD-486 | medium | Mailchimp embed stylesheet render-blocking on every page (for a popup hidden at load) | auto dist-forbid | post-build | Glow 2026-12-19 | 0 |
+| PD-524 | medium | Background slideshow first slide is the phone LCP but is not preloaded (and ships 1920px to phones) | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
 
 ## build-hygiene (32)
 
