@@ -18598,5 +18598,26 @@
    "step": "On staging, follow redirects to the END for every old address that has a file extension (.asp, .php, .html, .htm, .aspx), with and without a trailing slash; compare the final page with live's final page",
    "evidence": "count of file-like addresses checked and 0 mismatches, from the staging run"
   }
+ },
+ {
+  "id": "PD-528",
+  "title": "Vercel firewall denies .php addresses before redirects run, so old .php redirects never fire",
+  "class": "redirects",
+  "severity": "medium",
+  "symptom": "On staging and live Vercel sites, /index.php and any /x.php answer 403 (X-Vercel-Mitigated: deny or challenge) instead of following our vercel.json redirect",
+  "cause": "A firewall rule on the Vercel project blocks .php requests before vercel.json redirects are applied (seen on Calla, Serenity, FAB, NovaGen, Viva, PLT, Glow, Dr. Chow, MyDental on 2026-12-23)",
+  "fix": "List live's old .php addresses that real visitors or Google still reach (Search Console, live redirect capture). If any carry traffic, ask Eli to add a firewall bypass for those paths; otherwise record that .php is blocked on purpose",
+  "check": "Every old .php address with real traffic either redirects as on live, or is signed off by Eli as blocked on purpose",
+  "appliesTo": "migration",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Calla",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "curl staging /index.php and each old .php address from the redirect capture; on 403 X-Vercel-Mitigated, list the addresses and their traffic and get Eli's call (bypass or accept)",
+   "evidence": "list of .php addresses, status on staging, and Eli's decision"
+  }
  }
 ]
