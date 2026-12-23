@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-23. 527 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-23. 528 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -66,7 +66,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-513 | medium | Post-launch site audit (Semrush) crawls the shop subdomain and floods the report | manual | live | Pittsburgh 2026-12-22 | 0 |
 | PD-525 | medium | Live's Yoast sitemap addresses (/sitemap_index.xml, page-/post-sitemap.xml) 404 on the build | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
 
-## content (81)
+## content (82)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -88,6 +88,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-413 | blocker | Post or page built with no body or a fraction of live's body (Elementor document detection); every structural gate passes | auto gate | post-build | Artistry 2026-12-09 | 2 |
 | PD-462 | blocker | Rendered capture taken with page-rewriting third-party scripts running (call-tracking numbers, SEO rewrites saved as live content) | auto gate | post-build | NewEra 2026-12-12 | 2 |
 | PD-508 | blocker | Nexcess Modify Master Domain rewrites the whole database (emails, doubled site URL) | manual | cutover | Pittsburgh 2026-12-21 | 0 |
+| PD-526 | blocker | Live site edited after the capture: copy, images or pages changed mid-build | manual | live | Calla 2026-12-23 | 0 |
 | PD-040 | high | Accordion, tab or carousel built with only the first item content | auto dist-forbid + manual | post-build | Zare 2026-09-26 | 0 |
 | PD-044 | high | AI-generation leak phrases and editorial notes in copy | auto dist-forbid | post-build | Beyond The Needle 2026-09-18 | 3 |
 | PD-045 | high | Automatic inline linking mislinks or over-links phrases | manual | live | ReWind 2026-09-20 | 1 |

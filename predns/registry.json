@@ -18556,5 +18556,26 @@
    "step": "curl -I staging /sitemap_index.xml and each sub-sitemap live's sitemap_index lists: 301 -> /sitemap-index.xml",
    "evidence": "the curl lines"
   }
+ },
+ {
+  "id": "PD-526",
+  "title": "Live site edited after the capture: copy, images or pages changed mid-build",
+  "class": "content",
+  "severity": "blocker",
+  "symptom": "We build ahead of the client's migration timing, so the live Elementor site can still be edited after our capture; the build then ships stale copy, images or pages at DNS",
+  "cause": "Capture taken days or weeks before DNS; no fresh content-drift check required before audits or cutover",
+  "fix": "Run _tools/live-drift.cjs and live-css-drift-all.cjs; re-capture only the changed pages, rebuild, compare, commit",
+  "check": "live-drift.cjs reports 0 changed pages within 24 h of Julia's audit round and of DNS",
+  "appliesTo": "migration",
+  "stage": "live",
+  "firstSeen": {
+   "client": "Calla",
+   "date": "2026-12-23"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Run node _tools/live-drift.cjs (plus live-css-drift-all.cjs) against live; confirm 0 changed pages, or re-capture and rebuild the changed ones and re-run until 0",
+   "evidence": "date/time of the clean drift run and its page count, noted at the top of ROADMAP"
+  }
  }
 ]
