@@ -39,8 +39,16 @@ async function liveHasOtto(site) {
   if (!orig) return { known: false };
   try { const r = await fetch(orig + '/', { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131 Safari/537.36' } }); return { known: true, otto: OTTO.test(await r.text()), where: orig }; } catch { return { known: false }; }
 }
-async function check(site, { now = Date.now(), offline = false } = {}) {
+async function check(site, { now = Date.now(), offline = false, live = null } = {}) {
   let src = scrapeHasOtto(site); if (!src.known && !offline) src = await liveHasOtto(site);
+  // live can DROP OTTO after the capture (PD-529, Peace Love Tox 2026-12-26): the scrape still has the script and the
+  // build still bakes OTTO's old titles/descriptions, which live no longer shows. Online, the live home page decides.
+  const now_ = live || (offline ? null : (src.where && /^https?:/.test(src.where) ? src : await liveHasOtto(site)));
+  if (src.otto && now_ && now_.known && !now_.otto) {
+    const fr = path.join(site, 'inventory', 'otto', 'otto-record.json'); let r0 = null; try { r0 = JSON.parse(fs.readFileSync(fr, 'utf8')); } catch {}
+    if (r0 && r0.removedOnLive) return { ok: true, msg: `live dropped SearchAtlas OTTO (${r0.removedOnLive}); the build no longer bakes its edits: not applicable` };
+    return { ok: false, msg: `the scrape loads SearchAtlas OTTO but live (${now_.where}) no longer does: remove the baked OTTO edits from the build (site.cjs ottoApply rule), then set removedOnLive: "<date>" in inventory/otto/otto-record.json` };
+  }
   if (!src.known) return { ok: false, msg: 'cannot tell whether live loads OTTO: no scrape (_source/raw) and the live home page did not load' };
   if (!src.otto) return { ok: true, msg: `live does not load SearchAtlas OTTO (${src.where}): not applicable` };
   const f = path.join(site, 'inventory', 'otto', 'otto-record.json');
@@ -79,6 +87,9 @@ if (process.argv[2] === '--selftest') {
     ok((await check(mk('nootto', { otto: false }), { offline: true })).ok, 'live without OTTO, no record -> PASS (n/a)');
     const r = await check(mk('refused', { rec: R({ ottoApiStatuses: { 401: 10 } }) }), { offline: true });
     ok(r.ok && /refused/.test(r.msg), 'OTTO data refused on every page, 0 changes -> PASS with the note');
+    const gone = { known: true, otto: false, where: 'https://live.example.test' };
+    ok(!(await check(mk('dropped', { rec: R({ changes: [{ route: '/a/', changes: [{ field: 'title' }], baked: true }] }) }), { offline: true, live: gone })).ok, 'scrape had OTTO, live dropped it, build still bakes it -> FAIL');
+    ok((await check(mk('unbakedgone', { rec: R({ removedOnLive: today, changes: [{ route: '/a/', changes: [{ field: 'title' }], baked: true }] }) }), { offline: true, live: gone })).ok, 'live dropped OTTO, record marks removedOnLive -> PASS');
     fs.rmSync(t, { recursive: true, force: true });
     console.log(fails ? `\n${fails} self-test failure(s)` : '\nall otto-baked self-tests passed'); process.exit(fails ? 1 : 0);
   })();
