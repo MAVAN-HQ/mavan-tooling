@@ -95,6 +95,6 @@ if (process.argv[2] === '--selftest') {
   })();
 } else {
   const site = path.resolve(process.argv[2] || '.');
-  check(site).then((r) => { console.log((r.ok ? 'PASS ' : 'FAIL ') + r.msg); process.exit(r.ok ? 0 : 1); });
+  check(site).then((r) => { console.log((r.ok ? 'PASS ' : 'FAIL ') + r.msg); process.exitCode = r.ok ? 0 : 1; }); // exitCode, not exit(): exiting right after the live fetch trips a libuv assertion on Windows and the crash read as FAIL (PLT 12-26)
 }
 module.exports = { check };
