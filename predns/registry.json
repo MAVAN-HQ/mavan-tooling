@@ -18624,5 +18624,78 @@
    "step": "curl staging /index.php and each old .php address from the redirect capture; on 403 X-Vercel-Mitigated, list the addresses and their traffic and get Eli's call (bypass or accept)",
    "evidence": "list of .php addresses, status on staging, and Eli's decision"
   }
+ },
+ {
+  "id": "PD-529",
+  "title": "GTM noscript iframe missing after <body> (script-only GTM loader)",
+  "class": "tracking",
+  "severity": "medium",
+  "symptom": "Live prints GTM's <noscript><iframe ns.html?id=GTM-...> on every page; the build loads GTM from script only, so the noscript half is missing on every page (Julia R1 row 11).",
+  "cause": "The starter's Trackers.astro injects gtm.js (real domain only) and never printed the noscript part of the GTM snippet.",
+  "fix": "Base.astro prints <noscript><iframe src=https://www.googletagmanager.com/ns.html?id={site.gtm} height=0 width=0 style=display:none;visibility:hidden></iframe></noscript> first in <body> when site.gtm is set (Bruce BR19).",
+  "check": "No built page names a GTM container id without the ns.html noscript iframe.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Bruce Wellness & Aesthetics",
+   "date": "2026-12-28"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "scope": "html",
+   "regex": "^(?![\\s\\S]*googletagmanager\\.com/ns\\.html\\?id=GTM-)[\\s\\S]*\\bGTM-[A-Z0-9]{6,}"
+  },
+  "selftest": {
+   "fail": "<head><script>var T={\"gtm\":\"GTM-ABC1234\"}</script></head><body></body>",
+   "pass": "<body><noscript><iframe src=\"https://www.googletagmanager.com/ns.html?id=GTM-ABC1234\"></iframe></noscript><script>var T={\"gtm\":\"GTM-ABC1234\"}</script></body>"
+  }
+ },
+ {
+  "id": "PD-530",
+  "title": "One CSS rule repeated hundreds of times inlined into a page (Elementor custom CSS appended per save)",
+  "class": "performance",
+  "severity": "medium",
+  "symptom": "/before-after/ HTML 2.0 MB: one .title h1 rule repeated 5,542 times in the inlined page CSS (Julia R1 row 6); live's post-573.css is 2.2 MB with the same repeats.",
+  "cause": "Elementor appends a widget's custom CSS again on each save; the starter inlines page CSS verbatim, so every copy lands in the HTML.",
+  "fix": "gen.cjs dedupeRules: drop exact-duplicate top-level rules except the LAST (cascade unchanged, @-blocks untouched); prove it by comparing the browser-parsed effective rule list before and after (Bruce BR20).",
+  "check": "No built page carries the same CSS rule 20 or more times in a row.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Bruce Wellness & Aesthetics",
+   "date": "2026-12-28"
+  },
+  "recurrences": [],
+  "auto": {
+   "kind": "dist-forbid",
+   "scope": "html",
+   "regex": "([^{}<>]{4,200}\\{[^{}<>]{4,600}\\})(?:\\s*\\1){19}"
+  },
+  "selftest": {
+   "fail": "<style>.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}.title h1{color:red}</style>",
+   "pass": "<style>.title h1{color:red}.title h2{color:red}.a{x:1}</style>"
+  }
+ },
+ {
+  "id": "PD-531",
+  "title": "WordPress date and author archive URLs 404 where live redirects them",
+  "class": "redirects",
+  "severity": "medium",
+  "symptom": "/2025/03/14/, /2025/03/ and /author/admin/ returned 404 on staging; live 301s them to /blog/ (Julia R1 row 3).",
+  "cause": "The redirect inventory is the crawl's URL list; date and author archives are wildcard URL families no sitemap lists.",
+  "fix": "Wildcard 301s ahead of the generated ones: /(20NN)/, /(20NN)/(MM)/, /(20NN)/(MM)/(DD)/ and /author/(.+) to the blog (or what live does), checked with the vercel.json matcher so posts and pages are not caught (Bruce BR18).",
+  "check": "On staging, request /<year>/, /<year>/<month>/, /<year>/<month>/<day>/ and /author/<name>/ (use a date with a post and the WordPress author slug); each must land where live lands them (usually 301 to the blog), and a post URL must still be 200.",
+  "appliesTo": "migration",
+  "stage": "post-build",
+  "firstSeen": {
+   "client": "Bruce Wellness & Aesthetics",
+   "date": "2026-12-28"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On staging, request /<year>/, /<year>/<month>/, /<year>/<month>/<day>/ and /author/<name>/ (use a date with a post and the WordPress author slug); each must land where live lands them (usually 301 to the blog), and a post URL must still be 200.",
+   "evidence": "the four URLs, their status and final URL on staging and on live"
+  }
  }
 ]

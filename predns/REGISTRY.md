@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-26. 530 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-28. 533 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -153,7 +153,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-454 | medium | Icon contradicts its link (phone icon on a gallery link) | auto gate | post-build | MyWellness 2026-12-11 | 0 |
 | PD-481 | medium | Same Instagram post embedded twice on a page (the capture kept the original blockquote beside the rebuilt one) | auto dist-forbid | post-build | NewEra 2026-12-13 | 0 |
 
-## redirects (18)
+## redirects (19)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -175,6 +175,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-379 | medium | Internal links point at URLs that vercel.json redirects (retired pages linked sitewide) | manual | post-build | Zare Cosmetic Surgery 2026-12-06 | 0 |
 | PD-447 | medium | Old URL with search impressions 404s because live 404ed it too (parity kept the dead end) | manual | post-build | MyDental 2026-12-11 | 0 |
 | PD-528 | medium | Vercel firewall denies .php addresses before redirects run, so old .php redirects never fire | manual | live | Calla 2026-12-23 | 0 |
+| PD-531 | medium | WordPress date and author archive URLs 404 where live redirects them | manual | post-build | Bruce Wellness & Aesthetics 2026-12-28 | 0 |
 
 ## forms (26)
 
@@ -207,7 +208,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-131 | medium | Webhook URL hardcoded in client-side source | auto repo-forbid | post-build | MyDentalTouch 2026-09-14 | 0 |
 | PD-385 | medium | Form hidden on every device rebuilt and left submittable (bots double-submit leads) | manual | post-build | MyWellness 2026-12-07 | 0 |
 
-## tracking (11)
+## tracking (12)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -222,6 +223,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-435 | high | An empty pattern in config matches everything: every in-place form fires the e-book/lead analytics event | auto dist-forbid | post-build | Artistry 2026-12-10 | 0 |
 | PD-445 | medium | Vercel Web Analytics not installed | auto dist-require | post-build | MyDental 2026-12-11 | 0 |
 | PD-523 | medium | A third-party script live loads on every page is missing from the build although FOR-ELI says kept | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
+| PD-529 | medium | GTM noscript iframe missing after <body> (script-only GTM loader) | auto dist-forbid | post-build | Bruce Wellness & Aesthetics 2026-12-28 | 0 |
 
 ## legal-privacy (15)
 
@@ -464,7 +466,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-466 | medium | Attribute value carries raw < or > (entities decoded by the HTML parser, never re-escaped) | auto dist-forbid | post-build | NewEra 2026-12-12 | 1 |
 | PD-494 | medium | Site-logo link loses its aria-label (accessible name changes from live) | manual | post-build | Glow 2026-12-19 | 2 |
 
-## performance (20)
+## performance (21)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -488,6 +490,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-389 | medium | Site-wide CSS inlined into every page (inlineStylesheets 'always': ~300 KB repeated in all pages) | manual | post-build | MyDental 2026-12-07 | 1 |
 | PD-486 | medium | Mailchimp embed stylesheet render-blocking on every page (for a popup hidden at load) | auto dist-forbid | post-build | Glow 2026-12-19 | 0 |
 | PD-524 | medium | Background slideshow first slide is the phone LCP but is not preloaded (and ships 1920px to phones) | manual | post-build | Peace Love Tox 2026-12-23 | 0 |
+| PD-530 | medium | One CSS rule repeated hundreds of times inlined into a page (Elementor custom CSS appended per save) | auto dist-forbid | post-build | Bruce Wellness & Aesthetics 2026-12-28 | 0 |
 
 ## build-hygiene (32)
 
