@@ -45,6 +45,8 @@ function run(name, list) {
       let n = 0, ex = '';
       for (const m of body.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
         if (attr('<a' + m[1] + '>', 'href') === null) continue;
+        // an aria-label / aria-labelledby / title is a valid accessible name (BTN 12/29: labelled social icons were false positives)
+        if (['aria-label', 'aria-labelledby', 'title'].some((k) => (attr('<a' + m[1] + '>', k) || '').trim())) continue;
         const inner = m[2];
         if (text(inner)) continue;
         if ((inner.match(/<img\b[^>]*>/gi) || []).some((t) => (attr(t, 'alt') || '').trim())) continue;
