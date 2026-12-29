@@ -18632,7 +18632,7 @@
   "severity": "medium",
   "symptom": "Live prints GTM's <noscript><iframe ns.html?id=GTM-...> on every page; the build loads GTM from script only, so the noscript half is missing on every page (Julia R1 row 11).",
   "cause": "The starter's Trackers.astro injects gtm.js (real domain only) and never printed the noscript part of the GTM snippet.",
-  "fix": "Base.astro prints <noscript><iframe src=https://www.googletagmanager.com/ns.html?id={site.gtm} height=0 width=0 style=display:none;visibility:hidden></iframe></noscript> first in <body> when site.gtm is set (Bruce BR19).",
+  "fix": "Base.astro prints <noscript><iframe src=https://www.googletagmanager.com/ns.html?id={site.gtm} height=0 width=0 style=display:none;visibility:hidden title=\"Google Tag Manager\"></iframe></noscript> first in <body> when site.gtm is set (Bruce BR19). Give the iframe a title or PD-378 (iframe without title) fails on every page.",
   "check": "No built page names a GTM container id without the ns.html noscript iframe.",
   "appliesTo": "migration",
   "stage": "post-build",
