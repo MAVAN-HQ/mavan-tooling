@@ -18697,5 +18697,89 @@
    "step": "On staging, request /<year>/, /<year>/<month>/, /<year>/<month>/<day>/ and /author/<name>/ (use a date with a post and the WordPress author slug); each must land where live lands them (usually 301 to the blog), and a post URL must still be 200.",
    "evidence": "the four URLs, their status and final URL on staging and on live"
   }
+ },
+ {
+  "id": "PD-532",
+  "title": "Shop option A on GoDaddy Managed WordPress: .htaccess is ignored, so the leak guard never runs",
+  "class": "dns-infra",
+  "severity": "blocker",
+  "symptom": "After renaming the WordPress install to shop.<domain>, the .htaccess leak guard did nothing: old med spa pages and the shop root kept serving on the shop host",
+  "cause": "GoDaddy Managed WordPress (platform 2.0) does not process .htaccess; a plain test RewriteRule (/mavan-test) returned 404",
+  "fix": "Run the guard as a must-use plugin (wp-content/mu-plugins/mavan-shop-guard.php, btn-training/tools/mavan-shop-guard.php): same keep-list (store paths, wp-*, wc-ajax/wc-api/rest_route) and redirects, in PHP",
+  "check": "On the shop host, before trusting an .htaccess guard: add a test RewriteRule and request it. If it is ignored, install the PHP guard. Then verify: / and /about/ redirect, /checkout/, /cart/, /wp-json/wc/store/v1/products/<id>, /?wc-ajax=get_refreshed_fragments return 200",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "BTN",
+   "date": "2026-12-30"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "On the shop host, before trusting an .htaccess guard: add a test RewriteRule and request it. If it is ignored, install the PHP guard. Then verify: / and /about/ redirect, /checkout/, /cart/, /wp-json/wc/store/v1/products/<id>, /?wc-ajax=get_refreshed_fragments return 200",
+   "evidence": "curl results for the redirect and keep paths on the shop host"
+  }
+ },
+ {
+  "id": "PD-533",
+  "title": "Turnstile widget hostnames and secret not matching the site (forms silently refuse every lead)",
+  "class": "forms",
+  "severity": "blocker",
+  "symptom": "Forms on the live domain said 'not sent, please call'; Turnstile dashboard showed challenges solved but token validation 0% / no data",
+  "cause": "The site key belonged to another client's widget whose hostname list did not include the domains, and the Vercel TURNSTILE_SECRET did not match that widget (siteverify answered invalid-input-secret)",
+  "fix": "Add the site's domains to the widget's Hostnames; set TURNSTILE_SECRET to that widget's secret; redeploy",
+  "check": "Right after DNS: POST /api/lead/ with a fake token ts=fake from the real domain. The response must be 'turnstile failed' with code invalid-input-response (secret OK); invalid-input-secret = wrong secret. Confirm the widget's Hostnames list includes the domain. Then one real submit shows the thank-you and SMTP2GO shows Delivered",
+  "appliesTo": "forms-sites",
+  "stage": "live",
+  "firstSeen": {
+   "client": "BTN",
+   "date": "2026-12-30"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Right after DNS: POST /api/lead/ with a fake token ts=fake from the real domain. The response must be 'turnstile failed' with code invalid-input-response (secret OK); invalid-input-secret = wrong secret. Confirm the widget's Hostnames list includes the domain. Then one real submit shows the thank-you and SMTP2GO shows Delivered",
+   "evidence": "the fake-token response, the widget hostnames, the SMTP2GO Delivered row"
+  }
+ },
+ {
+  "id": "PD-534",
+  "title": "WooCommerce PayPal Payments 'Simulate webhooks' always fails (plugin bug since 3.3.1): not a site fault",
+  "class": "process",
+  "severity": "medium",
+  "symptom": "After the shop rename and webhook Resubscribe, Simulate sat on 'Waiting for the webhook' then failed; no simulate or incoming entry in the log",
+  "cause": "Plugin bug (woocommerce-paypal-payments issue #4627): the button never contacts PayPal since 3.3.1; removed in 4.2.4 (PR #4925). Pre-3.3.1 sites can show a false success",
+  "fix": "Ignore Simulate. Check the Notification URL is the shop host after Resubscribe + reload (PD-510), and prove webhooks with one small real order refunded from the PayPal dashboard (log shows 'Webhook ... received')",
+  "check": "Plugin version noted; Notification URL = shop host; real order + PayPal-side refund done and the order turned Refunded",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "BTN",
+   "date": "2026-12-30"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Plugin version noted; Notification URL = shop host; real order + PayPal-side refund done and the order turned Refunded",
+   "evidence": "plugin version, webhook URL screenshot, refunded order number"
+  }
+ },
+ {
+  "id": "PD-535",
+  "title": "Store skin built for the classic WooCommerce checkout squeezes Elementor's checkout widget into one column",
+  "class": "layout-visual",
+  "severity": "high",
+  "symptom": "Desktop checkout: billing and order squeezed into the left half (name inputs ~110px), empty space on the right",
+  "cause": "The skin grids form.checkout into two columns, but Elementor's checkout widget nests both columns inside one .e-checkout__container, which landed in the first grid cell",
+  "fix": "form.checkout{display:block}; .e-checkout__container{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}; .form-row{width:auto;float:none}; inputs width 100% (btn-training/tools/build-shop-chrome.mjs)",
+  "check": "Screenshot the shop checkout at 1440 and 390 with a product in the cart; billing column and order column each use about half the card, inputs full width",
+  "appliesTo": "migration",
+  "stage": "cutover",
+  "firstSeen": {
+   "client": "BTN",
+   "date": "2026-12-30"
+  },
+  "recurrences": [],
+  "manual": {
+   "step": "Screenshot the shop checkout at 1440 and 390 with a product in the cart; billing column and order column each use about half the card, inputs full width",
+   "evidence": "two screenshots"
+  }
  }
 ]

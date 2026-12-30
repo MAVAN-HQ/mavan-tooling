@@ -1,6 +1,6 @@
 # MAVAN pre-DNS registry
 
-Generated 2026-12-29. 533 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
+Generated 2026-12-30. 537 entries. Each is a problem we have already hit. `node predns/predns.cjs --site <repo>` must pass before DNS. See README.md.
 
 How each is checked: **auto** = script, **gate** = covered by an umbrella gate (PD-GATE-1 test-gates, 2 QA engine, 3 launch audit), **manual** = signed line in predns-signoff.json. "Hit again" counts repeats: a repeat means the check was too weak.
 
@@ -177,7 +177,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-528 | medium | Vercel firewall denies .php addresses before redirects run, so old .php redirects never fire | manual | live | Calla 2026-12-23 | 0 |
 | PD-531 | medium | WordPress date and author archive URLs 404 where live redirects them | manual | post-build | Bruce Wellness & Aesthetics 2026-12-28 | 0 |
 
-## forms (26)
+## forms (27)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -195,6 +195,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-460 | blocker | One Turnstile token verified by two endpoints (every form submit errors) | auto gate | post-build | MyWellness 2026-12-11 | 1 |
 | PD-483 | blocker | Email sender display name with a comma not quoted (mail relay refuses every form email) | auto gate | post-build | Dr. Chow 2026-12-19 | 0 |
 | PD-510 | blocker | WooCommerce PayPal Payments webhook still points at the old site address after a domain change | manual | cutover | Pittsburgh 2026-12-22 | 0 |
+| PD-533 | blocker | Turnstile widget hostnames and secret not matching the site (forms silently refuse every lead) | manual | live | BTN 2026-12-30 | 0 |
 | PD-120 | high | Form API endpoint path versus trailingSlash config unverified on Vercel | manual | live | Enlightened Medical 2026-10-11 | 1 |
 | PD-129 | high | Select placeholder option has no empty value, so the placeholder text is submitted | auto dist-forbid | post-build | Marylebone 2026-10-30 | 0 |
 | PD-130 | high | Spam controls refuse autofill or hide the honeypot with display:none | manual | live | MyDentalTouch 2026-09-14 | 1 |
@@ -303,7 +304,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-471 | medium | Zero-byte file in the build (an upload live serves as an empty 200 saved as an image) | auto gate | post-build | Dr. Chow 2026-12-12 | 0 |
 | PD-522 | medium | Old .avif WordPress upload URLs not served at their old address (legacy-uploads and check-uploads skip avif) | auto repo-forbid | post-build | Peace Love Tox 2026-12-23 | 0 |
 
-## layout-visual (86)
+## layout-visual (87)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -362,6 +363,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-500 | high | Mega-menu panel narrower than live or category hover dead (translator dropped container rules; ported script looks for renamed classes) | manual | post-build | Pittsburgh 2026-12-16 2026-12-19 | 0 |
 | PD-515 | high | Demoting a duplicate H1 to H2 restyles it (global h2 type style) | manual | post-build | Pittsburgh 2026-12-22 | 0 |
 | PD-519 | high | Top-level section wider than the screen at tablet (Elementor's top-level max-width cap not ported) | manual | post-build | PeaceLoveTox 2026-12-22 | 0 |
+| PD-535 | high | Store skin built for the classic WooCommerce checkout squeezes Elementor's checkout widget into one column | manual | cutover | BTN 2026-12-30 | 0 |
 | PD-187 | medium | Absolutely positioned element over-constrained (all insets plus width/height) so it never reaches the edge | manual | post-build | Artis 2026-09-04 | 0 |
 | PD-196 | medium | Empty sticky TOC sidebar renders for short posts | manual | post-build | Unison Pro-Youth 2026-09-27 | 0 |
 | PD-201 | medium | Form inputs under 16px trigger iOS auto-zoom on focus | manual | post-build | Reddy 2026-10-31 | 0 |
@@ -542,7 +544,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-311 | medium | CMS-driven routes not derived from documents, so new items render href='#' or orphan pages | manual | post-build | Marylebone 2026-10-31 | 0 |
 | PD-314 | medium | Sanity page H1 and meta stored in two places with dead fallback copies | manual | post-build | Balance 2026-10-25 | 0 |
 
-## dns-infra (10)
+## dns-infra (11)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -553,6 +555,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-324 | blocker | Vercel project not connected to the repo, deploy not triggered, or wrong owner | manual | live | Template-1 2026-08-17 | 3 |
 | PD-456 | blocker | Apex A owned by the registrar's website firewall (DNS editor refuses the change) | auto gate | live | MyWellness 2026-12-11 | 1 |
 | PD-518 | blocker | No Vercel Firewall country block: China/Singapore bot sessions inflate GA | manual | live | Dr. Chow / My Wellness (Julia 2026-12-22) 2026-12-22 | 0 |
+| PD-532 | blocker | Shop option A on GoDaddy Managed WordPress: .htaccess is ignored, so the leak guard never runs | manual | cutover | BTN 2026-12-30 | 0 |
 | PD-321 | high | HTTP-to-HTTPS redirect and www certificate not verified on the production domain | manual | cutover | Emsella NYC 2026-09-15 | 0 |
 | PD-322 | high | Old or duplicate host left public and indexable | manual | cutover | Balance 2026-10-20 | 1 |
 | PD-325 | high | WAF or host security layer blocks Googlebot | manual | cutover | Enlightened Medical 2026-09-16 | 1 |
@@ -575,7 +578,7 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-377 | medium | BreadcrumbList schema differs from the visible breadcrumb trail | manual | post-build | Marylebone 2026-11-29 | 0 |
 | PD-487 | medium | Business JSON-LD node with an @id but no name or address (validators flag LocalBusiness invalid) | auto gate + manual | post-build | Glow 2026-12-19 | 3 |
 
-## process (42)
+## process (43)
 
 | ID | Sev | Problem | Check | Stage | First seen | Hit again |
 |---|---|---|---|---|---|---|
@@ -621,3 +624,4 @@ How each is checked: **auto** = script, **gate** = covered by an umbrella gate (
 | PD-459 | medium | Office address challenged by the host's automatic firewall after launch checks | manual | cutover | MyWellness 2026-12-11 | 0 |
 | PD-482 | medium | Build rebuilt while a QA or registry pass is reading dist (the results describe no single build) | manual | post-build | NewEra 2026-12-13 | 0 |
 | PD-516 | medium | DNS edit saved in the Nexcess portal but not served for about 10 minutes | manual | cutover | Pittsburgh 2026-12-22 | 0 |
+| PD-534 | medium | WooCommerce PayPal Payments 'Simulate webhooks' always fails (plugin bug since 3.3.1): not a site fault | manual | cutover | BTN 2026-12-30 | 0 |
