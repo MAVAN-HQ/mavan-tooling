@@ -18223,8 +18223,8 @@
   "severity": "blocker",
   "symptom": "After the shop moved to shop.<domain>, WooCommerce > Settings > Payments > PayPal > Webhooks still listed https://<domain>/wp-json/paypal/v1/incoming (now the Vercel site): PayPal order/refund events would not reach Woo",
   "cause": "The plugin registers the webhook URL once; it is not re-registered when home/siteurl change. The page also shows the old URL until it is reloaded after Resubscribe",
-  "fix": "Webhooks tab: Resubscribe webhooks, reload the page, Notification URL = https://shop.<domain>/wp-json/paypal/v1/incoming; then Simulate (success)",
-  "check": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload, and Simulate succeeds",
+  "fix": "Webhooks tab: Resubscribe webhooks, reload the page, Notification URL = https://shop.<domain>/wp-json/paypal/v1/incoming. Ignore the Simulate webhooks button: dead since plugin 3.3.1 (false red, or false green from a stale option), removed in 4.2.4 (plugin issue 4627)",
+  "check": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload; with Logging on, a real order refunded from PayPal logs a 'Webhook ... received of type' line (never use Simulate webhooks as proof)",
   "appliesTo": "all",
   "stage": "cutover",
   "firstSeen": {
@@ -18233,8 +18233,8 @@
   },
   "recurrences": [],
   "manual": {
-   "step": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload, and Simulate succeeds",
-   "evidence": "screenshot of the Webhooks tab after reload"
+   "step": "After the shop's address changes: the PayPal Webhooks tab shows the shop host in Notification URL after a reload; with Logging on, a real order refunded from PayPal logs a 'Webhook ... received of type' line (never use Simulate webhooks as proof)",
+   "evidence": "screenshot of the Webhooks tab after reload + the PayPal log line for the received webhook"
   }
  },
  {
